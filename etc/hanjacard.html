@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>한자카드 | 중2-2 기말고사 한자 세트</title>
+<title>한자카드 | 교과서 6-10단원 [2-2 기말고사 범위]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -135,7 +135,7 @@ const exLine=c=>c.w.length?c.w.map(w=>hlWord(w[0],c.c)+'('+esc(w[1])+')').join('
 function home(){
   clearT();KEY=null;document.body.style.overflow='';window.onpointerup=null;
   root.innerHTML=`<div class="nav"><span class="wm">HANJA <b>CARD</b></span></div>
-  <div class="banner"><div class="in"><div class="cover hj">漢<br>字</div><div><span class="tag">한자</span><h1>중2-2 기말고사 한자 · 성어의 고수</h1><div class="meta">${ALL.length} 카드 &nbsp;|&nbsp; 한자 교과서 7~10단원</div></div></div></div>
+  <div class="banner"><div class="in"><div class="cover hj">漢<br>字</div><div><span class="tag">한자</span><h1>교과서 6-10단원 [2-2 기말고사 범위]</h1><div class="meta">${ALL.length} 카드 &nbsp;|&nbsp; 한자 교과서 6~10단원</div></div></div></div>
   <div class="bar2"><div class="in2"><button class="fchip ${STAR?'on':''}" id="fs">⭐ 별표 카드만 보기 (<span id="sn">${stars.size}</span>)</button><span class="note">별(☆)을 눌러 모아 두면 암기·리콜·스펠·매칭을 별표 카드만으로 학습할 수 있어요.</span></div></div>
   <div class="grid" id="gr"></div>
   <div class="tools"><div class="in"><h3>한자카드의 다양한 학습을 바로 체험해 보세요!</h3>
@@ -201,7 +201,7 @@ function shell(title){
   return $('#sb');
 }
 function run(m,sec,cards){
-  const sb0=shell('중2-2 기말고사 한자 · '+MN[m]+(m==='match'?'':'학습'));
+  const sb0=shell('6-10단원 [2-2 기말고사 범위] · '+MN[m]+(m==='match'?'':'학습'));
   if(m==='match')return matchGame(sec,cards);
   if(m==='word')return wordGame(sec,cards);
   let q=cards.slice(),known=0,total=cards.length,wrongSet=new Set();
