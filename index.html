@@ -242,6 +242,11 @@ footer b{color:var(--muted);font-weight:700}
 @media (prefers-reduced-motion:reduce){.fav{transition:none}}
 
 /* ===== 닉네임 설정 창 ===== */
+/* ---------- 로비 전환 탭 ---------- */
+.lobnav{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.lobnav a{font-size:.86rem;padding:7px 18px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;transition:border-color .15s,color .15s}
+.lobnav a:hover{border-color:var(--gold);color:var(--foam)}
+.lobnav a[aria-current="page"]{background:var(--gold);border-color:var(--gold);color:var(--gold-on);font-weight:700}
 /* ---------- 빠른 이동 · 프로필 · 안 읽은 공지 ---------- */
 .quick{width:min(100%,980px);margin-top:26px;display:flex;gap:8px;flex-wrap:wrap}
 .quick button{font:inherit;font-size:.86rem;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--foam);cursor:pointer;transition:.15s}
@@ -321,6 +326,7 @@ footer .flinks a:hover{color:var(--foam)}
 
 <main id="lobby">
   <div class="authbar" id="authbar" hidden></div>
+  <nav class="lobnav" aria-label="로비 선택"><a href="./" aria-current="page">🎮 게임 로비</a><a href="etc.html">🧰 기타 로비</a></nav>
   <h1>게임 로비</h1>
   <p class="sub">GAME LOBBY</p>
   <section class="board" id="board" aria-label="공지 및 패치노트">
@@ -407,6 +413,15 @@ footer .flinks a:hover{color:var(--foam)}
     body:['## 추가','대결 모드에 상대 점수 표시','## 수정','일시정지 후 블록이 한 칸 내려가던 문제']},
    ============================================================ */
 const NOTICES=[
+  {date:'2026-11-29', tag:'공지', title:'기타 로비 오픈 · 학습 도구 2종 추가',
+   body:[
+     '## 기타 로비',
+     '게임 로비 옆에 기타 로비가 생겼어요. 페이지 맨 위의 "🧰 기타 로비" 탭으로 오갈 수 있어요. 게임이 아닌 도구와 자료를 모아 두는 곳이에요.',
+     '## 추가',
+     '한자카드 · 중2-2 기말고사 한자 세트 — 한자 성어와 단어를 카드로 넘겨 보며 외우는 한자 암기장',
+     '중2 문제지 생성기 — 단원·난이도·유형 비율을 정하면 문제지와 답안지를 자동으로 만들어 줘요',
+     '※ 문제지 인쇄가 안 되면 기타 로비의 "↗ 새 탭" 버튼으로 열어서 인쇄해 보세요.'
+   ]},
   {date:'2026-11-24', tag:'공지', title:'신규 게임 2종 추가',
    body:[
      '## 추가',
