@@ -34,6 +34,7 @@ body,html{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidde
     <div class="w-[90px]"></div>
   </div>
   <div id="tg-role" class="absolute left-3 px-2 py-1 rounded-lg text-sm font-black" style="top:max(54px,calc(env(safe-area-inset-top) + 46px));background:rgba(0,0,0,.55);pointer-events:none">🐰 토끼<div id="tg-rt2" class="text-xs font-bold text-slate-300">역할 변경 1:00</div></div>
+  <div id="tg-buff" class="absolute left-3 px-2 py-1 rounded-lg text-xs font-black text-yellow-300" style="display:none;top:max(104px,calc(env(safe-area-inset-top) + 96px));background:rgba(0,0,0,.55);pointer-events:none"></div>
   <div id="tg-toast" class="hidden absolute px-4 py-2 rounded-xl text-lg font-black text-center" style="left:50%;top:28%;transform:translateX(-50%);background:rgba(0,0,0,.72);pointer-events:none"></div>
   <button id="tg-tag" class="absolute rounded-full font-black text-white" style="right:14px;bottom:34px;width:78px;height:78px;background:#ef4444;border:3px solid #fecaca">태그</button>
   <button id="tg-jump" class="absolute rounded-full font-black" style="right:24px;bottom:122px;width:58px;height:58px;background:#38bdf8;color:#0c4a6e;font-size:12px">점프</button>
@@ -374,13 +375,14 @@ function startTag(opts){
     let x, y, n = 0;
     if (opts) { x = opts.pos[i][0]; y = opts.pos[i][1]; } else do { const g = tgR(0, 6.283), d = tgR(0, 1400); x = TG.W / 2 + Math.cos(g) * d; y = TG.W / 2 + Math.sin(g) * d; n++; } while (!tgFree(x, y) && n < 40);
     const hu = opts && opts.humans.find(q => q.idx === i);
-    TG.ag.push({x, y, h: 0, vy: 0, role: 'rabbit', dead: false, hp: 100, cd: 0, stam: 3, stDelay: 0, exh: false, slideT: 0, slideCd: 0, sdx: 0, sdy: 0, vault: null, vcd: 0, sprinting: false, wa: tgR(0, 6.28), fx: 0, fz: 1, ph: tgR(0, 6.28), mv: false, me: i === (opts ? opts.myIdx : 0), idx: i, human: !!hu, name: hu ? hu.name : '', rgb: TG_PAL[i % 12], px: x, py: y, stuck: 0, rnd: 0});
+    TG.ag.push({x, y, h: 0, vy: 0, role: 'rabbit', dead: !!(opts && opts.noAI) && !hu, slowT: 0, hp: 100, cd: 0, stam: 3, stDelay: 0, exh: false, slideT: 0, slideCd: 0, sdx: 0, sdy: 0, vault: null, vcd: 0, sprinting: false, wa: tgR(0, 6.28), fx: 0, fz: 1, ph: tgR(0, 6.28), mv: false, me: i === (opts ? opts.myIdx : 0), idx: i, human: !!hu, name: hu ? hu.name : '', rgb: TG_PAL[i % 12], px: x, py: y, stuck: 0, rnd: 0});
   }
+  TG.tot = opts && opts.noAI ? opts.humans.length : 50;
   const m = TG.me = TG.ag[opts ? opts.myIdx : 0];
   TG.myIdx = opts ? opts.myIdx : 0; TG.mp = opts ? opts.mp : null; TG.spec = false; TG.specT = null; TG.over = false; TG.rank = 0; TG.dieShown = false; TG.snT = 0; TG.stT = 0;
   Object.assign(m, {stam: 3, stDelay: 0, exh: false, slideT: 0, slideCd: 0, sdx: 0, sdy: -1, vault: null, eyeY: 56, gy: 0, sprinting: false, arm: 0, ldx: 0, ldy: -1});
   TG.zone = {cx: TG.W / 2, cy: TG.W / 2, r: 1e7, ph: 99, st: 'wait', t: 1e9, dur: 1};
-  TG.t = 0; TG.roleT = 20; TG.searched = []; if (!NAV.ready && TG.mp !== 'client') navBuild(); tgaUnlock(); TG.joy = null; TG.cam = null; TG.keys = {}; TG.yaw = 0; TG.pitch = 0; TG.sprint = false;
+  TG.t = 0; TG.roleT = 20; TG.searched = []; TG.boxes = []; TG.boxT = 30; TG.boxId = 0; TG.lastBoxId = 0; TG.revealT = 0; if (!NAV.ready && TG.mp !== 'client') navBuild(); tgaUnlock(); TG.joy = null; TG.cam = null; TG.keys = {}; TG.yaw = 0; TG.pitch = 0; TG.sprint = false;
   $tg('tg-jr').classList.add('hidden'); $tg('tg-jk').classList.add('hidden');
   tgToast('🐰 토끼로 시작! 20초 뒤 역할이 바뀌어요', 3200);
   TG.run = true; TG.last = performance.now();
@@ -487,6 +489,50 @@ function tgInteract(){
 }
 function tgJump(){ const m = TG.me; if (!TG.run || !m || m.vault) return; if (m.h <= m.gy + 0.6) { m.vy = 258; tgaJump(); } }
 function tgSlide(){ const m = TG.me; if (!TG.run || !m || m.vault || m.slideCd > 0 || m.h > m.gy + 1) return; m.slideT = 0.65; m.slideCd = 1.3; m.sdx = m.ldx; m.sdy = m.ldy; tgaSlide(); }
+const LUCKY_TXT = ['🎁 스태미나 가득 충전!', '🎁 5초간 모든 플레이어 위치 공개!', '🎁 3초간 모든 플레이어 슬로우!', '🎁 이번 턴 역할이 랜덤으로 바뀌었어요!'];
+function tgBoxSpawn(){
+  TG.boxes = [];
+  for (let t = 0; t < 300 && TG.boxes.length < 8; t++) {
+    const x = 150 + Math.random() * (TG.W - 300), y = 150 + Math.random() * (TG.W - 300);
+    if (tgFree(x, y)) TG.boxes.push({id: ++TG.boxId, x, y});
+  }
+  TG.lastBoxId = TG.boxId; tgToast('🎁 럭키박스가 나타났어요!', 1800);
+}
+function tgLuckyMe(k, role){
+  const m = TG.me; if (!m) return;
+  if (k === 0) { m.stam = 3 * ROLE[m.role].mul; m.exh = false; m.stDelay = 0; }
+  if (k === 1) TG.revealT = 5;
+  const r = ROLE[role || m.role];
+  tgToast(LUCKY_TXT[k] + (k === 3 ? ' ' + r.e + ' ' + r.n : ''), 2200);
+  if (k === 3 && TG.mp !== 'client') tgaRole(m.role); else tgaTone(660, 1320, 0.18, 'sine', 0.12, 0);
+}
+function tgLucky(a){
+  const k = Math.floor(Math.random() * 4);
+  if (k === 2) for (const x of TG.ag) {
+    if (x.dead || x === a) continue;
+    if (x.human && !x.me) netToIdx(x.idx, {t: 'slow'}); else { x.slowT = 3; if (x.me) tgToast('🐌 3초간 느려졌어요!', 1500); }
+  }
+  if (k === 3) { const rs = ['rabbit', 'wolf', 'hunter'].filter(r => r !== a.role); a.role = rs[Math.floor(Math.random() * 2)]; a.stam = Math.min(a.stam, 3 * ROLE[a.role].mul); }
+  if (a.me) tgLuckyMe(k, a.role); else if (TG.mp === 'host') netToIdx(a.idx, {t: 'lucky', k, role: a.role});
+}
+function tgReveal(c){
+  const V = TG.vp, W = TG.vw, H = TG.vh;
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '16px sans-serif'; c.lineWidth = 2;
+  for (const a of TG.ag) {
+    if (a.dead || a.me) continue;
+    const X = a.x, Y = a.h + 40, Z = a.y;
+    const cx = V[0] * X + V[4] * Y + V[8] * Z + V[12], cy = V[1] * X + V[5] * Y + V[9] * Z + V[13], cw = V[3] * X + V[7] * Y + V[11] * Z + V[15];
+    let nx, ny;
+    if (cw > 8) { nx = cx / cw; ny = cy / cw; } else { nx = cx || 0.0001; ny = cy; }
+    const big = Math.max(Math.abs(nx), Math.abs(ny)), edge = cw > 8 && big <= 0.92;
+    if (!edge) { const f = 0.92 / Math.max(big, 0.0001); nx *= f; ny *= f; }
+    const sx = (nx * 0.5 + 0.5) * W, sy = (0.5 - ny * 0.5) * H;
+    c.beginPath(); c.arc(sx, sy, 13, 0, Math.PI * 2);
+    c.fillStyle = a.role === 'hunter' ? 'rgba(251,146,60,0.85)' : a.role === 'wolf' ? 'rgba(148,163,184,0.85)' : 'rgba(249,168,212,0.85)';
+    c.fill(); c.strokeStyle = '#fde047'; c.stroke();
+    c.fillStyle = '#fff'; c.fillText(ROLE[a.role].e, sx, sy + 1);
+  }
+}
 function tgTag(){
   const m = TG.me; if (!TG.run || !m || m.dead || m.vault || m.cd > 0) return;
   m.cd = 0.8; m.arm = 0.3; tgaSwing();
@@ -505,6 +551,7 @@ function tgTag(){
 function tgPlayer(dt){
   const m = TG.me, k = TG.keys;
   m.cd = Math.max(0, m.cd - dt); m.slideCd = Math.max(0, m.slideCd - dt); m.arm = Math.max(0, m.arm - dt);
+  const slowed = m.slowT > 0; if (slowed) m.slowT = Math.max(0, m.slowT - dt);
   if (m.vault) {
     const v = m.vault; v.t += dt; const u = Math.min(1, v.t / v.T), e = u * u * (3 - 2 * u);
     m.x = v.sx + (v.dx - v.sx) * e; m.y = v.sy + (v.dy - v.sy) * e; m.h = v.base + 38 * Math.sin(Math.PI * u); m.mv = true;
@@ -522,6 +569,7 @@ function tgPlayer(dt){
   if (want && !m.exh && m.stam > 0) { sp *= 1.5; m.sprinting = true; m.stam = Math.max(0, m.stam - dt); m.stDelay = 0.6; if (m.stam <= 0) m.exh = true; }
   else { m.stDelay = Math.max(0, m.stDelay - dt); if (m.stDelay <= 0) m.stam = Math.min(smax, m.stam + 0.9 * dt); if (m.exh && m.stam >= smax * 0.25) m.exh = false; }
   if (m.slideT > 0) { dx = m.sdx; dy = m.sdy; mag = 1; sp = 150 * (1 + 0.9 * m.slideT / 0.65); m.slideT -= dt; }
+  if (slowed) sp *= 0.4;
   m.x += dx * sp * mag * dt; m.y += dy * sp * mag * dt;
   m.mv = mag > 0.1; if (m.mv) { m.fx = dx; m.fz = dy; }
   m.vy -= 900 * dt; m.h += m.vy * dt;
@@ -533,16 +581,20 @@ function tgStep(dt){
   TG.navBudget = 3;
   const z = TG.zone, ag = TG.ag, me = TG.me, k = TG.keys;
   if (k.ArrowLeft) TG.yaw += 1.8 * dt; if (k.ArrowRight) TG.yaw -= 1.8 * dt; if (k.ArrowUp) TG.pitch = Math.max(-1.3, TG.pitch - 1.2 * dt); if (k.ArrowDown) TG.pitch = Math.min(1.3, TG.pitch + 1.2 * dt);
-  tgZoneUpdate(dt);
   TG.roleT -= dt; if (TG.roleT <= 0) { tgAssign(); TG.roleT = 60; }
+  TG.boxT -= dt; if (TG.boxT <= 0) { TG.boxT = 30; tgBoxSpawn(); }
   if (!me.dead) tgPlayer(dt);
   const alive = ag.filter(a => !a.dead), wolves = alive.filter(a => a.role === 'wolf'), hunters = alive.filter(a => a.role === 'hunter'), rabbits = alive.filter(a => a.role === 'rabbit');
-  const dmg = 4 + z.ph * 4;
+  if (TG.boxes.length) for (const a of alive) {
+    if (!(a.me || a.human)) continue;
+    const i = TG.boxes.findIndex(b => Math.hypot(a.x - b.x, a.y - b.y) < 32 && Math.abs(a.h) < 50);
+    if (i >= 0) { TG.boxes.splice(i, 1); tgLucky(a); }
+  }
   for (const a of alive) {
     if (a.dead) continue;
     if (a.human && !a.me) a.cd = Math.max(0, a.cd - dt);
     if (!a.me && !a.human) {
-      a.cd = Math.max(0, a.cd - dt); a.slideCd = Math.max(0, a.slideCd - dt); a.vcd = Math.max(0, a.vcd - dt);
+      a.cd = Math.max(0, a.cd - dt); a.slideCd = Math.max(0, a.slideCd - dt); a.vcd = Math.max(0, a.vcd - dt); const slowA = a.slowT > 0; if (slowA) a.slowT = Math.max(0, a.slowT - dt);
       if (a.vault) {
         const v = a.vault; v.t += dt; const u = Math.min(1, v.t / v.T), e = u * u * (3 - 2 * u);
         a.x = v.sx + (v.dx - v.sx) * e; a.y = v.sy + (v.dy - v.sy) * e; a.h = v.base + 38 * Math.sin(Math.PI * u); a.mv = true; a.sprinting = false;
@@ -559,12 +611,8 @@ function tgStep(dt){
         if (a.slideT <= 0 && a.slideCd <= 0 && a.sprinting && gap < 130 && Math.random() < 0.04) { a.slideT = 0.65; a.slideCd = 1.3; a.sdx = dx; a.sdy = dy; }
         if (a.slideT > 0) { dx = a.sdx; dy = a.sdy; sp = 150 * (1 + 0.9 * a.slideT / 0.65); a.slideT -= dt; }
         else if (a.vcd <= 0) { const wv = tgVaultNear(a, dx, dy); if (wv && Math.random() < (engage || a.rnd > 0 ? 0.35 : 0.02)) tgVaultStart(a, wv); }
-        if (!a.vault) { a.x += dx * sp * dt; a.y += dy * sp * dt; if (br.dx !== 0 || br.dy !== 0) { a.fx = dx; a.fz = dy; a.mv = true; } else a.mv = false; tgCollide(a); a.vy -= 900 * dt; a.h += a.vy * dt; const gg = tgGround(a); if (a.h <= gg) { a.h = gg; if (a.vy < 0) a.vy = 0; } }
+        if (!a.vault) { if (slowA) sp *= 0.4; a.x += dx * sp * dt; a.y += dy * sp * dt; if (br.dx !== 0 || br.dy !== 0) { a.fx = dx; a.fz = dy; a.mv = true; } else a.mv = false; tgCollide(a); a.vy -= 900 * dt; a.h += a.vy * dt; const gg = tgGround(a); if (a.h <= gg) { a.h = gg; if (a.vy < 0) a.vy = 0; } }
       }
-    }
-    if (Math.hypot(a.x - z.cx, a.y - z.cy) > z.r) {
-      a.hp -= dmg * dt;
-      if (a.hp <= 0) { if (a.me) { tgOver(false, 'zone'); return; } a.dead = true; }
     }
   }
   if (TG.mp) tgCheckEnd(); else if (ag.filter(a => !a.dead).length === 1 && !me.dead) tgOver(true);
@@ -595,6 +643,7 @@ function tgDraw(){
   for (const k of ['grass', 'plaza', 'road', 'walk']) if (G.mesh[k]) for (const mm of G.mesh[k]) gDraw(G, mm, G.tex[k === 'walk' ? 'conc' : k], G.I, [1, 1, 1], 1);
   for (const k of ['wb0', 'wb1', 'wb2', 'plaster', 'floor', 'ceil', 'roof', 'conc', 'crate', 'cont', 'metal', 'glass', 'gok', 'bglass', 'barrel', 'sand', 'bark', 'leaf']) if (G.mesh[k]) for (const mm of G.mesh[k]) gDraw(G, mm, G.tex[k], G.I, [1, 1, 1], 0);
   const U1 = G.unit, W1 = G.tex.white, SKIN = [0.99, 0.85, 0.71], LEG = [0.12, 0.16, 0.22], DARK = [0.05, 0.05, 0.06], HAIR = [[0.07, 0.07, 0.1], [0.35, 0.2, 0.1], [0.9, 0.7, 0.2], [0.3, 0.3, 0.35]];
+  for (const b of TG.boxes) gDraw(G, U1.cube, W1, MX.mul(MX.T(b.x, 28 + Math.sin(TG.t * 3 + b.id) * 4, b.y), MX.mul(MX.RY(TG.t * 1.6), MX.S(26, 26, 26))), [1.25, 1.0, 0.12], 0);
   const near = [];
   for (const a of TG.ag) {
     if (a.dead || a.me || a === cm || Math.hypot(a.x - eye[0], a.y - eye[2]) > 1800) continue; near.push(a);
@@ -630,20 +679,22 @@ function tgDraw(){
 }
 function tgHud(){
   const z = TG.zone, me = TG.me, r = ROLE[me.role];
-  $tg('tg-cnt').textContent = '생존자 ' + TG.ag.filter(a => !a.dead).length + ' / 50';
+  $tg('tg-cnt').textContent = '생존자 ' + TG.ag.filter(a => !a.dead).length + ' / ' + TG.tot;
   $tg('tg-zone').textContent = '';
   $tg('tg-hp').style.width = Math.max(0, me.hp) + '%';
   $tg('tg-st').style.width = Math.max(0, me.stam / (3 * r.mul) * 100) + '%'; $tg('tg-st').style.background = me.exh ? '#ef4444' : '#facc15';
   const rb = $tg('tg-role'), t = Math.max(0, Math.ceil(TG.roleT));
   rb.firstChild.nodeValue = r.e + ' ' + r.n + ' · ' + (me.role === 'rabbit' ? '태그 불가' : me.role === 'wolf' ? '토끼만 태그' : '토끼·늑대 태그');
   $tg('tg-rt2').textContent = '역할 변경 ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-  $tg('tg-danger').style.opacity = Math.hypot(me.x - z.cx, me.y - z.cy) > z.r ? 0.55 + 0.35 * Math.sin(TG.t * 8) : 0;
+  const bf = []; if (TG.revealT > 0) bf.push('👁 위치 공개 ' + Math.ceil(TG.revealT) + 's'); if (me.slowT > 0) bf.push('🐌 슬로우 ' + Math.ceil(me.slowT) + 's');
+  const be = $tg('tg-buff'); be.textContent = bf.join(' · '); be.style.display = bf.length ? 'block' : 'none';
   $tg('tg-act').style.boxShadow = tgVaultNear() ? '0 0 0 4px #fde047' : 'none';
   $tg('tg-tag').style.opacity = me.cd > 0 ? 0.55 : 1;
 }
 function tgLoop(now){
   if (!TG.run) return;
   const dt = Math.min(0.05, (now - TG.last) / 1000); TG.last = now; TG.t += dt;
+  if (TG.revealT > 0) TG.revealT = Math.max(0, TG.revealT - dt);
   if (TG.toastT > 0) { TG.toastT -= dt; if (TG.toastT <= 0) $tg('tg-toast').classList.add('hidden'); }
   if (TG.mp === 'client') tgClientStep(dt); else { tgStep(dt); if (TG.mp === 'host' && TG.run) tgHostSend(dt); }
   if (!TG.run) return;
@@ -787,7 +838,8 @@ function aiBrain(a, dt, wolves, hunters, rabbits){
   a.dtk = (a.dtk || 0) + dt; a.tk = (a.tk || 0) - dt;
   if (a.tk <= 0) { aiThink(a, wolves, hunters, rabbits, a.dtk); a.dtk = 0; a.tk = 0.22 + Math.random() * 0.1; }
   const pr = a.pr;
-  if (a.role !== 'rabbit' && pr && !pr.dead && a.cd <= 0 && canTag(a, pr) && Math.hypot(pr.x - a.x, pr.y - a.y) < 40 && Math.abs(pr.h - a.h) < 40) { a.cd = 0.9; tgKill(pr, a); a.pr = null; if (!TG.run) return null; }
+  if (!pr || pr.dead || Math.hypot(pr.x - a.x, pr.y - a.y) >= 40) a.tagT = 0;
+  if (a.role !== 'rabbit' && pr && !pr.dead && a.cd <= 0 && canTag(a, pr) && Math.hypot(pr.x - a.x, pr.y - a.y) < 40 && Math.abs(pr.h - a.h) < 40 && ((a.tagT = (pr.me || pr.human) ? (a.tagT || 0) + dt : 9) >= 1.2)) { a.tagT = 0; a.cd = 0.9; tgKill(pr, a); a.pr = null; if (!TG.run) return null; }
   a.stuck = (a.stuck || 0) + dt;
   if (a.stuck > 1.2) { a.stuck = 0; if (!(a.look > 0) && !(a.idle > 0) && Math.hypot(a.x - a.px, a.y - a.py) < 12 && a.goal) { a.pend = true; a.rnd = 0.6; a.wa = tgR(0, 6.28); } a.px = a.x; a.py = a.y; }
   if (a.pend && TG.navBudget > 0 && a.goal) { TG.navBudget--; a.pend = false; const p = navPath(a.x, a.y, a.goal[0], a.goal[1]); a.path = p && p.length > 1 ? p : null; a.pi = 1; a.pfail = !p; }
@@ -857,6 +909,7 @@ document.addEventListener('pointerdown', tgaUnlock); document.addEventListener('
     <input id="lb-name" maxlength="10" placeholder="닉네임" style="padding:10px 12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px;text-align:center">
     <button id="lb-solo" style="padding:12px;border-radius:12px;background:#334155;color:#fff;font-weight:800;font-size:16px;border:0;cursor:pointer">혼자 하기 (AI 49명)</button>
     <button id="lb-make" style="padding:12px;border-radius:12px;background:#f59e0b;color:#0f172a;font-weight:900;font-size:17px;border:0;cursor:pointer">방 만들기</button>
+    <label style="display:flex;align-items:center;justify-content:center;gap:8px;color:#cbd5e1;font-size:14px;cursor:pointer"><input id="lb-noai" type="checkbox" style="width:18px;height:18px"> AI 제거 (사람끼리만)</label>
     <div style="display:flex;gap:8px"><input id="lb-code" maxlength="4" placeholder="방 코드 4자리" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:18px;text-align:center;text-transform:uppercase;letter-spacing:.25em"><button id="lb-join" style="padding:10px 16px;border-radius:10px;background:#22c55e;color:#052e16;font-weight:900;border:0;cursor:pointer">방 참가</button></div>
   </div>
   <div id="lb-room" style="display:none;flex-direction:column;gap:8px;width:100%;max-width:320px">
@@ -884,7 +937,7 @@ function netBcast(m){ for (const pid in NET.conns) netToPid(pid, m); }
 function netToIdx(idx, m){ const p = NET.players.find(q => q.idx === idx); if (p && !p.host) netToPid(p.pid, m); }
 function netHost(){
   if (typeof Peer === 'undefined') { netMsg('네트워크 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인하세요.'); return; }
-  NET.name = netName(); NET.mode = 'host'; NET.started = false; NET.conns = {}; NET.code = netCode(); netMsg('방을 만드는 중...');
+  NET.name = netName(); NET.mode = 'host'; NET.noAI = !!$n('lb-noai').checked; NET.started = false; NET.conns = {}; NET.code = netCode(); netMsg('방을 만드는 중...');
   let peer; try { peer = new Peer(NET.prefix + NET.code); } catch (e) { netMsg('연결에 실패했어요'); return; }
   NET.peer = peer;
   peer.on('open', id => { NET.myId = id; NET.players = [{pid: id, name: NET.name, idx: 0, host: true}]; netShow('room'); netRoomRender(); netMsg(''); });
@@ -908,27 +961,29 @@ function netJoin(){
   peer.on('error', err => fail(err.type === 'peer-unavailable' ? '방을 찾을 수 없어요 (코드를 확인하세요)' : '연결 오류: ' + err.type));
 }
 function netLeave(){ try { if (NET.peer) NET.peer.destroy(); } catch (e) {} NET.peer = null; NET.hostConn = null; NET.conns = {}; NET.mode = 'single'; NET.players = []; NET.started = false; netShow('menu'); }
-function netLobbyBcast(){ netBcast({t: 'lobby', code: NET.code, players: NET.players.map(p => ({name: p.name, idx: p.idx, host: !!p.host}))}); netRoomRender(); }
+function netLobbyBcast(){ netBcast({t: 'lobby', code: NET.code, noAI: !!NET.noAI, players: NET.players.map(p => ({name: p.name, idx: p.idx, host: !!p.host}))}); netRoomRender(); }
 function netRoomRender(){
   $n('lb-codeview').textContent = NET.code;
   $n('lb-list').innerHTML = NET.players.map(p => '<div style="padding:6px 12px;border-radius:8px;background:#1e293b;margin:3px 0">' + (p.host ? '👑 ' : '👤 ') + String(p.name).replace(/</g, '&lt;') + '</div>').join('');
   const host = NET.mode === 'host'; $n('lb-start').style.display = host ? 'block' : 'none'; $n('lb-wait').style.display = host ? 'none' : 'block'; $n('lb-share').style.display = host ? 'block' : 'none';
-  $n('lb-count').textContent = '참가자 ' + NET.players.length + ' / 8 (나머지는 AI가 채워 총 50명)';
+  $n('lb-count').textContent = '참가자 ' + NET.players.length + ' / 8' + (NET.noAI ? ' (AI 없음)' : ' (나머지는 AI가 채워 총 50명)');
 }
 function netLost(pid){
   const i = NET.players.findIndex(p => p.pid === pid); if (i < 0) return; const p = NET.players[i]; NET.players.splice(i, 1); delete NET.conns[pid];
-  if (NET.started) { const a = TG.ag[p.idx]; if (a) a.human = false; tgToast(p.name + ' 님이 나갔어요 (AI가 이어받아요)', 2000); } else netLobbyBcast();
+  if (NET.started) { const a = TG.ag[p.idx]; if (a) { a.human = false; if (NET.noAI) a.dead = true; } tgToast(p.name + (NET.noAI ? ' 님이 나갔어요' : ' 님이 나갔어요 (AI가 이어받아요)'), 2000); if (a && NET.noAI) tgCheckEnd(); } else netLobbyBcast();
 }
 function netHostLost(){
   if (TG.mp === 'client' && !TG.over) { TG.run = false; TG.over = true; $tg('tg-rt').textContent = '방장이 나갔어요'; $tg('tg-rd').textContent = '게임이 종료되었어요'; $tg('tg-retry').classList.add('hidden'); $tg('tg-specbtn').classList.add('hidden'); $tg('tg-result').classList.remove('hidden'); $tg('tg-result').classList.add('flex'); }
   else if (!NET.started) { netMsg('방장이 나갔어요'); netLeave(); }
 }
 function netStart(){
-  if (NET.mode !== 'host' || NET.started) return; NET.started = true;
+  if (NET.mode !== 'host' || NET.started) return;
+  if (NET.noAI && NET.players.length < 2) { netMsg('AI가 없어서 2명 이상이어야 시작할 수 있어요'); return; }
+  NET.started = true;
   const pos = tgGenPos(), humans = NET.players.map(p => ({idx: p.idx, name: p.name}));
-  for (const p of NET.players) if (!p.host) netToPid(p.pid, {t: 'start', myIdx: p.idx, humans, pos});
+  for (const p of NET.players) if (!p.host) netToPid(p.pid, {t: 'start', myIdx: p.idx, humans, pos, noAI: !!NET.noAI});
   $n('start-overlay').style.display = 'none';
-  startTag({mp: 'host', myIdx: 0, humans, pos});
+  startTag({mp: 'host', myIdx: 0, humans, pos, noAI: !!NET.noAI});
 }
 function netRecv(from, msg, conn){
   if (!msg || !msg.t) return;
@@ -944,13 +999,15 @@ function netRecv(from, msg, conn){
       if (a && !a.dead) { a.x = msg.x; a.y = msg.y; a.h = msg.h; a.fx = msg.fx; a.fz = msg.fz; a.mv = !!(msg.f & 1); a.sprinting = !!(msg.f & 2); a.slideT = (msg.f & 4) ? 1 : 0; }
     } else if (msg.t === 'tag') { const p = NET.players.find(q => q.pid === from); if (p) tgRemoteTag(p.idx, msg); }
   } else if (NET.mode === 'client') {
-    if (msg.t === 'lobby') { NET.players = msg.players; NET.code = msg.code || NET.code; netShow('room'); netRoomRender(); netMsg(''); }
+    if (msg.t === 'lobby') { NET.noAI = !!msg.noAI; NET.players = msg.players; NET.code = msg.code || NET.code; netShow('room'); netRoomRender(); netMsg(''); }
     else if (msg.t === 'full') { netMsg('방이 가득 찼어요 (최대 8명)'); netLeave(); }
     else if (msg.t === 'busy') { netMsg('이미 게임이 시작된 방이에요'); netLeave(); }
-    else if (msg.t === 'start') { NET.started = true; $n('start-overlay').style.display = 'none'; startTag({mp: 'client', myIdx: msg.myIdx, humans: msg.humans, pos: msg.pos}); }
+    else if (msg.t === 'start') { NET.started = true; $n('start-overlay').style.display = 'none'; startTag({mp: 'client', myIdx: msg.myIdx, humans: msg.humans, pos: msg.pos, noAI: !!msg.noAI}); }
     else if (msg.t === 's') { if (TG.mp === 'client' && TG.run) tgApplySnap(msg); }
     else if (msg.t === 'dead') { TG.rank = msg.rank; if (TG.me && TG.mp === 'client') tgDie('tag'); }
     else if (msg.t === 'tagok') { tgToast('태그 성공! 🎯', 1200); tgaHit(); const xh = $tg('tg-xh'); xh.style.borderColor = '#ef4444'; setTimeout(() => { xh.style.borderColor = 'rgba(255,255,255,.85)'; }, 160); }
+    else if (msg.t === 'lucky') tgLuckyMe(msg.k, msg.role);
+    else if (msg.t === 'slow') { if (TG.me) { TG.me.slowT = 3; tgToast('🐌 3초간 느려졌어요!', 1500); } }
     else if (msg.t === 'end') { tgFinish(msg.w); }
   }
 }
@@ -963,7 +1020,7 @@ const TG_RI = {rabbit: 0, wolf: 1, hunter: 2}, TG_RN = ['rabbit', 'wolf', 'hunte
 function tgFlags(a){ return (a.mv ? 1 : 0) | (a.sprinting ? 2 : 0) | (a.slideT > 0 ? 4 : 0); }
 function tgHostSend(dt){
   TG.snT += dt; if (TG.snT < 1 / 15) return; TG.snT = 0;
-  netBcast({t: 's', rt: Math.ceil(TG.roleT), ag: TG.ag.map(a => [+a.x.toFixed(1), +a.y.toFixed(1), +a.h.toFixed(1), +a.fx.toFixed(2), +a.fz.toFixed(2), tgFlags(a), TG_RI[a.role], a.dead ? 1 : 0])});
+  netBcast({t: 's', rt: Math.ceil(TG.roleT), bx: TG.boxes.map(b => [b.id, Math.round(b.x), Math.round(b.y)]), ag: TG.ag.map(a => [+a.x.toFixed(1), +a.y.toFixed(1), +a.h.toFixed(1), +a.fx.toFixed(2), +a.fz.toFixed(2), tgFlags(a), TG_RI[a.role], a.dead ? 1 : 0])});
 }
 function tgApplySnap(m){
   m.ag.forEach((r, i) => {
@@ -976,6 +1033,7 @@ function tgApplySnap(m){
     a.tx = r[0]; a.ty = r[1]; a.th = r[2]; a.fx = r[3]; a.fz = r[4]; a.mv = !!(r[5] & 1); a.sprinting = !!(r[5] & 2); a.slideT = (r[5] & 4) ? 1 : 0; a.role = TG_RN[r[6]]; a.dead = !!r[7];
   });
   TG.roleT = m.rt;
+  if (m.bx) { TG.boxes = m.bx.map(r => ({id: r[0], x: r[1], y: r[2]})); const mx = m.bx.reduce((q, r) => Math.max(q, r[0]), 0); if (mx > TG.lastBoxId) tgToast('🎁 럭키박스가 나타났어요!', 1800); TG.lastBoxId = Math.max(TG.lastBoxId, mx); }
 }
 function tgClientStep(dt){
   const k = TG.keys, me = TG.me;
@@ -1009,7 +1067,7 @@ function tgDie(why){
   if (!TG.mp) { tgOver(false, why); return; }
   if (TG.dieShown) return; TG.dieShown = true; TG.me.dead = true; tgaHurt();
   const rank = TG.rank || (TG.ag.filter(a => !a.dead).length + 1);
-  $tg('tg-rt').textContent = '😵 태그당했다!'; $tg('tg-rd').textContent = '순위 ' + rank + '위 / 50 · 관전할 수 있어요';
+  $tg('tg-rt').textContent = '😵 태그당했다!'; $tg('tg-rd').textContent = '순위 ' + rank + '위 / ' + TG.tot + ' · 관전할 수 있어요';
   $tg('tg-retry').classList.add('hidden'); $tg('tg-specbtn').classList.remove('hidden');
   $tg('tg-result').classList.remove('hidden'); $tg('tg-result').classList.add('flex');
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
@@ -1023,6 +1081,7 @@ function tgNames(){
   const cv = $tg('tg-names'); if (!cv) return; const c = cv.getContext('2d');
   if (cv.width !== Math.round(TG.vw * TG.dpr)) { cv.width = Math.round(TG.vw * TG.dpr); cv.height = Math.round(TG.vh * TG.dpr); cv.style.width = TG.vw + 'px'; cv.style.height = TG.vh + 'px'; }
   c.setTransform(TG.dpr, 0, 0, TG.dpr, 0, 0); c.clearRect(0, 0, TG.vw, TG.vh);
+  if (TG.revealT > 0 && TG.vp && TG.eye && !TG.spec && !TG.me.dead) tgReveal(c);
   if (!TG.mp || !TG.vp || !TG.eye) return;
   const V = TG.vp; c.textAlign = 'center'; c.font = '700 13px sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.8)';
   for (const a of TG.ag) {
