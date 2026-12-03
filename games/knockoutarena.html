@@ -1,5 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
+<script>
+/* 강제 새로고침 — 이 게임에 접속하면 로비(바깥 화면)를 한 번 새로고침해서 최신 버전을 받게 해요.
+   같은 탭에서는 한 번만 실행돼요(무한 반복 방지). 다시 실행하려면 아래 FR_KEY 의 숫자를 바꾸세요. */
+(function(){
+  var FR_KEY='forceReload_20261203';
+  try{
+    if(sessionStorage.getItem(FR_KEY))return;
+    sessionStorage.setItem(FR_KEY,'1');
+  }catch(e){return;} /* 저장소를 못 쓰면 반복될 수 있으니 실행하지 않아요 */
+  try{window.top.location.reload();}catch(e){location.reload();}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>노크아웃 아레나</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
