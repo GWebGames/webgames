@@ -253,6 +253,10 @@ footer b{color:var(--muted);font-weight:700}
 #restGate .rg-t{margin-top:18px;display:inline-block;padding:10px 20px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-variant-numeric:tabular-nums}
 #restGate .rg-t b{color:var(--gold);font-size:1.1rem}
 body.resting{overflow:hidden}
+#restGate .rg-nav{position:absolute;top:16px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 16px}
+#restGate .rg-nav button{font:inherit;font-size:.9rem;padding:9px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--foam);cursor:pointer;transition:border-color .15s}
+#restGate .rg-nav button:hover{border-color:var(--gold)}
+#restGate .rg-nav+.rg{margin-top:40px}
 /* ---------- 문의소 ---------- */
 .qa-wrap{width:min(100%,760px);margin-top:26px}
 .qa-form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--card-shadow)}
@@ -366,7 +370,7 @@ footer .flinks a:hover{color:var(--foam)}
 </head>
 <body>
 
-<div id="restGate" role="alert" aria-live="polite"><div class="rg"><div class="rg-ic">⏰</div><h2>지금은 쉬는 시간이에요</h2><p>쉬는 시간에는 게임을 할 수 없어요.<br>수업 시간이 되면 다시 들어와 주세요.</p><div class="rg-t"><span id="restRange"></span> · <b id="restLeft"></b> 뒤에 열려요</div></div></div>
+<div id="restGate" role="alert" aria-live="polite"><div class="rg-nav"><button type="button" data-go="etc">🧰 기타 로비</button><button type="button" data-go="qa">💬 문의소</button></div><div class="rg"><div class="rg-ic">⏰</div><h2>지금은 쉬는 시간이에요</h2><p>쉬는 시간에는 게임을 할 수 없어요.<br>수업 시간이 되면 다시 들어와 주세요.<br>기타 로비와 문의소는 위 버튼으로 계속 이용할 수 있어요.</p><div class="rg-t"><span id="restRange"></span> · <b id="restLeft"></b> 뒤에 열려요</div></div></div>
 <button type="button" class="themebtn" id="themeBtn" aria-label="화면 모드 전환"></button>
 
 <main id="lobby">
@@ -489,7 +493,7 @@ const NOTICES=[
      '문의소 — 상단의 "💬 문의소" 탭에서 게임을 고르고 의견을 남기면 모두에게 공개돼요. 로그인하지 않아도 게스트로 쓸 수 있고, 로그인하면 내가 쓴 글을 삭제할 수 있어요.',
      '욕설·비하 표현(금지어)이 들어간 글은 "금지어 사용으로 인해 삭제된 글"로 바뀌어요. 서로 존중하는 말로 써 주세요.',
      '## 쉬는 시간 접속 제한',
-     '아래 시간에는 로비에 들어올 수 없고, 게임 중이었다면 자동으로 닫혀요. (한국 시간, 월~금)',
+     '아래 시간에는 게임 로비에 들어올 수 없고, 게임 중이었다면 자동으로 닫혀요. 기타 로비와 문의소는 쉬는 시간에도 열려 있어요. (한국 시간, 월~금)',
      '08:50~09:00 · 09:45~09:55 · 10:40~10:50 · 11:35~11:45 · 12:30~13:20 · 14:05~14:15',
      '15:00~15:10 은 화요일, 수요일에만 제한돼요. 주말에는 제한이 없어요.'
    ]},
@@ -1425,6 +1429,7 @@ function showView(v){
   document.querySelectorAll('.lobnav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title=VIEW_TITLE[v];
   if(v==='qa'&&typeof qaOpen==='function')qaOpen();
+  if(window.restApply)window.restApply();
 }
 document.querySelectorAll('.lobnav a').forEach(a=>a.addEventListener('click',e=>{
   e.preventDefault();const v=a.dataset.v;
@@ -2197,21 +2202,32 @@ const REST_SLOTS=[
   const mins=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t);return +m[1]*60+ +m[2];};
   const kst=()=>new Date(Date.now()+9*36e5); /* UTC 값을 읽으면 한국 시간 */
   const pad=n=>String(n).padStart(2,'0');
-  function check(){
-    const d=kst(),day=d.getUTCDay(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();
-    const hit=REST_SLOTS.find(x=>(x.days||REST_DAYS).includes(day)&&sec>=mins(x.from)*60&&sec<mins(x.to)*60);
-    if(!hit){
+  let hit=null;
+  /* 게임 로비 화면일 때만 차단 — 기타 로비·문의소는 항상 열려 있어요 */
+  function apply(){
+    const blocked=!!hit&&(typeof hashView!=='function'||hashView()==='game');
+    if(!blocked){
       if(gate.classList.contains('on')){gate.classList.remove('on');document.body.classList.remove('resting');}
       return;
     }
     if(!gate.classList.contains('on')){
       gate.classList.add('on');document.body.classList.add('resting');
-      try{if(typeof stage!=='undefined'&&stage.classList.contains('on')&&typeof closeGame==='function')closeGame();}catch(e){}
-      try{const f=document.getElementById('frame');if(f)f.src='about:blank';}catch(e){}
+      try{if(typeof stage!=='undefined'&&stage.classList.contains('on')&&!stage.classList.contains('etc')&&typeof closeGame==='function')closeGame();}catch(e){}
     }
-    const left=mins(hit.to)*60-sec,m=Math.floor(left/60),r=left%60;
-    document.getElementById('restRange').textContent=hit.from+' ~ '+hit.to;
-    document.getElementById('restLeft').textContent=m+'분 '+pad(r)+'초';
+  }
+  window.restApply=apply;
+  gate.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{
+    const a=document.querySelector('.lobnav a[data-v="'+b.dataset.go+'"]');if(a)a.click();
+  }));
+  function check(){
+    const d=kst(),day=d.getUTCDay(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();
+    hit=REST_SLOTS.find(x=>(x.days||REST_DAYS).includes(day)&&sec>=mins(x.from)*60&&sec<mins(x.to)*60)||null;
+    if(hit){
+      const left=mins(hit.to)*60-sec,m=Math.floor(left/60),r=left%60;
+      document.getElementById('restRange').textContent=hit.from+' ~ '+hit.to;
+      document.getElementById('restLeft').textContent=m+'분 '+pad(r)+'초';
+    }
+    apply();
   }
   check();setInterval(check,1000);
 })();
