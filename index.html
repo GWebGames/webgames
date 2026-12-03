@@ -334,6 +334,18 @@ body.resting{overflow:hidden}
 footer .flinks{margin-top:6px}
 footer .flinks a{color:inherit;text-decoration:underline;margin:0 6px}
 footer .flinks a:hover{color:var(--foam)}
+#admDlg{background:var(--panel);color:var(--foam);border:2px solid var(--line);border-radius:8px;padding:22px;width:min(94vw,460px);max-height:86vh;overflow:auto;box-shadow:0 20px 50px -10px rgba(0,0,0,.5)}
+#admDlg::backdrop{background:rgba(5,12,18,.6)}
+#admDlg h3{margin:0 0 4px;font-family:var(--f-display);font-weight:800;font-size:1.2rem;letter-spacing:.06em}
+#admDlg .ad-sub{margin:0 0 12px;color:var(--muted);font-size:.82rem;line-height:1.55}
+#admDlg .ad-list{display:flex;flex-direction:column;gap:2px}
+#admDlg label{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;font-size:.9rem;cursor:pointer}
+#admDlg label:hover{background:var(--ink)}
+#admDlg .ad-msg{min-height:1.2em;margin:8px 0 0;font-size:.82rem;color:var(--muted)}
+#admDlg .ad-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#admDlg .ad-btns button{font:inherit;font-size:.86rem;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+#admDlg .ad-btns .primary{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--on-accent);font-weight:700}
+.badge.blk{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--on-accent)}
 #nickDlg{background:var(--panel);color:var(--foam);border:2px solid var(--line);border-radius:8px;padding:22px;width:min(92vw,380px);box-shadow:0 20px 50px -10px rgba(0,0,0,.5)}
 #nickDlg::backdrop{background:rgba(5,12,18,.6)}
 #nickDlg h3{margin:0 0 6px;font-family:var(--f-display);font-weight:800;font-size:1.2rem;letter-spacing:.06em}
@@ -445,6 +457,8 @@ footer .flinks a:hover{color:var(--foam)}
 </main>
 
 <dialog id="profDlg" aria-labelledby="profTitle"><h3 id="profTitle">내 프로필</h3><div id="profBody"></div><div class="pf-close"><button type="button" id="profClose">닫기</button></div></dialog>
+
+<dialog id="admDlg" aria-labelledby="admTitle"><h3 id="admTitle">🛠 관리자 · 게임 일시 차단</h3><p class="ad-sub">체크한 게임은 다른 사람이 열 수 없어요. 관리자는 차단 중에도 열어서 확인할 수 있어요. 문의소 글은 문의소에서 글마다 있는 "삭제" 버튼으로 지울 수 있어요.</p><div class="ad-list" id="admList"></div><p class="ad-msg" id="admMsg"></p><div class="ad-btns"><button type="button" id="admClose">닫기</button><button type="button" class="primary" id="admSave">저장</button></div></dialog>
 
 <dialog id="nickDlg" aria-labelledby="nickTitle">
   <form id="nickForm" autocomplete="off">
@@ -1228,6 +1242,9 @@ const $=id=>document.getElementById(id);
 const grid=$('grid'),stage=$('stage'),frame=$('frame');
 let current=null;
 let lastId=null;
+let blocked={}; /* 관리자가 일시 차단한 게임 id → 1 */
+const ADMIN_EMAIL='herjungjinmen@gmail.com'; /* 관리자 계정(화면 표시용) — 실제 권한은 Firebase 규칙이 같은 이메일로 검사해요 */
+const isAdmin=()=>!!me&&String(me.email||'').toLowerCase()===ADMIN_EMAIL;
 try{lastId=localStorage.getItem('lobby-last');}catch(e){}
 
 const defaultThumb=`<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#14252d"/>
@@ -1338,6 +1355,7 @@ paintThemeBtn();
 
 /* ---------- 게임 열기 / 닫기 ---------- */
 function openGame(g){
+  if(blocked[g.id]&&!isAdmin()){alert('운영자가 잠시 막아 둔 게임이에요. 나중에 다시 와 주세요.');return;}
   if(g.href){ /* 외부 사이트로 연결되는 게임: 새 탭에서 열어요(로비와 분리돼 더 안전) */
     const a=document.createElement('a');a.href=g.href;a.target='_blank';a.rel='noopener noreferrer';
     document.body.appendChild(a);a.click();a.remove();
@@ -1575,14 +1593,15 @@ let me=null,mine={},authApi=null;
 const authbar=$('authbar');
 const G_ICON='<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 function renderAuth(msg){
-  if(typeof qaGateUI==='function')setTimeout(qaGateUI,0);
+  setTimeout(()=>{try{qaGateUI();qaRender();applyBlocked();}catch(e){}},0);
   if(!authApi){authbar.hidden=true;return;}
   authbar.hidden=false;
   if(me){
-    authbar.innerHTML=`<span class="who">${me.photo?`<img src="${esc(me.photo)}" alt="" referrerpolicy="no-referrer">`:''}<span>${esc(myNick()||me.name||'플레이어')}</span></span><button type="button" class="out" id="btnProf">내 프로필${badgeDot()}</button><button type="button" class="out" id="btnNick">닉네임 변경</button><button type="button" class="out" id="btnOut">로그아웃</button>`;
+    authbar.innerHTML=`<span class="who">${me.photo?`<img src="${esc(me.photo)}" alt="" referrerpolicy="no-referrer">`:''}<span>${esc(myNick()||me.name||'플레이어')}</span></span><button type="button" class="out" id="btnProf">내 프로필${badgeDot()}</button><button type="button" class="out" id="btnNick">닉네임 변경</button>${isAdmin()?'<button type="button" class="out" id="btnAdm">🛠 관리</button>':''}<button type="button" class="out" id="btnOut">로그아웃</button>`;
     $('btnOut').addEventListener('click',doLogout);
     $('btnNick').addEventListener('click',()=>openNick(false));
     $('btnProf').addEventListener('click',openProfile);
+    if($('btnAdm'))$('btnAdm').addEventListener('click',openAdmin);
   }else{
     authbar.innerHTML=`${msg?`<span class="amsg">${esc(msg)}</span>`:''}<button type="button" class="abtn" id="btnIn">${G_ICON}Google로 로그인</button>`;
     $('btnIn').addEventListener('click',()=>{
@@ -1701,7 +1720,7 @@ async function initAuth(){
     authApi={
       signIn:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
       signOut:()=>A.signOut(auth),
-      onChange:cb=>A.onAuthStateChanged(auth,u=>cb(u&&{uid:u.uid,name:u.displayName,photo:u.photoURL,getToken:()=>u.getIdToken()}))
+      onChange:cb=>A.onAuthStateChanged(auth,u=>cb(u&&{uid:u.uid,name:u.displayName,email:u.email,photo:u.photoURL,getToken:()=>u.getIdToken()}))
     };
     authApi.onChange(onUser);
   }catch(e){authApi=null;renderAuth();} /* 로그인 모듈을 못 불러와도 로비는 그대로 동작 */
@@ -2016,8 +2035,8 @@ function paintContinue(){
 }
 btnContinue.addEventListener('click',()=>{const lg=GAMES.find(g=>g.id===lget('lobby-last')&&g.ready);if(lg)openGame(lg);});
 $('btnRandom').addEventListener('click',()=>{
-  let pool=GAMES.filter(g=>g.ready&&!(grid.querySelector(`[data-id="${g.id}"]`)||{}).hidden);
-  if(!pool.length)pool=GAMES.filter(g=>g.ready);
+  let pool=GAMES.filter(g=>g.ready&&(!blocked[g.id]||isAdmin())&&!(grid.querySelector(`[data-id="${g.id}"]`)||{}).hidden);
+  if(!pool.length)pool=GAMES.filter(g=>g.ready&&(!blocked[g.id]||isAdmin()));
   if(pool.length>1&&current)pool=pool.filter(g=>g!==current);
   const lg=lget('lobby-last');
   const alt=pool.filter(g=>g.id!==lg);if(alt.length)pool=alt; /* 방금 한 게임은 되도록 피해요 */
@@ -2124,7 +2143,7 @@ function qaRender(){
   box.innerHTML=list.map(p=>{
     const bad=p.del==='banned'||qaHasBanned(p.text);
     const nm=qaHasBanned(p.name)?'익명':p.name;
-    return `<article class="qa-item${bad?' qa-removed':''}" data-id="${esc(p.id)}"><div class="qa-meta"><span class="qa-tag">${esc(qaTitle(p.game))}</span><b>${esc(nm)}</b><span>${qaAgo(p.t)}</span>${me&&p.uid===me.uid?'<button type="button" class="qa-del" data-del="'+esc(p.id)+'">삭제</button>':''}</div><p class="qa-text">${bad?esc(QA_DEL_TEXT):esc(p.text)}</p></article>`;}).join('');
+    return `<article class="qa-item${bad?' qa-removed':''}" data-id="${esc(p.id)}"><div class="qa-meta"><span class="qa-tag">${esc(qaTitle(p.game))}</span><b>${esc(nm)}</b><span>${qaAgo(p.t)}</span>${me&&(p.uid===me.uid||isAdmin())?'<button type="button" class="qa-del" data-del="'+esc(p.id)+'">'+(p.uid===me.uid?'삭제':'삭제(관리자)')+'</button>':''}</div><p class="qa-text">${bad?esc(QA_DEL_TEXT):esc(p.text)}</p></article>`;}).join('');
 }
 $('qaList').addEventListener('click',async e=>{
   const b=e.target.closest('[data-del]');if(!b||!me)return;
@@ -2183,6 +2202,52 @@ function qaOpen(){
   qaGateUI();qaLoad();
   clearInterval(qaTimer);qaTimer=setInterval(()=>{if(!document.hidden&&!$('qaView').classList.contains('off'))qaLoad();},QA_REFRESH_MS);
 }
+
+/* ---------- 관리자: 게임 일시 차단 ----------
+   Firebase config/blocked/{게임id}=true 로 저장돼요. 읽기는 누구나, 쓰기는 관리자 이메일만(규칙). */
+function applyBlocked(){
+  GAMES.forEach(g=>{
+    const b=grid.querySelector(`[data-id="${g.id}"]`);if(!b)return;
+    const bl=!!blocked[g.id],dis=!g.ready||(bl&&!isAdmin());
+    b.disabled=dis;
+    const pl=b.querySelector('.play');if(pl)pl.textContent=!g.ready?'준비 중':(bl?(isAdmin()?'플레이 (차단 중)':'일시 차단'):'플레이');
+    let bd=b.querySelector('.badge.blk');
+    if(bl&&!bd){bd=document.createElement('span');bd.className='badge blk';bd.textContent='일시 차단';b.appendChild(bd);}
+    else if(!bl&&bd)bd.remove();
+  });
+  if(current&&GAMES.includes(current)&&blocked[current.id]&&!isAdmin()){closeGame();alert('운영자가 이 게임을 잠시 막았어요.');}
+}
+async function loadBlocked(){
+  if(DEMO||!FIREBASE_URL)return;
+  try{
+    const r=await fetch(FIREBASE_URL+'/config/blocked.json',{cache:'no-store'});if(!r.ok)throw 0;
+    const d=await r.json()||{};blocked={};for(const k in d)if(d[k]===true)blocked[k]=1;
+    applyBlocked();
+  }catch(e){}
+}
+loadBlocked();setInterval(()=>{if(!document.hidden)loadBlocked();},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBlocked();});
+const admDlg=$('admDlg');
+function openAdmin(){
+  if(!isAdmin()||typeof admDlg.showModal!=='function')return;
+  $('admList').innerHTML=GAMES.filter(g=>g.ready).map(g=>`<label><input type="checkbox" data-gid="${esc(g.id)}"${blocked[g.id]?' checked':''}> ${esc(g.title)}</label>`).join('');
+  $('admMsg').textContent='';admDlg.showModal();
+}
+$('admClose').addEventListener('click',()=>admDlg.close());
+$('admSave').addEventListener('click',async()=>{
+  if(!isAdmin())return;
+  const body={};admDlg.querySelectorAll('[data-gid]').forEach(c=>{body[c.dataset.gid]=c.checked?true:null;});
+  const msg=$('admMsg');msg.textContent='저장 중…';
+  try{
+    if(!DEMO){
+      const t=await me.getToken();
+      const r=await fetch(`${FIREBASE_URL}/config/blocked.json?auth=${encodeURIComponent(t)}`,{method:'PATCH',body:JSON.stringify(body)});
+      if(!r.ok)throw r.status;
+    }
+    blocked={};for(const k in body)if(body[k])blocked[k]=1;
+    applyBlocked();msg.textContent='저장했어요.';setTimeout(()=>admDlg.close(),600);
+  }catch(e){msg.textContent=(e===401||e===403)?'저장하지 못했어요. (Firebase 규칙에 config 항목을 추가했는지 확인해 주세요)':'저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';}
+});
 showView(hashView());
 </script>
 <script>
