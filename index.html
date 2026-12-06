@@ -285,6 +285,15 @@ body.resting{overflow:hidden}
 .qa-text{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.6;font-size:.92rem}
 .qa-removed .qa-text{color:var(--muted);font-style:italic}
 .qa-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.qa-reply{margin-top:10px;padding:10px 12px;border-left:4px solid var(--gold);background:var(--ink);border-radius:0 8px 8px 0}
+.qa-reply b{color:var(--gold);font-size:.8rem}.qa-reply span{color:var(--muted);font-size:.74rem;margin-left:8px}
+.qa-reply p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.55;font-size:.9rem}
+.qa-rbar{margin-top:8px}.qa-rbar button{font:inherit;font-size:.78rem;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.qa-rbar button:hover{border-color:var(--gold);color:var(--foam)}
+.qa-rform{margin-top:8px}.qa-rform textarea{width:100%;min-height:70px;font:inherit;font-size:.88rem;color:var(--foam);background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}
+.qa-rform .qa-rbtns{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.qa-rform .qa-rbtns button{font:inherit;font-size:.8rem;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.qa-rform .qa-rbtns .primary{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--on-accent);font-weight:700}
 /* ---------- 로비 전환 탭 ---------- */
 .lobnav{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
 .lobnav a{font-size:.86rem;padding:7px 18px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;transition:border-color .15s,color .15s}
@@ -458,7 +467,7 @@ footer .flinks a:hover{color:var(--foam)}
 
 <dialog id="profDlg" aria-labelledby="profTitle"><h3 id="profTitle">내 프로필</h3><div id="profBody"></div><div class="pf-close"><button type="button" id="profClose">닫기</button></div></dialog>
 
-<dialog id="admDlg" aria-labelledby="admTitle"><h3 id="admTitle">🛠 관리자 · 게임 일시 차단</h3><p class="ad-sub">체크한 게임은 다른 사람이 열 수 없어요. 관리자는 차단 중에도 열어서 확인할 수 있어요. 문의소 글은 문의소에서 글마다 있는 "삭제" 버튼으로 지울 수 있어요.</p><div class="ad-list" id="admList"></div><p class="ad-msg" id="admMsg"></p><div class="ad-btns"><button type="button" id="admClose">닫기</button><button type="button" class="primary" id="admSave">저장</button></div></dialog>
+<dialog id="admDlg" aria-labelledby="admTitle"><h3 id="admTitle">🛠 관리자 · 게임 일시 차단</h3><p class="ad-sub">체크한 게임은 다른 사람이 열 수 없어요. 관리자는 차단 중에도 열어서 확인할 수 있어요. 문의소 글은 문의소에서 글마다 있는 "삭제" 버튼으로 지울 수 있어요.</p><div class="ad-list" id="admList"></div><p class="ad-msg" id="admMsg"></p><div class="ad-btns" style="justify-content:flex-start;margin-top:0"><button type="button" id="admReload">🔄 접속 중인 모두 새로고침</button></div><div class="ad-btns"><button type="button" id="admClose">닫기</button><button type="button" class="primary" id="admSave">저장</button></div></dialog>
 
 <dialog id="nickDlg" aria-labelledby="nickTitle">
   <form id="nickForm" autocomplete="off">
@@ -501,6 +510,19 @@ footer .flinks a:hover{color:var(--foam)}
     body:['## 추가','대결 모드에 상대 점수 표시','## 수정','일시정지 후 블록이 한 칸 내려가던 문제']},
    ============================================================ */
 const NOTICES=[
+  {date:'2026-12-06', tag:'공지', title:'신규 게임 3종 · 과학 자료 추가 · 업데이트',
+   body:[
+     '## 게임 로비',
+     'HUNTBOSS — 거대한 보스들을 차례로 사냥하는 보스전 액션 (made by 조승희)',
+     '관악 몬스터 GO — 관악구 실제 지도 위에서 몬스터를 만나 포획하는 수집 게임, GPS 또는 키보드로 즐겨요 (made by 윤준우)',
+     '섀도우: 잿빛 질주 — 비 내리는 네온 옥상을 달리며 베고 패링하는 2D 액션, 새 탭에서 열려요 (made by 윤준우)',
+     '## 기타 로비',
+     '과학 2-2 기말고사 한눈에 보기 — 호흡과 배설, 지권의 변화, 전기와 자기를 그림과 퀴즈로 정리한 시험 대비 자료 (made by 윤준우)',
+     '## 업데이트',
+     '노크아웃 아레나, 철혈의 대장간이 업데이트되었어요.',
+     '## 문의소',
+     '운영자가 문의소 글에 답글을 달 수 있게 되었어요. 답글은 글 아래에 "운영자 답변"으로 표시돼요.'
+   ]},
   {date:'2026-12-02', tag:'패치', title:'문의소 오픈 · 쉬는 시간 접속 제한',
    body:[
      '## 추가',
@@ -1105,7 +1127,7 @@ const GAMES=[
   {
     id:'knockoutarena',
     tags:['액션','전략','멀티'],
-    label:'new', labelDate:'2026-11-15',
+    label:'update', labelDate:'2026-12-06',
     title:'노크아웃 아레나', hanja:'',
     desc:'20종 브롤러로 즐기는 팀 대전. 노크아웃·듀얼·하이스트·핫존·솔로쇼다운 5가지 모드와 맵 6종, 코인으로 브롤러 업그레이드까지. 친구와 한 화면·온라인 협동도 가능해요. made by 윤준우',
     keys:'WASD 이동 · 마우스 조준·클릭 공격 · Space/우클릭 슈퍼 · Q/E/Shift 가젯 · 모바일 조이스틱',
@@ -1198,7 +1220,7 @@ const GAMES=[
   {
     id:'medievalforge',
     tags:['시뮬','액션'],
-    label:'new', labelDate:'2026-11-24',
+    label:'update', labelDate:'2026-12-06',
     title:'철혈의 대장간', hanja:'',
     desc:'돌바람 동굴에서 몬스터를 베고 광석을 캐 와 제련하고, 대장간에서 망치질로 장비를 만들어 강화하는 중세 대장장이 이야기. 좋은 장비를 갖추고 동굴 깊은 곳의 보스에 도전해 보세요.',
     keys:'WASD/방향키 이동 · 클릭/터치 공격·채굴 · 모바일 조이스틱',
@@ -1233,6 +1255,68 @@ const GAMES=[
       <path d="M0 150q40-8 80 0t80 0t80 0t80 0" stroke="#4f9fd0" stroke-width="2" fill="none" opacity=".6"/>
       <g><rect x="228" y="120" width="4" height="26" fill="#3a2616"/><path d="M230 90q14 14 0 30q-14-16 0-30z" fill="#ff9a2a"/><path d="M230 102q6 8 0 16q-6-8 0-16z" fill="#ffe08a"/></g>
       <g fill="#ffd24a"><circle cx="210" cy="84" r="1.6"/><circle cx="246" cy="74" r="1.4"/><circle cx="222" cy="64" r="1.2"/></g>
+    </svg>`
+  },
+  {
+    id:'huntboss',
+    tags:['액션'],
+    label:'new', labelDate:'2026-12-06',
+    title:'HUNTBOSS', hanja:'',
+    desc:'거대한 보스들을 차례로 사냥하는 보스전 액션. 점프로 공격을 피하고 공격 버튼으로 보스를 쓰러뜨리세요. 모바일은 화면을 가로로 돌려서 하면 더 편해요. made by 조승희',
+    keys:'이동 · 점프 · 공격 · P/Esc 일시정지 · 모바일은 화면 속 터치 버튼',
+    src:'games/huntboss.html',
+    ready:true,
+    thumb:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="180" fill="#0d0d10"/>
+      <circle cx="240" cy="50" r="22" fill="#e53935" opacity=".18"/>
+      <rect y="140" width="320" height="40" fill="#1a1620"/><path d="M0 141H320" stroke="#3a3040" stroke-width="3"/>
+      <g fill="#2a1a24" stroke="#e53935" stroke-width="3"><rect x="196" y="58" width="64" height="82" rx="6"/></g>
+      <g fill="#ff2a2a"><circle cx="216" cy="86" r="5"/><circle cx="240" cy="86" r="5"/></g>
+      <path d="M212 112h32" stroke="#ece8e1" stroke-width="3"/>
+      <g fill="#ece8e1"><rect x="82" y="104" width="18" height="36" rx="3"/><circle cx="91" cy="94" r="9"/></g>
+      <path d="M100 118l34-14" stroke="#ffd24a" stroke-width="4" stroke-linecap="round"/>
+      <rect x="196" y="40" width="64" height="6" rx="3" fill="#2a2a30"/><rect x="196" y="40" width="40" height="6" rx="3" fill="#e53935"/>
+    </svg>`
+  },
+  {
+    id:'gwanakmonster',
+    tags:['시뮬'],
+    label:'new', labelDate:'2026-12-06',
+    title:'관악 몬스터 GO', hanja:'',
+    desc:'관악구 실제 지도 위를 걸어 다니며 관악산·도림천에 사는 몬스터 15종을 만나 포획구로 잡는 수집 게임. GPS로 내 위치에서 하거나, 기기가 GPS를 지원하지 않으면 키보드로 움직이는 시뮬레이션으로 할 수 있어요. 진행 기록은 자동 저장돼요. made by 윤준우',
+    keys:'GPS 또는 키보드(WASD/방향키)로 이동 · 화면을 눌러 조작 · 모바일 지원',
+    src:'games/gwanakmonster.html',
+    ready:true,
+    thumb:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="180" fill="#dfeee9"/>
+      <g stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M0 60H320M0 130H320M90 0V180M230 0V180"/></g>
+      <g fill="#b9dcc8"><rect x="104" y="72" width="112" height="46" rx="6"/><rect x="14" y="14" width="60" height="30" rx="6"/><rect x="246" y="140" width="60" height="30" rx="6"/></g>
+      <path d="M20 160q60-30 120-8t160-20" stroke="#8fcdf0" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <circle cx="160" cy="95" r="12" fill="#14b5a0" stroke="#fff" stroke-width="4"/>
+      <g transform="translate(236 46)"><circle r="20" fill="#9ad35a" stroke="#4f8a2e" stroke-width="3"/><circle cx="-6" cy="-2" r="3" fill="#1d2b32"/><circle cx="6" cy="-2" r="3" fill="#1d2b32"/><path d="M-4 -20q2-10 8 -10" stroke="#4f8a2e" stroke-width="3" fill="none"/></g>
+      <g transform="translate(62 108)"><circle r="12" fill="#e9453d" stroke="#fff" stroke-width="3"/><path d="M-12 0H12" stroke="#fff" stroke-width="3"/><circle r="4" fill="#fff"/></g>
+    </svg>`
+  },
+  {
+    id:'shadowdash',
+    tags:['액션'],
+    label:'new', labelDate:'2026-12-06',
+    title:'섀도우: 잿빛 질주', hanja:'',
+    desc:'비 내리는 네온 옥상을 달리며 적을 베고, 패링과 되감기로 잿빛 도시의 봉쇄를 뚫는 2D 횡스크롤 액션. 새 탭에서 열려요. made by 윤준우',
+    keys:'J/X 베기 · L/Shift 집중 · 새 탭에서 열려요',
+    href:'https://shadowdash-nakfhymz.manus.game/',
+    src:'',
+    ready:true,
+    thumb:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sdgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14161f"/><stop offset="1" stop-color="#3a2a52"/></linearGradient></defs>
+      <rect width="320" height="180" fill="url(#sdgsky)"/>
+      <g stroke="#7fd6ff" stroke-width="1.5" opacity=".5"><path d="M20 0l-8 24M70 10l-8 24M120 0l-8 24M180 14l-8 24M240 0l-8 24M290 12l-8 24M50 70l-8 24M210 80l-8 24"/></g>
+      <g fill="#1c1a2a"><rect x="0" y="100" width="70" height="80"/><rect x="250" y="84" width="70" height="96"/></g>
+      <rect x="0" y="136" width="320" height="44" fill="#0e0e16"/><path d="M0 137H320" stroke="#ff4fa0" stroke-width="3"/>
+      <g fill="#ff4fa0" opacity=".75"><rect x="14" y="112" width="8" height="8"/><rect x="262" y="100" width="8" height="8"/></g>
+      <g fill="#cfd6df"><circle cx="150" cy="98" r="9"/><rect x="142" y="106" width="16" height="26" rx="4"/></g>
+      <path d="M160 112l44-28" stroke="#7fd6ff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M96 118h38M84 128h42" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
     </svg>`
   }
 ];
@@ -1423,6 +1507,15 @@ const ITEMS=[
     keys:'왼쪽 목록에서 단원 고르기 · 지도 보기',
     src:'etc/worldhistory.html',
     thumb:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#cfe4ef"/><g fill="#efe8d6" stroke="#b9ad8c" stroke-width="2"><path d="M30 60q20-30 60-20t40 30-20 30-50 10-30-50z"/><path d="M150 50q30-20 70-10t40 30-30 20-50-5-30-35z"/><path d="M110 120q30-10 50 10t-10 30-40 0-10-40z"/><path d="M230 110q30-10 50 5t10 30-40 10-20-45z"/></g><g fill="#b4572b"><circle cx="70" cy="62" r="5"/></g><g fill="#3b4cca"><circle cx="196" cy="58" r="5"/></g><g fill="#b3263e"><circle cx="262" cy="124" r="5"/></g><rect x="0" y="0" width="64" height="180" fill="#20243a" opacity=".0"/><text x="160" y="164" text-anchor="middle" font-size="16" font-weight="800" fill="#20243a">세계사 한눈에 보기</text></svg>`
+  },
+  {
+    id:'science',
+    label:'new', labelDate:'2026-12-06',
+    title:'과학 2-2 기말고사 한눈에 보기',
+    desc:'호흡과 배설 · 지권의 변화 · 전기와 자기를 그림과 움직이는 모형으로 정리하고 퀴즈 24문제로 확인하는 과학 시험 대비 자료. 선생님 학습지에 별표 친 곳을 먼저 모아 놨어요. made by 윤준우',
+    keys:'단원 메뉴로 이동 · 그림을 눌러 보기 · 퀴즈 풀기',
+    src:'etc/science.html',
+    thumb:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="scg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e3a8a"/><stop offset=".6" stop-color="#7c3aed"/><stop offset="1" stop-color="#e5484d"/></linearGradient></defs><rect width="320" height="180" fill="#f3f6fb"/><rect width="320" height="62" fill="url(#scg)"/><text x="160" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">🔬 과학 2-2 기말고사</text><g font-size="13" font-weight="700"><rect x="20" y="82" width="86" height="30" rx="15" fill="#e5484d"/><text x="63" y="102" text-anchor="middle" fill="#fff">호흡·배설</text><rect x="117" y="82" width="86" height="30" rx="15" fill="#b7791f"/><text x="160" y="102" text-anchor="middle" fill="#fff">지권</text><rect x="214" y="82" width="86" height="30" rx="15" fill="#2563eb"/><text x="257" y="102" text-anchor="middle" fill="#fff">전기·자기</text></g><rect x="20" y="126" width="280" height="36" rx="10" fill="#fff" stroke="#e5e7eb"/><text x="160" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">📝 퀴즈 24문제</text></svg>`
   }
 ];
 
@@ -1641,7 +1734,7 @@ async function loadMine(){
    게임들은 최고 기록·저장 데이터를 이 브라우저(localStorage)에 저장해요. 로비와 게임은 같은 주소라서 로비가 그걸 읽어
    내 계정에 백업하고, 다른 기기·브라우저에서 로그인하면 내려받아요.
    ※ 새 게임이 localStorage 에 저장하는 키가 있으면 아래 SYNC_KEYS 에 이름을 추가하세요. */
-const SYNC_KEYS=['hansan-best','hansan-rec','exam_stock_best_score','bg3d_nick','bg3d_mode','tetris-muted','tetris-best','sb-unlocked','itTycoon.v1','gwanak_story_v1','hb_pv','hb_fv','lobby-nick','lobby-favs','pd_save2','pd_sb','rest_in_server_v1','rhythm_boat_fishing_v1','medievalForge_v2','breakwater','toe_save_v1','toe_seen_v1','toe_bkclr_v1','toe_bkseen_v1','toe_card_v1','toe_cardpaid_v1','toe_pubck_v1','ka_lv','ka_tr','ka_c','jg_nick','jg_bt_0','jg_bt_1','jg_bt_2','jg_bt_3','jg_bt_4','lobby-badges-seen','pogeun_farm_v1'];
+const SYNC_KEYS=['hansan-best','hansan-rec','exam_stock_best_score','bg3d_nick','bg3d_mode','tetris-muted','tetris-best','sb-unlocked','itTycoon.v1','gwanak_story_v1','hb_pv','hb_fv','lobby-nick','lobby-favs','pd_save2','pd_sb','rest_in_server_v1','rhythm_boat_fishing_v1','medievalForge_v2','breakwater','toe_save_v1','toe_seen_v1','toe_bkclr_v1','toe_bkseen_v1','toe_card_v1','toe_cardpaid_v1','toe_pubck_v1','ka_lv','ka_tr','ka_c','jg_nick','jg_bt_0','jg_bt_1','jg_bt_2','jg_bt_3','jg_bt_4','lobby-badges-seen','pogeun_farm_v1','huntboss_lv','huntboss_p3','gwanak_monster_go_v1'];
 const SYNC_MAX=300000; /* 키 하나당 최대 글자 수 */
 const encKey=k=>k.replace(/\./g,'__dot__');
 const hashStr=v=>{if(v==null)return null;let h=5381;for(let i=0;i<v.length;i++)h=((h<<5)+h+v.charCodeAt(i))|0;return v.length+':'+h;};
@@ -2143,7 +2236,7 @@ function qaRender(){
   box.innerHTML=list.map(p=>{
     const bad=p.del==='banned'||qaHasBanned(p.text);
     const nm=qaHasBanned(p.name)?'익명':p.name;
-    return `<article class="qa-item${bad?' qa-removed':''}" data-id="${esc(p.id)}"><div class="qa-meta"><span class="qa-tag">${esc(qaTitle(p.game))}</span><b>${esc(nm)}</b><span>${qaAgo(p.t)}</span>${me&&(p.uid===me.uid||isAdmin())?'<button type="button" class="qa-del" data-del="'+esc(p.id)+'">'+(p.uid===me.uid?'삭제':'삭제(관리자)')+'</button>':''}</div><p class="qa-text">${bad?esc(QA_DEL_TEXT):esc(p.text)}</p></article>`;}).join('');
+    return `<article class="qa-item${bad?' qa-removed':''}" data-id="${esc(p.id)}"><div class="qa-meta"><span class="qa-tag">${esc(qaTitle(p.game))}</span><b>${esc(nm)}</b><span>${qaAgo(p.t)}</span>${me&&(p.uid===me.uid||isAdmin())?'<button type="button" class="qa-del" data-del="'+esc(p.id)+'">'+(p.uid===me.uid?'삭제':'삭제(관리자)')+'</button>':''}</div><p class="qa-text">${bad?esc(QA_DEL_TEXT):esc(p.text)}</p>${p.reply&&typeof p.reply.text==='string'?'<div class="qa-reply"><b>운영자 답변</b><span>'+qaAgo(+p.reply.t||p.t)+'</span><p>'+esc(p.reply.text)+'</p></div>':''}${isAdmin()?'<div class="qa-rbar"><button type="button" data-reply="'+esc(p.id)+'">'+(p.reply?'답변 수정':'답변 달기')+'</button></div>':''}</article>`;}).join('');
 }
 $('qaList').addEventListener('click',async e=>{
   const b=e.target.closest('[data-del]');if(!b||!me)return;
@@ -2157,6 +2250,35 @@ $('qaList').addEventListener('click',async e=>{
     qaPosts=qaPosts.filter(p=>p.id!==id);qaRender();
   }catch(err){qaSay('삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.','err');}
 });
+$('qaList').addEventListener('click',async e=>{
+  const rb=e.target.closest('[data-reply]');
+  if(rb&&isAdmin()){
+    const id=rb.dataset.reply,post=qaPosts.find(p=>p.id===id),art=rb.closest('article');if(!post||!art)return;
+    const old=art.querySelector('.qa-rform');if(old){old.remove();return;}
+    const f=document.createElement('div');f.className='qa-rform';
+    f.innerHTML='<textarea maxlength="500" placeholder="운영자 답변 (최대 500자)"></textarea><div class="qa-rbtns">'+(post.reply?'<button type="button" data-rdel>답변 삭제</button>':'')+'<button type="button" data-rcancel>취소</button><button type="button" class="primary" data-rsave>저장</button></div>';
+    f.querySelector('textarea').value=post.reply&&post.reply.text||'';
+    art.appendChild(f);f.querySelector('textarea').focus();return;
+  }
+  const f=e.target.closest('.qa-rform');if(!f||!isAdmin())return;
+  const art=f.closest('article'),id=art.dataset.id,post=qaPosts.find(p=>p.id===id);
+  if(e.target.closest('[data-rcancel]')){f.remove();return;}
+  const del=!!e.target.closest('[data-rdel]'),save=!!e.target.closest('[data-rsave]');
+  if(!del&&!save)return;
+  const text=f.querySelector('textarea').value.trim();
+  if(save&&!text){return;}
+  if(del&&!confirm('이 답변을 삭제할까요?'))return;
+  try{
+    const reply=del?null:{text:text.slice(0,500),t:Date.now()};
+    if(!DEMO){
+      const t=await me.getToken();
+      const r=await fetch(`${FIREBASE_URL}/feedback/${encodeURIComponent(id)}/reply.json?auth=${encodeURIComponent(t)}`,{method:del?'DELETE':'PUT',body:del?undefined:JSON.stringify(reply)});
+      if(!r.ok)throw r.status;
+    }
+    if(post){if(reply)post.reply=reply;else delete post.reply;}
+    qaRender();
+  }catch(err){qaSay((err===401||err===403)?'답변을 저장하지 못했어요. (Firebase 규칙에 reply 항목을 추가했는지 확인해 주세요)':'답변을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.','err');}
+});
 async function qaLoad(){
   if(DEMO||!FIREBASE_URL){qaLoaded=true;qaRender();return;}
   try{
@@ -2164,7 +2286,7 @@ async function qaLoad(){
     if(!r.ok)throw r.status;
     const d=await r.json()||{};
     qaPosts=Object.keys(d).map(id=>Object.assign({id},d[id])).filter(p=>p&&typeof p.text==='string'&&p.t).sort((a,b)=>b.t-a.t);
-    qaLoaded=true;qaRender();
+    qaLoaded=true;if(!document.querySelector('.qa-rform'))qaRender(); /* 답변 쓰는 중이면 화면을 새로 그리지 않아요 */
   }catch(err){
     console.warn('[문의소] 불러오기 실패 — Firebase 규칙에 feedback 읽기가 허용돼 있는지 확인하세요');
     if(!qaLoaded){$('qaList').innerHTML='<div class="qa-empty">문의소를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</div>';}
@@ -2224,7 +2346,14 @@ async function loadBlocked(){
     const d=await r.json()||{};blocked={};for(const k in d)if(d[k]===true)blocked[k]=1;
     applyBlocked();
   }catch(e){}
+  try{ /* 관리자가 '전체 새로고침'을 누르면 값이 바뀌어요 → 열려 있는 모든 화면이 새로고침돼요 */
+    const r2=await fetch(FIREBASE_URL+'/config/reload.json',{cache:'no-store'});if(!r2.ok)throw 0;
+    const v=await r2.json();
+    if(reloadBase===undefined)reloadBase=v;
+    else if(v!==reloadBase&&v!=null){reloadBase=v;try{pushDirty();}catch(e){}setTimeout(()=>location.reload(),600);}
+  }catch(e){}
 }
+let reloadBase;
 loadBlocked();setInterval(()=>{if(!document.hidden)loadBlocked();},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBlocked();});
 const admDlg=$('admDlg');
@@ -2233,6 +2362,15 @@ function openAdmin(){
   $('admList').innerHTML=GAMES.filter(g=>g.ready).map(g=>`<label><input type="checkbox" data-gid="${esc(g.id)}"${blocked[g.id]?' checked':''}> ${esc(g.title)}</label>`).join('');
   $('admMsg').textContent='';admDlg.showModal();
 }
+$('admReload').addEventListener('click',async()=>{
+  if(!isAdmin()||!confirm('지금 접속 중인 모든 사람의 화면이 새로고침돼요. 게임 중이면 진행이 끊길 수 있어요. 계속할까요?'))return;
+  const msg=$('admMsg');msg.textContent='보내는 중…';
+  try{
+    const v=Date.now();
+    if(!DEMO){const t=await me.getToken();const r=await fetch(`${FIREBASE_URL}/config/reload.json?auth=${encodeURIComponent(t)}`,{method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw r.status;}
+    reloadBase=v;msg.textContent='보냈어요. 15초 안에 모두 새로고침돼요. (이 화면은 그대로예요)';
+  }catch(e){msg.textContent=(e===401||e===403)?'보내지 못했어요. (Firebase 규칙에 config/reload 를 추가했는지 확인해 주세요)':'보내지 못했어요. 잠시 뒤 다시 시도해 주세요.';}
+});
 $('admClose').addEventListener('click',()=>admDlg.close());
 $('admSave').addEventListener('click',async()=>{
   if(!isAdmin())return;
