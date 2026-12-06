@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>과학 2-2 기말고사 한눈에 보기</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--bio:#e5484d;--earth:#b7791f;--elec:#2563eb;--quiz:#7c3aed;--r:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px}
+header{background:linear-gradient(135deg,#1e3a8a,#7c3aed 60%,#e5484d);color:#fff;padding:36px 20px 28px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(26px,5vw,38px)}
+header p{margin:0;opacity:.9}
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px}
+nav a{padding:7px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;background:#eef2f7}
+nav a.on{color:#fff}
+nav a[href="#resp"].on{background:var(--bio)}nav a[href="#earth"].on{background:var(--earth)}nav a[href="#elec"].on{background:var(--elec)}nav a[href="#quiz"].on{background:var(--quiz)}
+main{max-width:980px;margin:0 auto;padding:18px 14px 80px}
+section{margin-top:34px}
+h2.unit{font-size:26px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.unit-sub{color:var(--mute);margin:0 0 14px}
+h3{font-size:20px;margin:26px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 2px 10px rgba(15,23,42,.06);margin:12px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.star{background:#fff3bf;color:#92400e;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.extra{border:2px dashed #94a3b8;background:#f8fafc}
+.extra>.lab{display:inline-block;background:#64748b;color:#fff;border-radius:6px;font-size:12px;padding:1px 8px;margin-bottom:6px;font-weight:700}
+.tip{background:#ecfdf5;border-left:5px solid #10b981;padding:10px 14px;border-radius:10px;margin:10px 0}
+.warn{background:#fff7ed;border-left:5px solid #f97316;padding:10px 14px;border-radius:10px;margin:10px 0}
+.key{background:#eff6ff;border-left:5px solid #3b82f6;padding:10px 14px;border-radius:10px;margin:10px 0}
+.btn{border:0;background:#1f2937;color:#fff;padding:9px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px;font-family:inherit}
+.btn:hover{filter:brightness(1.15)}
+.btn.alt{background:#e5e7eb;color:#111}
+.btn.on{background:var(--elec)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+svg{max-width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+th{background:#f1f5f9}
+td.hl{background:#fef3c7;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{background:#eef2f7;padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
+.arrow{font-weight:900;color:var(--mute)}
+.flow .chip{animation:pulse 3s infinite}
+.flow .chip:nth-child(3){animation-delay:.5s}.flow .chip:nth-child(5){animation-delay:1s}.flow .chip:nth-child(7){animation-delay:1.5s}.flow .chip:nth-child(9){animation-delay:2s}.flow .chip:nth-child(11){animation-delay:2.5s}
+@keyframes pulse{0%,70%,100%{background:#eef2f7}35%{background:#fde68a}}
+.big{font-size:28px}
+.sw{display:inline-block;width:20px;height:20px;border-radius:6px;vertical-align:middle;border:1px solid #0003}
+input[type=range]{width:100%}
+.mini{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;color:#fff}
+.layers button{font-family:inherit}
+.q{border:2px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+.q .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font:inherit}
+.q .opt:hover{border-color:#a78bfa}
+.q .opt.ok{background:#dcfce7;border-color:#22c55e}
+.q .opt.no{background:#fee2e2;border-color:#ef4444}
+.q .exp{margin-top:6px;padding:8px 12px;background:#f5f3ff;border-radius:8px;display:none}
+.bub{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #7dd3fc;animation:rise 1.4s ease-out forwards}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-70px);opacity:0}}
+details{background:#f8fafc;border-radius:10px;padding:8px 12px;margin:6px 0}
+summary{cursor:pointer;font-weight:800}
+.cardhd{display:flex;gap:10px;align-items:center}
+.emoji{font-size:30px}
+.ph{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:8px;background:#e5e7eb;display:block}
+.cap{font-size:11px;color:#94a3b8}
+.photos .card{margin:0;padding:10px}
+footer{text-align:center;color:var(--mute);padding:30px 14px;font-size:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gLung" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffd6d6"/><stop offset="1" stop-color="#e06a6a"/></radialGradient>
+<radialGradient id="gCrust"><stop offset="0" stop-color="#b07a44"/><stop offset="1" stop-color="#6b4423"/></radialGradient>
+<radialGradient id="gMantle"><stop offset="0" stop-color="#f9b06a"/><stop offset=".65" stop-color="#e07b39"/><stop offset="1" stop-color="#b3541b"/></radialGradient>
+<radialGradient id="gOuter"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+<radialGradient id="gInner" cx="40%" cy="35%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fcd34d"/></radialGradient>
+<linearGradient id="gKidney" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8795a"/><stop offset="1" stop-color="#8a2f12"/></linearGradient>
+<linearGradient id="gMagR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb8a8a"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>
+<linearGradient id="gMagB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa7ff"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+<linearGradient id="gCopper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c2d12"/><stop offset=".5" stop-color="#f8a867"/><stop offset="1" stop-color="#7c2d12"/></linearGradient>
+<linearGradient id="gIron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d1d5db"/><stop offset="1" stop-color="#6b7280"/></linearGradient>
+</defs></svg>
+<header>
+  <h1>🔬 과학 2-2 기말고사 한눈에 보기</h1>
+  <p>허정진의 학습지 + 교과서 개념을 그림과 놀이터로! 눌러 보고, 움직여 보고, 퀴즈로 확인하세요.</p>
+</header>
+<nav id="nav">
+  <a href="#resp">🫁 호흡과 배설</a>
+  <a href="#earth">🌍 지권의 변화</a>
+  <a href="#elec">⚡ 전기와 자기</a>
+  <a href="#quiz">📝 퀴즈</a>
+</nav>
+<main>
+
+<div class="card">
+  <h3 style="margin-top:0">⭐ 선생님이 별표·형광펜 친 곳 (시험 1순위)</h3>
+  <div class="chips">
+    <a class="chip" href="#gas">기체 교환 a~d</a>
+    <a class="chip" href="#nephron">네프론: 여과·재흡수·분비</a>
+    <a class="chip" href="#methods">지구 내부 탐사 4가지</a>
+    <a class="chip" href="#minlab">석영·방해석 / 자철석·적철석 구분</a>
+    <a class="chip" href="#cycle">암석의 순환</a>
+    <a class="chip" href="#circuit">직렬·병렬 연결</a>
+  </div>
+  <p class="mini" style="margin-bottom:0">회색 점선 상자(<b>교과서 보충</b>)는 학습지에는 없지만 이해를 돕는 추가 설명이에요. 시험 범위는 선생님 학습지가 우선!</p>
+</div>
+
+<!-- ======================= 1. 호흡과 배설 ======================= -->
+<section id="resp">
+<h2 class="unit" style="color:var(--bio)">🫁 VI. 동물과 에너지 · 호흡과 배설</h2>
+<p class="unit-sub">숨 쉬기 → 세포에서 에너지 얻기 → 생긴 노폐물 내보내기, 한 줄로 이어지는 이야기예요.</p>
+
+<h3>1️⃣ 호흡계: 공기는 어디로 갈까?</h3>
+<div class="card">
+  <div class="chips flow">
+    <span class="chip">👃 코·입</span><span class="arrow">→</span>
+    <span class="chip">기관</span><span class="arrow">→</span>
+    <span class="chip">기관지</span><span class="arrow">→</span>
+    <span class="chip">미세 기관지</span><span class="arrow">→</span>
+    <span class="chip">폐포(허파꽈리)</span><span class="arrow">→</span>
+    <span class="chip">🩸 모세혈관</span>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="key"><b>들숨 = 吸氣(흡기)</b> : 들이마시는 숨 → <b>O₂ 공급</b></div>
+    <div class="key"><b>날숨 = 呼氣(호기)</b> : 내쉬는 숨 → <b>CO₂ 배출</b></div>
+  </div>
+  <div class="grid3">
+    <div class="tip"><b>폐의 크기</b><br>길이 약 25 cm인데 무게는 약 1 kg → 가벼워요!</div>
+    <div class="tip"><b>왜 가벼울까?</b><br>얇은 공기주머니 <b>폐포</b>가 가득한 스펀지 모양이라서요.</div>
+    <div class="tip"><b>폐포 수</b><br>약 3억~5억 개 → 공기와 혈액이 닿는 면적이 엄청 넓어져요. (막이 1겹이라 기체교환 효율↑)</div>
+  </div>
+  <p class="mini">1분에 약 15회 호흡 · 1분 동안 드나드는 공기 약 6.8 L</p>
+</div>
+
+<h3>2️⃣ 호흡 운동: 폐는 스스로 못 움직여요! <span class="star">⭐ 모형 문제</span></h3>
+<div class="card">
+  <p style="margin-top:0">폐에는 <b>근육이 없어서</b> 스스로 커졌다 작아질 수 없어요. 대신 <b>갈비뼈</b>와 <b>가로막</b>이 움직여서 흉강의 부피·압력이 변하고, 그 덕에 공기가 드나들어요.</p>
+  <div class="btns">
+    <button class="btn" id="bIn">😮‍💨 들숨 (숨 들이쉬기)</button>
+    <button class="btn alt" id="bOut">🌬️ 날숨 (숨 내쉬기)</button>
+    <button class="btn alt" id="bAuto">▶ 자동 호흡</button>
+  </div>
+  <div class="grid2">
+    <div><svg id="breathSvg" viewBox="0 0 320 290"></svg><div class="mini" style="text-align:center">사람의 몸 (앞모습)</div></div>
+    <div><svg id="modelSvg" viewBox="0 0 220 290"></svg><div class="mini" style="text-align:center">호흡 운동 모형 (고무막을 당기고 밀기)</div></div>
+  </div>
+  <table id="breathTbl" style="margin-top:10px">
+    <tr><th>구분</th><th>들숨</th><th>날숨</th></tr>
+    <tr><td>갈비뼈</td><td>올라감</td><td>내려감</td></tr>
+    <tr><td>가로막</td><td>내려감</td><td>올라감</td></tr>
+    <tr><td>흉강 부피</td><td>커짐</td><td>작아짐</td></tr>
+    <tr><td>흉강 압력</td><td>낮아짐</td><td>높아짐</td></tr>
+    <tr><td>공기 이동</td><td>들어감</td><td>나감</td></tr>
+  </table>
+  <div class="grid2" style="margin-top:10px">
+    <div class="tip"><b>모형 ↔ 몸</b><br>빨대=기관 · 작은 고무풍선=폐 · 고무막=가로막 · 컵=갈비뼈 · 컵 속 공간=흉강</div>
+    <div class="warn"><b>모형의 한계</b><br>실제 폐는 풍선이 아니고, 가로막과 갈비뼈가 같이 움직여요. 모형은 실제와 똑같지는 않아요!</div>
+  </div>
+</div>
+
+<h3 id="gas">3️⃣ 기체 교환과 세포 호흡 <span class="star">⭐ 시험 단골</span></h3>
+<div class="card">
+  <div class="grid2">
+    <div>
+      <b>(가) 폐순환 · 폐포 ↔ 모세혈관</b>
+      <svg id="gasA" viewBox="0 0 360 170"></svg>
+      <div class="mini">a: O₂ (폐포→혈액) · b: CO₂ (혈액→폐포)</div>
+    </div>
+    <div>
+      <b>(나) 온몸순환 · 모세혈관 ↔ 조직 세포</b>
+      <svg id="gasB" viewBox="0 0 360 170"></svg>
+      <div class="mini">c: O₂ (혈액→세포) · d: CO₂ (세포→혈액)</div>
+    </div>
+  </div>
+  <div class="key"><b>세포 호흡</b> : 온몸 세포에서 산소로 영양소를 분해(산화)해 <b>에너지</b>를 얻는 과정<br>
+  <b>탄수화물·지방 + O₂ → 에너지 + 물 + CO₂</b><br><b>단백질 + O₂ → 에너지 + 물 + CO₂ + 암모니아</b></div>
+  <div class="tip">외우는 팁 💡 <b>폐에서는 O₂가 들어오고(a) CO₂가 나가요(b). 조직에서는 O₂가 나가고(c) CO₂가 들어와요(d).</b> 기체는 많은 곳 → 적은 곳으로 확산!</div>
+</div>
+
+<h3>4️⃣ 노폐물은 어떻게 나갈까?</h3>
+<div class="card">
+  <div class="grid3">
+    <div class="tip"><b>이산화탄소</b><div class="chips" style="margin-top:6px"><span class="chip">세포</span><span class="arrow">→</span><span class="chip">폐</span><span class="arrow">→</span><span class="chip">날숨</span></div></div>
+    <div class="tip"><b>물</b><div class="chips" style="margin-top:6px"><span class="chip">세포</span><span class="arrow">→</span><span class="chip">폐(날숨) · 콩팥(오줌)</span></div></div>
+    <div class="tip"><b>암모니아</b><div class="chips" style="margin-top:6px"><span class="chip">세포</span><span class="arrow">→</span><span class="chip">간(요소로 변환)</span><span class="arrow">→</span><span class="chip">콩팥</span><span class="arrow">→</span><span class="chip">오줌</span></div></div>
+  </div>
+</div>
+
+<h3>5️⃣ 배설계 구조</h3>
+<div class="card">
+  <div class="grid2">
+    <svg id="excSvg" viewBox="0 0 330 300"></svg>
+    <div>
+      <table>
+        <tr><th>기호</th><th>이름</th><th>하는 일</th></tr>
+        <tr><td>A</td><td>콩팥</td><td>혈액에서 노폐물을 걸러 <b>오줌을 만듦</b></td></tr>
+        <tr><td>B</td><td>오줌관</td><td>콩팥 → 방광, 오줌이 지나가는 관</td></tr>
+        <tr><td>C</td><td>방광</td><td>오줌을 <b>저장</b></td></tr>
+        <tr><td>D</td><td>요도</td><td>몸 밖으로 나가는 길</td></tr>
+      </table>
+      <p class="mini">콩팥 속 구조: E 콩팥 겉질 · F 콩팥 속질 · G 콩팥 깔때기</p>
+      <div class="key"><b>네프론</b> = 사구체(토리) + 보먼주머니 + 세뇨관<br>콩팥 속 필터 장치! 한쪽 콩팥에 약 100만 개가 있어요.</div>
+    </div>
+  </div>
+</div>
+
+<h3 id="nephron">6️⃣ 네프론 스티커 모형 직접 움직여 보기 <span class="star">⭐ 재흡수·분비 강조</span></h3>
+<div class="card">
+  <div class="chips" id="nLegend" style="margin-bottom:6px"></div>
+  <svg id="nSvg" viewBox="0 0 680 250"></svg>
+  <div class="btns">
+    <button class="btn alt" id="nPrev">◀ 이전</button>
+    <button class="btn" id="nNext">다음 단계 ▶</button>
+    <button class="btn alt" id="nReset">처음으로</button>
+    <span id="nStep" class="pill" style="background:#475569"></span>
+  </div>
+  <div id="nCap" class="key"></div>
+  <div class="grid3">
+    <div class="tip"><b>여과</b> 🔹 높은 혈압으로 <b>크기가 작은</b> 물질이 사구체 → 보먼주머니로. 단백질·혈구는 커서 못 나감.</div>
+    <div class="tip"><b>재흡수</b> 🔹 몸에 <b>필요한</b> 물질(물·포도당·아미노산·무기염류)이 세뇨관 → 모세혈관으로.</div>
+    <div class="tip"><b>분비</b> 🔹 <b>불필요한</b> 물질이 모세혈관 → 세뇨관으로.</div>
+  </div>
+  <div class="key"><b>오줌이 만들어져 나가는 길</b><div class="chips" style="margin-top:6px">
+    <span class="chip">혈액</span><span class="arrow">→</span><span class="chip">콩팥동맥</span><span class="arrow">→</span><span class="chip">사구체</span><span class="arrow">→</span><span class="chip">보먼주머니</span><span class="arrow">→</span><span class="chip">세뇨관</span><span class="arrow">→</span><span class="chip">콩팥 깔때기</span><span class="arrow">→</span><span class="chip">오줌관</span><span class="arrow">→</span><span class="chip">방광</span><span class="arrow">→</span><span class="chip">요도</span><span class="arrow">→</span><span class="chip">몸 밖</span>
+  </div></div>
+  <div style="margin-top:12px"><b>오줌의 성분</b>
+    <div style="display:flex;height:30px;border-radius:8px;overflow:hidden;margin-top:6px;font-size:12px;font-weight:700;color:#fff">
+      <div style="flex:95;background:#3b82f6;text-align:center;line-height:30px">물 95%</div>
+      <div style="flex:1.8;background:#22c55e" title="요소 1.8%"></div>
+      <div style="flex:3.1;background:#f59e0b" title="무기염류 0.9~3.6%"></div>
+    </div>
+    <div class="mini">물 95% · 요소 1.8% · 무기염류 0.9~3.6% · 기타 0.05% (막대 폭은 대략적인 비율)</div>
+  </div>
+  <h3 style="font-size:17px">🩺 소변 검사로 알 수 있는 병</h3>
+  <div class="grid2">
+    <div class="warn"><b>오줌에 포도당이 섞여 나옴</b> → <b>당뇨</b><br><span class="mini">혈액 속 포도당 농도가 너무 높아서 재흡수 다 못 함</span></div>
+    <div class="warn"><b>오줌에 단백질 + 피가 섞여 나옴</b> → <b>사구체(토리)·보먼주머니</b> 문제<br><span class="mini">큰 물질은 원래 여과되면 안 되는데 새어 나옴</span></div>
+  </div>
+</div>
+</section>
+
+<!-- ======================= 2. 지권의 변화 ======================= -->
+<section id="earth">
+<h2 class="unit" style="color:var(--earth)">🌍 II. 지권의 변화</h2>
+<p class="unit-sub">지구 전체 → 땅속 → 광물 → 암석 → 암석의 순환 순서로 볼게요.</p>
+
+<h3>1️⃣ 지구계의 구성 (5개의 권)</h3>
+<div class="card">
+  <div class="key" style="margin-top:0"><b>지구계</b> : 지구를 이루는 다양한 요소들이 <b>서로 영향을 주고받는 하나의 계</b></div>
+  <div class="grid3" id="spheres"></div>
+  <div class="tip" id="sphereMsg">👆 카드를 눌러 보세요. 예) 화산이 폭발하면 어떤 권들이 영향을 받을까?</div>
+</div>
+
+<h3>2️⃣ 지권의 층상 구조</h3>
+<div class="card">
+  <div class="grid2">
+    <div>
+      <svg id="layerSvg" viewBox="0 0 460 460"></svg>
+      <div class="btns">
+        <button class="btn" id="wP" style="background:#2563eb">🌊 P파 보내기</button>
+        <button class="btn" id="wS" style="background:#dc2626">〰️ S파 보내기</button>
+        <button class="btn alt" id="wClr">지우기</button>
+      </div>
+    </div>
+    <div>
+      <div id="layerInfo" class="key" style="margin-top:0"></div>
+      <table>
+        <tr><th>층</th><th>깊이(km)</th><th>상태</th></tr>
+        <tr><td>지각</td><td>대륙 0~35 / 해양 0~5</td><td>고체</td></tr>
+        <tr><td>맨틀</td><td>~2900</td><td>고체</td></tr>
+        <tr><td>외핵</td><td>2900~5100</td><td><b>액체</b></td></tr>
+        <tr><td>내핵</td><td>5100~6400</td><td>고체</td></tr>
+      </table>
+      <div class="tip" style="margin-top:10px"><b>파동으로 알아낸 사실</b><br>P파: 고체·액체 모두 통과(속도는 달라짐)<br>S파: <b>고체만</b> 통과 → 외핵에서 끊겨요 → 외핵은 <b>액체</b>!<br>내핵에서 P파가 갑자기 빨라져요 → 내핵은 고체.</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="tip"><b>가장 얇은 층 = 지각</b> / <b>가장 두꺼운 층 = 맨틀</b> (부피도 약 80%)</div>
+    <div class="tip"><b>대륙 지각</b>: 평균 35 km, 주로 <b>화강암</b><br><b>해양 지각</b>: 평균 5 km, 주로 <b>현무암</b> → 대륙 지각이 더 두꺼워요!</div>
+  </div>
+</div>
+
+<h3 id="methods">3️⃣ 지구 내부를 알아보는 방법 <span class="star">⭐ 4가지 장·단점</span></h3>
+<div class="grid2" id="methodCards"></div>
+<div class="key">내가 고른 가장 적당한 방법: <b>지진파 연구</b> — ① 지구의 깊은 곳까지 조사할 수 있다 ② 비파괴적이다 (땅을 안 파도 됨)</div>
+
+<h3>4️⃣ 암석을 이루는 광물</h3>
+<div class="card">
+  <div class="key" style="margin-top:0"><b>광물</b> = 암석을 이루고 있는 작은 알갱이 · <b>조암 광물</b> = 암석을 이루는 주요 광물<br>(헷갈림 주의! 암석이 광물 알갱이로 이루어진 거예요 ⭕ "암석은 광물을 구성하는 알갱이" ❌)</div>
+  <div class="grid3" id="minCards"></div>
+</div>
+
+<h3 id="minlab">5️⃣ 광물 실험실 🧪 <span class="star">⭐ 구분하는 방법</span></h3>
+<div class="card">
+  <div class="mini">광물을 고르고 3가지 실험을 해 보세요.</div>
+  <img id="minPhoto" class="ph" style="height:200px;margin-top:8px" alt="광물 사진" referrerpolicy="no-referrer">
+  <div class="btns" id="minBtns"></div>
+  <div class="grid3">
+    <div class="card" style="margin:0;text-align:center"><b>① 조흔판에 긁기</b>
+      <svg id="streakSvg" viewBox="0 0 160 90"></svg><button class="btn alt" id="tStreak">긁어 보기</button><div class="mini" id="rStreak">?</div></div>
+    <div class="card" style="margin:0;text-align:center"><b>② 자석에 가져가기</b>
+      <svg id="magSvg" viewBox="0 0 160 90"></svg><button class="btn alt" id="tMag">자석 가져가기</button><div class="mini" id="rMag">?</div></div>
+    <div class="card" style="margin:0;text-align:center;position:relative"><b>③ 묽은 염산 떨어뜨리기</b>
+      <div id="acidBox" style="position:relative;height:90px;display:flex;align-items:flex-end;justify-content:center"><div id="acidRock" style="width:90px;height:44px;border-radius:12px"></div></div>
+      <button class="btn alt" id="tAcid">염산 한 방울 💧</button><div class="mini" id="rAcid">?</div></div>
+  </div>
+  <div id="minNote" class="key"></div>
+  <table style="margin-top:10px">
+    <tr><th>특성</th><th>뜻</th><th>이용</th></tr>
+    <tr><td>색</td><td>자신만의 고유한 색</td><td>밝은 색: 석영·방해석·백운모 / 어두운 색: 자철석·적철석·흑운모</td></tr>
+    <tr><td>조흔색</td><td>조흔판에 긁었을 때의 색</td><td>자철석 = 검정, 적철석 = 붉은 갈색</td></tr>
+    <tr><td>굳기</td><td>단단한 정도</td><td>석영 &gt; 방해석 (서로 긁으면 방해석이 긁힘)</td></tr>
+    <tr><td>자성</td><td>쇠붙이를 끌어당기는 성질</td><td>자철석이 끌려옴</td></tr>
+    <tr><td>염산 반응</td><td>염산이 닿으면 반응</td><td>방해석에 닿으면 거품 발생</td></tr>
+  </table>
+  <div class="tip"><b>석영 vs 방해석</b> ① 굳기: 방해석이 더 무름 ② 염산: 방해석만 거품<br><b>자철석 vs 적철석</b> 조흔색 비교 · 자성 비교 · 겉보기 색 비교<br>다이아몬드로 유리를 긁을 수 있는 건 <b>굳기</b>가 커서!</div>
+</div>
+
+<h3>6️⃣ 암석과 광물의 활용</h3>
+<div class="card">
+  <b>🚀 미래의 핵심 6대 광물</b>
+  <div class="grid3" id="sixCards" style="margin-top:8px"></div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="tip"><b>석영</b><br>유리 · 광학 렌즈 · 주방 상판 · 장신구(수정·자수정)</div>
+    <div class="tip"><b>장석</b><br>유리 · 도자기의 원료</div>
+    <div class="tip"><b>철광석</b><br>제철 · 강철 · 파이프 · 프린트 토너</div>
+  </div>
+  <div class="warn">⚠ 학습지 표에는 장석 칸과 철광석 칸 내용이 바뀌어 적혀 있었어요. 철광석은 쇳덩이 재료(제철·강철), 장석은 유리·도자기 쪽으로 외우면 돼요. 표 옆 화살표(↕)도 이 뜻이에요. (학습지에 적힌 시멘트·콘크리트의 주원료는 석회암이에요 — 교과서 보충)</div>
+  <div class="key"><b>자원의 가치</b> : 사용하는 양은 급격히 <b>증가</b> 하는데 쓸 수 있는 양은 <b>한정</b> 되어 있다 → 지속가능한 발전을 위해 <b>절약</b>하고 <b>재활용</b>해야 해요. 암석을 분해해서 광물을 <b>무제한</b>으로 얻을 수는 없어요 ❌</div>
+</div>
+
+<h3>7️⃣ 다양한 암석</h3>
+<div class="card">
+  <h4 style="margin:0 0 6px">🟫 퇴적암 : 퇴적물이 다져지고 굳어져서 만들어진 암석</h4>
+  <div class="grid2">
+    <div class="tip">특징 ① <b>층리</b> : 퇴적물이 쌓여 만들어진 평행한 줄무늬 ② <b>화석</b>이 발견되기도 함</div>
+    <div class="tip">나누는 기준 = <b>퇴적물의 알갱이 크기</b><br>역암(자갈·모래·진흙) &gt; 사암(모래·진흙) &gt; 이암(진흙)<br>석회암: 석회질 생물 유해·성분이 쌓임</div>
+  </div>
+  <div class="grid3" id="sedCards"></div>
+  <svg id="strataSvg" viewBox="0 0 520 110" style="margin-top:10px"></svg>
+  <div class="mini" style="text-align:center">층리(평행한 줄무늬)와 화석이 보이는 퇴적암 단면</div>
+
+  <h4 style="margin:18px 0 6px">🌋 화성암 : 마그마가 식어 굳은 암석 <span class="star">⭐ 2가지 기준 분류</span></h4>
+  <div class="grid2">
+    <div class="tip"><b>화산암</b> : 마그마가 <b>지표로</b> 흘러나와 <b>빠르게</b> 식음 → 결정이 <b>작다</b><br><b>심성암</b> : 마그마가 <b>지하 깊은 곳</b>에서 <b>천천히</b> 식음 → 결정이 <b>크다</b></div>
+    <svg id="volSvg" viewBox="0 0 330 160"></svg>
+  </div>
+  <div style="overflow-x:auto"><table id="igTbl" style="min-width:420px">
+    <tr><th></th><th>결정 작음 (화산암)</th><th>결정 큼 (심성암)</th></tr>
+    <tr><th>밝은 색</th><td><b>유문암</b><br><svg class="tex" data-c="light" data-s="s" viewBox="0 0 100 60"></svg></td><td><b>화강암</b><br><svg class="tex" data-c="light" data-s="l" viewBox="0 0 100 60"></svg></td></tr>
+    <tr><th>어두운 색</th><td><b>현무암</b><br><svg class="tex" data-c="dark" data-s="s" viewBox="0 0 100 60"></svg></td><td><b>반려암</b><br><svg class="tex" data-c="dark" data-s="l" viewBox="0 0 100 60"></svg></td></tr>
+  </table></div>
+  <div class="mini">색 차이로 나누면 → 유문암·화강암(밝음) / 현무암·반려암(어두움) · 결정 크기로 나누면 → 유문암·현무암(작음) / 화강암·반려암(큼)</div>
+
+  <h4 style="margin:18px 0 6px">🔥 변성암 : 높은 열과 압력을 받아 성질이 변한 암석</h4>
+  <div class="grid3 photos" id="metaPhotos" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:10px"></div>
+  <div class="grid2">
+    <div>
+      <svg id="foliSvg" viewBox="0 0 300 120"></svg>
+      <div class="btns"><button class="btn" id="foliBtn">🔥 열과 압력 가하기</button><button class="btn alt" id="foliRst">되돌리기</button></div>
+      <div class="mini"><b>엽리</b> : 암석이 압력을 받아 만들어진 줄무늬 구조 (알갱이가 한 방향으로 나란히)</div>
+    </div>
+    <table>
+      <tr><th>원래 암석</th><th>변성 조건</th><th>변성암</th></tr>
+      <tr><td>화강암</td><td>열+압력</td><td><b>편마암</b></td></tr>
+      <tr><td>이암</td><td>열+압력</td><td>편암 → <b>편마암</b></td></tr>
+      <tr><td>사암</td><td>열</td><td><b>규암</b></td></tr>
+      <tr><td>석회암</td><td>열</td><td><b>대리암</b></td></tr>
+    </table>
+  </div>
+</div>
+
+<h3 id="cycle">8️⃣ 암석의 순환 <span class="star">⭐ 그림 그리기</span></h3>
+<div class="card">
+  <div class="key" style="margin-top:0"><b>암석의 순환</b> : 암석이 다른 암석으로 변하는 과정. 암석 그림을 눌러 보세요!</div>
+  <svg id="cycSvg" viewBox="0 0 720 400"></svg>
+  <div class="btns"><button class="btn alt" id="cycAll">전체 보기</button></div>
+  <div id="cycInfo" class="tip"></div>
+  <div class="mini">어떤 암석이든 높은 열에 녹으면 마그마가 돼요. 마그마가 식으면 화성암, 풍화·침식·운반된 퇴적물이 굳으면 퇴적암, 열과 압력을 받으면 변성암!</div>
+</div>
+</section>
+
+<!-- ======================= 3. 전기와 자기 ======================= -->
+<section id="elec">
+<h2 class="unit" style="color:var(--elec)">⚡ VII. 전기와 자기</h2>
+<p class="unit-sub">저항 → 직렬·병렬 → 자기장과 전자석 → 전기 에너지의 사용과 절약</p>
+
+<h3>1️⃣ 저항이 생기는 이유와 크기를 정하는 것</h3>
+<div class="card">
+  <div class="key" style="margin-top:0">전선 속을 움직이는 <b>전자</b>가 <b>원자</b>와 <b>충돌</b>하면서 운동을 <b>방해</b>받아요 → <b>저항</b>. 충돌할 때 <b>열</b>이 나고, 전구 필라멘트 <b>온도</b>가 높아지면 <b>빛</b>을 내요.<br>저항이 클수록 전류가 잘 <b>흐르지 않아요</b>.</div>
+  <div class="grid2">
+    <div>
+      <label>길이 : <b id="lenV">3</b></label><input type="range" id="lenR" min="1" max="5" value="3">
+      <label>단면적(굵기) : <b id="areaV">2</b></label><input type="range" id="areaR" min="1" max="5" value="2">
+      <div style="margin-top:8px">저항 R ∝ 길이 ÷ 단면적 = <b id="rVal"></b>
+        <div style="background:#e5e7eb;border-radius:8px;height:20px;overflow:hidden"><div id="rBar" style="height:100%;background:#ef4444;width:10%;transition:width .3s"></div></div>
+      </div>
+    </div>
+    <svg id="wireSvg" viewBox="0 0 360 150"></svg>
+  </div>
+  <div class="grid3">
+    <div class="tip">같은 모양이라도 <b>물질의 종류</b>에 따라 저항이 달라요. (도체·반도체·부도체)</div>
+    <div class="tip">길이가 <b>길수록</b> 저항 ↑ (전자가 충돌하는 구간이 길어서)</div>
+    <div class="tip">단면적이 <b>넓을수록</b> 저항 ↓ (저항은 단면적에 <b>반비례</b>)</div>
+  </div>
+</div>
+
+<h3 id="circuit">2️⃣ 직렬 연결 vs 병렬 연결 <span class="star">⭐</span></h3>
+<div class="card">
+  <div class="mini">전구를 <b>클릭</b>하면 소켓에서 빼고, 다시 클릭하면 끼워요. 밝기와 전류를 비교해 보세요.</div>
+  <div class="btns">
+    <button class="btn on" id="mSer">직렬 연결</button>
+    <button class="btn alt" id="mPar">병렬 연결</button>
+    <button class="btn alt" id="cReset">전구 모두 끼우기</button>
+  </div>
+  <svg id="cirSvg" viewBox="0 0 520 290" style="cursor:pointer"></svg>
+  <div id="cirMsg" class="key"></div>
+  <div style="overflow-x:auto"><table style="min-width:480px">
+    <tr><th></th><th>직렬 연결</th><th>병렬 연결</th></tr>
+    <tr><td>비유</td><td>저항의 <b>길이</b>가 길어짐</td><td>저항의 <b>굵기</b>가 굵어짐</td></tr>
+    <tr><td>전체 저항</td><td>커진다</td><td>작아진다</td></tr>
+    <tr><td>전체 전류</td><td>작아진다</td><td>커진다</td></tr>
+    <tr><td>전구 1개 밝기</td><td>비교적 어둡다 (감소)</td><td>변화 없다 (전구 1개일 때와 같다)</td></tr>
+    <tr><td>하나 빼면</td><td>전체가 꺼진다</td><td>나머지는 계속 켜져 있다</td></tr>
+    <tr><td>예</td><td>퓨즈, 크리스마스 전구</td><td>가정 전기 배선(각 기구에 220 V), 건물의 전등</td></tr>
+  </table></div>
+  <div class="extra card" style="margin-bottom:0"><span class="lab">교과서 보충</span><br>전구 저항을 각각 R이라 하면 <b>직렬 합성저항 = R + R = 2R</b>, <b>병렬 합성저항 = R/2</b> (위 그림 아래 숫자가 이 값이에요). 학교 진도에서 식을 안 배웠다면 "커진다/작아진다"만 기억하세요.</div>
+</div>
+
+<h3>3️⃣ 전류가 만드는 자기장</h3>
+<div class="card">
+  <div class="key" style="margin-top:0"><b>자기력</b> : 자석과 쇠붙이(또는 자석과 자석) 사이에 작용하는 힘 · <b>자기장</b> : 자기력이 작용하는 공간, 방향은 나침반의 <b>N극</b>이 가리키는 방향<br>막대자석 주위: <b>N극에서 나와 S극으로</b> 들어가는 방향</div>
+  <svg id="barSvg" viewBox="0 0 460 300"></svg>
+  <div class="btns"><button class="btn alt" id="flipBar">🔄 자석 뒤집기</button></div>
+  <div class="mini">나침반 바늘의 빨간 쪽이 N극이에요. 자기장 선 위의 화살표 방향과 나침반을 비교해 보세요.</div>
+</div>
+
+<h3>4️⃣ 코일과 전자석 <span class="star">⭐ 오른손 법칙</span></h3>
+<div class="card">
+  <div class="grid2">
+    <div>
+      <svg id="coilSvg" viewBox="0 0 460 330"></svg>
+      <div class="btns">
+        <button class="btn" id="cDir">🔄 전류 방향 바꾸기</button>
+      </div>
+      <label>전류의 세기 : <b id="cI">0</b></label>
+      <input type="range" id="cRange" min="0" max="6" value="0">
+    </div>
+    <div>
+      <div class="key" style="margin-top:0"><b>오른손 법칙 🖐️</b><br>코일 <b>내부</b>에서 자기장 방향 = 오른손 네 손가락을 <b>전류</b> 방향으로 감아쥘 때 <b>엄지</b>가 가리키는 방향</div>
+      <div class="tip">전류가 <b>0</b> → 나침반은 지구 자기장 때문에 모두 <b>북쪽</b>.<br>약한 전류 → 조금 움직임. 센 전류 → 코일 자기장 방향으로 <b>완전히 정렬</b>!</div>
+      <div class="tip">전류 방향이 바뀌면 자기장 방향도 <b>반대로 바뀐다</b>.<br>전류가 세질수록 자기장도 <b>커진다</b>.</div>
+      <div class="key"><b>전자석</b> : 전류가 흐를 때만 자석이 되는 장치<br>전류의 <b>세기·방향</b>을 조절하면 자석의 <b>세기·극</b>을 바꿀 수 있어요.</div>
+      <div class="grid2">
+        <div class="tip">🏗️ <b>전자석 기중기</b><br>철로 된 물건을 고르거나 운반</div>
+        <div class="tip">🚪 <b>전자석 잠금장치</b><br>전류가 흐르면 철판을 잡아당겨 문이 잠김</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>5️⃣ 전기 에너지의 전환 · 소비 전력</h3>
+<div class="card">
+  <div class="grid3">
+    <div class="tip">💡 <b>빛에너지</b><br>전구, LED</div>
+    <div class="tip">🔌 <b>전기 에너지</b><br>전류가 흐르면 공급</div>
+    <div class="tip">🔥 <b>열에너지</b><br>전기난로</div>
+    <div class="tip">🔊 <b>소리 에너지</b><br>스피커, TV</div>
+    <div class="tip">🔋 <b>화학 에너지</b><br>건전지, 배터리</div>
+    <div class="tip">🌀 <b>운동 에너지</b><br>선풍기, 모터</div>
+  </div>
+  <div class="chips" style="margin:8px 0">
+    <span class="chip">📱 스마트폰 충전: 전기 → 화학</span>
+    <span class="chip">💡 전등: 전기 → 빛</span>
+    <span class="chip">👔 스팀 다리미: 전기 → 열</span>
+    <span class="chip">🤖 로봇 청소기: 전기 → 운동</span>
+    <span class="chip">📺 TV: 전기 → 빛 + 소리</span>
+  </div>
+  <div class="key"><b>소비 전력</b> : 전기 기구가 <b>1초</b> 동안 사용한 전기 에너지의 양 · 단위 <b>W(와트)</b> · 에너지 단위는 <b>J(줄)</b><br><b>전기 에너지(J) = 소비 전력(W) × 시간(초)</b></div>
+  <div class="grid2">
+    <div>
+      <div class="btns" id="apBtns"></div>
+      <label>사용 시간</label>
+      <div class="btns" id="tBtns"></div>
+      <div id="eRes" class="tip" style="font-size:18px"></div>
+    </div>
+    <svg id="barW" viewBox="0 0 360 200"></svg>
+  </div>
+  <div class="tip">열에너지·운동 에너지로 바꾸는 기구가 빛·소리로 바꾸는 기구보다 소비 전력이 <b>크다</b>! (전기난로 1500 W, 머리말리개 1600 W vs TV 200 W)</div>
+</div>
+
+<h3>6️⃣ 전기 에너지의 절약과 효율적인 사용 <span class="star">새 학습지</span></h3>
+<div class="card">
+  <div class="key" style="margin-top:0">전기 에너지를 얻는 <b>자원은 한정</b>되어 있어요 → <b>아껴 쓰고, 효율적으로</b> 사용해야 해요.</div>
+  <div class="grid3">
+    <div class="tip"><span class="big">🛢️</span><br><b>자원</b>을 절약할 수 있다</div>
+    <div class="tip"><span class="big">🌫️</span><br><b>환경오염</b> 해결에 도움</div>
+    <div class="tip"><span class="big">🌡️</span><br><b>기후 변화</b> 해결에 도움</div>
+  </div>
+  <div class="grid3">
+    <div class="card" style="margin:6px 0;text-align:center">같은 성능이라면<br>소비 전력이 <b>작은</b> 기구 ✅</div>
+    <div class="card" style="margin:6px 0;text-align:center">에너지 소비 효율 등급이<br><b>높은</b> 기구 ✅ <span class="mini">(1등급이 가장 효율 좋음)</span></div>
+    <div class="card" style="margin:6px 0;text-align:center">쓰지 않는 전등은<br><b>꺼서</b> 절약 ✅</div>
+  </div>
+  <div class="extra card" style="margin-bottom:0"><span class="lab">교과서 보충</span><br>플러그를 꽂아 두기만 해도 새는 <b>대기 전력</b>도 줄이면 좋아요. 안 쓰는 기구는 플러그를 뽑거나 멀티탭 스위치를 꺼요.</div>
+</div>
+</section>
+
+<!-- ======================= 퀴즈 ======================= -->
+<section id="quiz">
+<h2 class="unit" style="color:var(--quiz)">📝 실력 확인 퀴즈</h2>
+<p class="unit-sub">24문제 · 보기를 누르면 바로 채점하고 설명이 나와요.</p>
+<div id="quizBox"></div>
+<div id="quizRes" class="card" style="display:none;text-align:center"></div>
+</section>
+<details class="card" id="credits"><summary>📷 사진 출처 (Wikimedia Commons)</summary>
+  <p class="mini">사진은 위키미디어 공용(Wikimedia Commons)에서 불러옵니다. 저작자와 라이선스는 아래 각 파일 페이지에서 확인할 수 있어요. 인터넷이 없으면 사진 대신 그림만 보여요.</p>
+  <div id="creditList" class="mini" style="columns:2;column-gap:20px"></div></details>
+</main>
+<footer>허정진 학습지(2학년 4반 18번)를 바탕으로 만든 시험 대비 자료 · 점선 상자는 교과서 보충 내용이라 학교 교과서와 꼭 비교해 보세요.</footer>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,o){const t=el('text',Object.assign({x,y,'font-size':13,'text-anchor':'middle',fill:'#1f2937','font-weight':700},o||{}),parent);t.textContent=s;return t;}
+function tween(dur,fn,done){const s=performance.now();(function f(t){let p=Math.min(1,(t-s)/dur);p=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;fn(p);if(p<1)requestAnimationFrame(f);else if(done)done();})(s)}
+function rng(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+function safe(f){try{f()}catch(e){console.error(e)}}
+const U=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+(w||480);
+function photo(f,alt,extra){return f?`<img class="ph" loading="lazy" referrerpolicy="no-referrer" src="${U(f)}" alt="${alt} 사진" onerror="this.remove()" ${extra||''}>`:'';}
+const CREDITS=[];
+
+/* ---------- 네비 활성 ---------- */
+safe(()=>{
+  const links=$$('#nav a');
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-30% 0px -60% 0px'});
+  $$('main section').forEach(s=>io.observe(s));
+});
+
+/* ---------- 호흡 운동 ---------- */
+safe(()=>{
+  const s=$('#breathSvg'),m=$('#modelSvg');
+  el('rect',{x:153,y:6,width:14,height:90,rx:6,fill:'#cfe3f5',stroke:'#6b9bc6'},s);
+  el('path',{d:'M160 96 L124 128 M160 96 L196 128',stroke:'#6b9bc6','stroke-width':8,'stroke-linecap':'round',fill:'none'},s);
+  const lungL=el('ellipse',{cy:165,fill:'url(#gLung)',stroke:'#d46a6a','stroke-width':2},s);
+  const lungR=el('ellipse',{cy:165,fill:'url(#gLung)',stroke:'#d46a6a','stroke-width':2},s);
+  el('line',{x1:160,y1:70,x2:160,y2:205,stroke:'#e9d8b4','stroke-width':10,'stroke-linecap':'round'},s);
+  const ribs=el('g',{},s);
+  for(let i=0;i<5;i++){const y=78+i*26;
+    el('path',{d:`M160 ${y} C120 ${y-16} 76 ${y-4} 68 ${y+34}`,fill:'none',stroke:'#e2c9a0','stroke-width':7,'stroke-linecap':'round'},ribs);
+    el('path',{d:`M160 ${y} C200 ${y-16} 244 ${y-4} 252 ${y+34}`,fill:'none',stroke:'#e2c9a0','stroke-width':7,'stroke-linecap':'round'},ribs);}
+  const dia=el('path',{fill:'none',stroke:'#c9694b','stroke-width':9,'stroke-linecap':'round'},s);
+  const airIn=el('path',{d:'M160 -2 L160 30',stroke:'#2563eb','stroke-width':5,fill:'none','marker-end':'url(#ah)'},s);
+  const defs=el('defs',{},s);const mk=el('marker',{id:'ah',markerWidth:6,markerHeight:6,refX:3,refY:3,orient:'auto'},defs);el('path',{d:'M0 0 L6 3 L0 6z',fill:'#2563eb'},mk);
+  const airTxt=txt(s,160,128,'',{});
+  txt(s,160,285,'',{});
+  txt(s,262,70,'갈비뼈',{'text-anchor':'start','font-size':12});
+  txt(s,262,160,'폐',{'text-anchor':'start','font-size':12});
+  txt(s,262,248,'가로막',{'text-anchor':'start','font-size':12});
+  txt(s,176,40,'기관',{'text-anchor':'start','font-size':12});
+  const stateTxt=txt(s,160,282,'',{'font-size':15,fill:'#e5484d'});
+  // 모형
+  el('rect',{x:55,y:55,width:110,height:150,fill:'#e0f2fe',stroke:'#64748b','stroke-width':3,rx:6},m);
+  el('rect',{x:105,y:8,width:10,height:90,fill:'#fff',stroke:'#64748b','stroke-width':2},m);
+  const ball=el('ellipse',{cx:110,cy:118,fill:'url(#gLung)',stroke:'#d46a6a','stroke-width':2},m);
+  const mem=el('path',{fill:'#94a3b8',stroke:'#475569','stroke-width':3},m);
+  const knob=el('circle',{cx:110,r:9,fill:'#475569'},m);
+  const stick=el('line',{x1:110,x2:110,stroke:'#475569','stroke-width':4},m);
+  txt(m,170,35,'빨대(기관)',{'text-anchor':'start','font-size':11});
+  txt(m,170,118,'풍선(폐)',{'text-anchor':'start','font-size':11});
+  txt(m,170,205,'고무막(가로막)',{'text-anchor':'start','font-size':11});
+  txt(m,12,130,'컵',{'font-size':11,'text-anchor':'start'});
+  let cur=0;
+  function set(t){
+    cur=t;
+    lungL.setAttribute('cx',122-3*t);lungR.setAttribute('cx',198+3*t);
+    [lungL,lungR].forEach(l=>{l.setAttribute('rx',30+11*t);l.setAttribute('ry',56+14*t)});
+    ribs.setAttribute('transform',`translate(160,${-10*t}) scale(${1+0.07*t},1) translate(-160,0)`);
+    const yb=232+16*t,c=168+76*t;
+    dia.setAttribute('d',`M70 ${yb} Q160 ${c} 250 ${yb}`);
+    airIn.setAttribute('opacity',t>0.05&&t<0.95?1:0.15);
+    const inh=t>=0.5;
+    airTxt.textContent='';
+    stateTxt.textContent=t>=0.97?'들숨 : 공기가 들어와요 ⬇':(t<=0.03?'날숨 : 공기가 나가요 ⬆':'…');
+    // 모형
+    ball.setAttribute('rx',14+13*t);ball.setAttribute('ry',22+20*t);ball.setAttribute('cy',112+8*t);
+    const my=206,mc=186+54*t;
+    mem.setAttribute('d',`M55 ${my} Q110 ${mc} 165 ${my} L165 ${my+4} L55 ${my+4} Z`);
+    const ky=mc*0.5+my*0.5+8+12*t;
+    knob.setAttribute('cy',ky+22);stick.setAttribute('y1',ky-6);stick.setAttribute('y2',ky+14);
+    // 표
+    $$('#breathTbl tr').forEach((tr,i)=>{if(!i)return;tr.children[1].className=inh?'hl':'';tr.children[2].className=inh?'':'hl'});
+  }
+  function go(target,d){tween(d||900,p=>set(cur+(target-cur)*p))}
+  let from;
+  function goTo(target){const a=cur;tween(900,p=>set(a+(target-a)*p))}
+  $('#bIn').onclick=()=>{stopAuto();goTo(1)};
+  $('#bOut').onclick=()=>{stopAuto();goTo(0)};
+  let timer=null;
+  function stopAuto(){if(timer){clearInterval(timer);timer=null;$('#bAuto').textContent='▶ 자동 호흡'}}
+  $('#bAuto').onclick=()=>{
+    if(timer){stopAuto();return}
+    $('#bAuto').textContent='⏸ 멈추기';let dir=1;goTo(1);
+    timer=setInterval(()=>{dir=1-dir;goTo(dir)},2200);
+  };
+  set(0);
+});
+
+/* ---------- 기체 교환 ---------- */
+safe(()=>{
+  function flow(svg,x1,y1,x2,y2,color,label,n){
+    for(let i=0;i<n;i++){
+      const c=el('circle',{r:7,fill:color,opacity:.9},svg);
+      const dur=3;const b=(i*dur/n).toFixed(2)+'s';
+      const yy=y1+(i%2?10:-10);const yy2=y2+(i%2?10:-10);
+      [['cx',x1,x2],['cy',yy,yy2]].forEach(([a,f,t])=>{const an=el('animate',{attributeName:a,values:`${f};${t}`,dur:dur+'s',begin:b,repeatCount:'indefinite'},c)});
+      el('animate',{attributeName:'opacity',values:'0;1;1;0',dur:dur+'s',begin:b,repeatCount:'indefinite'},c);
+    }
+    txt(svg,(x1+x2)/2,y1-22,label,{fill:color,'font-size':13});
+  }
+  const A=$('#gasA');
+  el('circle',{cx:70,cy:85,r:62,fill:'#fee2e2',stroke:'#f87171','stroke-width':3},A);txt(A,70,88,'폐포',{'font-size':15});
+  el('rect',{x:150,y:20,width:200,height:130,rx:30,fill:'#fecaca',stroke:'#ef4444','stroke-width':3},A);
+  txt(A,250,150-6,'모세혈관',{'font-size':13,fill:'#991b1b'});
+  el('line',{x1:135,y1:20,x2:135,y2:150,stroke:'#7c3aed','stroke-dasharray':'4 4','stroke-width':2},A);txt(A,135,14,'얇은 막 1겹',{'font-size':10,fill:'#7c3aed'});
+  flow(A,100,62,230,62,'#2563eb','O₂ →',3);
+  flow(A,230,108,100,108,'#6b7280','← CO₂',3);
+  const B=$('#gasB');
+  el('rect',{x:10,y:20,width:170,height:130,rx:30,fill:'#fecaca',stroke:'#ef4444','stroke-width':3},B);txt(B,95,144,'모세혈관',{'font-size':13,fill:'#991b1b'});
+  el('circle',{cx:280,cy:85,r:62,fill:'#fef9c3',stroke:'#eab308','stroke-width':3},B);el('circle',{cx:290,cy:80,r:14,fill:'#a78bfa'},B);txt(B,280,125,'조직 세포',{'font-size':13});
+  flow(B,90,62,235,62,'#2563eb','O₂ →',3);
+  flow(B,235,108,90,108,'#6b7280','← CO₂',3);
+  txt(B,300,30,'에너지!',{fill:'#b45309','font-size':12});
+});
+
+/* ---------- 배설계 ---------- */
+safe(()=>{
+  const s=$('#excSvg');
+  [[80,60],[250,60]].forEach(([x,y],i)=>{
+    el('path',{d:`M${x} ${y-30} C${x+(i?30:-30)} ${y-30} ${x+(i?32:-32)} ${y+40} ${x} ${y+45} C${x+(i?-12:12)} ${y+30} ${x+(i?-12:12)} ${y-10} ${x} ${y-30}Z`,fill:'url(#gKidney)',stroke:'#7c2d12','stroke-width':3},s)});
+  txt(s,28,30,'A 콩팥',{fill:'#9a3412'});txt(s,300,30,'A 콩팥',{fill:'#9a3412'});
+  el('path',{d:'M95 85 C110 130 150 150 160 190 M240 85 C225 130 185 150 160 190',fill:'none',stroke:'#f59e0b','stroke-width':6,'stroke-linecap':'round'},s);
+  txt(s,70,140,'B 오줌관',{fill:'#b45309'});
+  el('ellipse',{cx:165,cy:225,rx:42,ry:34,fill:'#fde68a',stroke:'#d97706','stroke-width':3},s);txt(s,165,230,'C 방광',{});
+  el('line',{x1:165,y1:259,x2:165,y2:292,stroke:'#f59e0b','stroke-width':6,'stroke-linecap':'round'},s);txt(s,215,282,'D 요도 → 오줌',{'text-anchor':'start',fill:'#b45309'});
+  el('line',{x1:165,y1:20,x2:165,y2:180,stroke:'#ef444455','stroke-width':3},s);
+});
+
+/* ---------- 네프론 ---------- */
+safe(()=>{
+  const s=$('#nSvg');
+  const T={cell:{n:'적혈구',c:'#ef4444'},prot:{n:'단백질',c:'#8b5cf6'},water:{n:'물',c:'#3b82f6'},glu:{n:'포도당',c:'#f5b700'},urea:{n:'요소',c:'#22c55e'}};
+  function shape(t,g,scale){
+    const k=scale||1;
+    if(t==='cell')el('circle',{r:6.5*k,fill:T.cell.c},g);
+    if(t==='prot')el('polygon',{points:`0,${-7*k} ${6.5*k},${5*k} ${-6.5*k},${5*k}`,fill:T.prot.c},g);
+    if(t==='water')el('path',{d:`M0 ${-8*k} C${5*k} ${-1*k} ${7*k} ${2*k} ${7*k} ${4*k} A${7*k} ${7*k} 0 0 1 ${-7*k} ${4*k} C${-7*k} ${2*k} ${-5*k} ${-1*k} 0 ${-8*k}Z`,fill:T.water.c},g);
+    if(t==='glu'){let p=[];for(let i=0;i<6;i++){const a=Math.PI/3*i;p.push((7*k*Math.cos(a)).toFixed(1)+','+(7*k*Math.sin(a)).toFixed(1))}el('polygon',{points:p.join(' '),fill:T.glu.c},g)}
+    if(t==='urea')el('rect',{x:-6*k,y:-6*k,width:12*k,height:12*k,fill:T.urea.c,rx:1.5},g);
+  }
+  const lg=$('#nLegend');
+  Object.keys(T).forEach(k=>{const sp=document.createElement('span');sp.className='chip';const sv=document.createElementNS(NS,'svg');sv.setAttribute('width',20);sv.setAttribute('height',20);sv.setAttribute('viewBox','-10 -10 20 20');const g=el('g',{},sv);shape(k,g,1.1);sp.appendChild(sv);sp.appendChild(document.createTextNode(' '+T[k].n));lg.appendChild(sp)});
+  // 배경
+  const bg=el('g',{},s);
+  el('path',{d:'M10 90 L120 90',stroke:'#f9b8b8','stroke-width':34,'stroke-linecap':'round',fill:'none'},bg);
+  el('path',{d:'M150 118 C150 160 175 175 235 175 L650 175',stroke:'#f9b8b8','stroke-width':24,'stroke-linecap':'round',fill:'none'},bg);
+  el('path',{d:'M200 90 L610 90',stroke:'#d9a400','stroke-width':36,'stroke-linecap':'round',fill:'none'},bg);
+  el('path',{d:'M200 90 L610 90',stroke:'#fff3c4','stroke-width':28,'stroke-linecap':'round',fill:'none'},bg);
+  el('circle',{cx:150,cy:90,r:56,fill:'#fff7d6',stroke:'#d9a400','stroke-width':5},bg);
+  el('circle',{cx:150,cy:90,r:30,fill:'#f28b8b',stroke:'#c2410c','stroke-width':3},bg);
+  el('path',{d:'M130 90 q10 -22 20 0 t20 0 M132 100 q8 -14 18 0 t18 0',fill:'none',stroke:'#fff8','stroke-width':3},bg);
+  txt(bg,50,52,'콩팥동맥',{'font-size':12});txt(bg,120,160,'사구체(토리)',{'font-size':12,fill:'#7f1d1d'});
+  txt(bg,150,26,'보먼주머니',{'font-size':12,fill:'#92400e'});txt(bg,430,56,'세뇨관',{'font-size':13,fill:'#92400e'});
+  txt(bg,430,212,'모세혈관',{'font-size':13,fill:'#991b1b'});
+  txt(bg,640,200,'콩팥정맥 →',{'text-anchor':'end','font-size':12});
+  txt(bg,620,60,'오줌 →',{'font-size':13,fill:'#166534','text-anchor':'end'});
+  // 과정 화살표
+  const procs={};
+  function arrow(id,x1,y1,x2,y2,color,label,lx,ly){
+    const g=el('g',{opacity:0,style:'transition:opacity .4s'},s);
+    el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':4,'stroke-linecap':'round'},g);
+    el('path',{d:`M${x2} ${y2} l${x2>x1?-8:x2<x1?8:0} ${y2>y1?-9:y2<y1?9:0}`,stroke:color,'stroke-width':4,fill:'none'},g);
+    const l=txt(g,lx,ly,label,{fill:color,'font-size':13});
+    procs[id]=g;
+  }
+  // 여과 화살표(사구체→세뇨관 입구)
+  (function(){
+    const g=el('g',{opacity:0,style:'transition:opacity .4s'},s);
+    el('path',{d:'M185 60 L222 78',stroke:'#0ea5e9','stroke-width':4,fill:'none','stroke-linecap':'round'},g);
+    txt(g,235,48,'여과',{fill:'#0284c7','font-size':14});procs.f=g;
+  })();
+  [340,390,440].forEach((x,i)=>{
+    const g=el('g',{opacity:0,style:'transition:opacity .4s'},s);
+    el('line',{x1:x,y1:112,x2:x,y2:158,stroke:'#16a34a','stroke-width':4,'stroke-linecap':'round'},g);
+    el('path',{d:`M${x} 160 l-7 -10 M${x} 160 l7 -10`,stroke:'#16a34a','stroke-width':4,fill:'none'},g);
+    if(i===1)txt(g,x,136,'    재흡수',{fill:'#15803d','font-size':14});
+    procs['r'+i]=g;
+  });
+  (function(){
+    const g=el('g',{opacity:0,style:'transition:opacity .4s'},s);
+    el('line',{x1:540,y1:158,x2:540,y2:112,stroke:'#ea580c','stroke-width':4,'stroke-linecap':'round'},g);
+    el('path',{d:'M540 110 l-7 10 M540 110 l7 10',stroke:'#ea580c','stroke-width':4,fill:'none'},g);
+    txt(g,575,136,'분비',{fill:'#c2410c','font-size':14});procs.s=g;
+  })();
+  // 입자
+  const list=[];['cell','cell','prot','prot','water','water','water','water','glu','glu','glu','urea','urea','urea'].forEach((t,i,a)=>{const idx=a.slice(0,i).filter(x=>x===t).length;list.push({t,idx})});
+  const R={
+    blood:{x:20,y:70,w:100,h:42},cap1:{x:245,y:165,w:80,h:20},tub1:{x:215,y:80,w:130,h:22},
+    cap2:{x:335,y:165,w:140,h:20},tub2:{x:335,y:80,w:140,h:22},cap3:{x:480,y:165,w:140,h:20},tub3:{x:490,y:80,w:110,h:22}
+  };
+  function where(p,step){
+    if(step===0)return 'blood';
+    const big=p.t==='cell'||p.t==='prot';
+    if(step===1)return big?'cap1':'tub1';
+    if(step===2){if(big)return 'cap2';if(p.t==='glu')return 'cap2';if(p.t==='water')return p.idx<3?'cap2':'tub2';return 'tub2'}
+    if(big||p.t==='glu')return 'cap3';
+    if(p.t==='water')return p.idx<3?'cap3':'tub3';
+    return 'tub3';
+  }
+  const nodes=list.map(p=>{const g=el('g',{class:'pt',style:'transition:transform 1s ease-in-out'},s);shape(p.t,g,.95);return g});
+  const caps=[
+    ['① 혈액 도착','노폐물을 운반해 온 혈액이 콩팥동맥을 타고 <b>사구체</b>에 도착했어요. 혈액 속에는 적혈구·단백질·물·포도당·요소가 섞여 있어요.',[]],
+    ['② 여과','높은 혈압 때문에 <b>크기가 작은 물질</b>(물·포도당·요소)이 사구체에서 보먼주머니로 빠져나가요. <b>크기가 큰 적혈구·단백질</b>은 못 빠져나가고 혈관에 남아요.',['f']],
+    ['③ 재흡수','여과된 것 중 <b>몸에 필요한 물질</b>(포도당 전부, 물 대부분)이 세뇨관에서 모세혈관으로 <b>다시 흡수</b>돼요. 요소는 필요 없어서 그대로 세뇨관에 남아요.',['r0','r1','r2']],
+    ['④ 분비 → 오줌','<b>불필요한 물질</b>은 모세혈관에서 세뇨관으로 <b>분비</b>돼요. 세뇨관에 남은 요소와 물이 <b>오줌</b>이 되어 콩팥 깔때기로 가고, 깨끗해진 혈액은 콩팥정맥으로 나가요.',['s']]
+  ];
+  let step=0;
+  function render(){
+    const cnt={};
+    list.forEach((p,i)=>{
+      const key=where(p,step);const k=cnt[key]=(cnt[key]||0);cnt[key]++;
+      const r=R[key];const gap=13;const cols=Math.max(1,Math.floor(r.w/gap));
+      const col=k%cols,row=Math.floor(k/cols);
+      const x=r.x+(col+.5)*gap,y=r.y+(row+.5)*gap+(r.h-gap)/2*0;
+      nodes[i].style.transform=`translate(${x}px,${y+ (r.h<30?r.h/2-gap/2:0)}px)`;
+    });
+    Object.keys(procs).forEach(k=>procs[k].setAttribute('opacity',caps[step][2].includes(k)?1:0));
+    $('#nStep').textContent=`${step+1} / 4`;
+    $('#nCap').innerHTML=`<b>${caps[step][0]}</b><br>${caps[step][1]}`;
+    $('#nNext').disabled=step===3;$('#nPrev').disabled=step===0;
+  }
+  $('#nNext').onclick=()=>{if(step<3){step++;render()}};
+  $('#nPrev').onclick=()=>{if(step>0){step--;render()}};
+  $('#nReset').onclick=()=>{step=0;render()};
+  render();
+});
+
+/* ---------- 지구계 5권 ---------- */
+safe(()=>{
+  const sp=[['지권','🪨','#a16207','지표부터 내부까지 모두 포함','암석, 토양, 산, 갯벌, 사막'],['수권','🌊','#0284c7','물이 존재하는 영역','바다, 빙하, 지하수, 강, 호수'],['기권','☁️','#64748b','지구 표면을 둘러싸고 있는 대기','CO₂, O₂, 질소, 헬륨'],['생물권','🌳','#16a34a','인간을 포함해 지구에 사는 모든 생물','인간, 벌, 코끼리, 고양이'],['외권','🪐','#7c3aed','기권 바깥의 우주','태양, 달, 목성, 토성, 화성']];
+  const g=$('#spheres');
+  const eff={'지권':'화산이 폭발 → 마그마와 암석이 지권에서 나와요.','수권':'화산재가 비·강에 섞이고, 바닷물 온도도 영향을 받을 수 있어요.','기권':'화산 가스·화산재가 대기로 퍼져 햇빛을 가려요.','생물권':'주변 동식물이 피해를 입고, 인간 생활도 영향을 받아요.','외권':'태양 에너지가 대기·바다를 데워 지구계 전체를 움직이는 힘이 돼요.'};
+  sp.forEach(([n,e,c,m,ex])=>{
+    const d=document.createElement('div');d.className='card';d.style.cssText='margin:0;cursor:pointer;border-top:6px solid '+c;
+    d.innerHTML=`<div class="cardhd"><span class="emoji">${e}</span><b style="font-size:18px;color:${c}">${n}</b></div><div>${m}</div><div class="mini">예) ${ex}</div>`;
+    d.onclick=()=>{$('#sphereMsg').innerHTML=`<b>${e} ${n}</b> — ${eff[n]}`};
+    g.appendChild(d)});
+});
+
+/* ---------- 지구 내부 ---------- */
+safe(()=>{
+  const s=$('#layerSvg');const cx=230,cy=230;
+  const L=[
+    {n:'지각',r:200,c:'url(#gCrust)',t:'<b>지각</b> : 지권의 가장 바깥, 여러 가지 암석으로 이루어진 <b>고체</b>. 지권에서 가장 얇은 층(대륙 약 35 km / 해양 약 5 km). 그림에서는 보이게 두껍게 그렸어요.'},
+    {n:'맨틀',r:192,c:'url(#gMantle)',t:'<b>맨틀</b> : 지각보다 밀도가 큰 암석, <b>고체</b>. 지구 전체 부피의 약 80% → <b>가장 두꺼운 층</b>. (학습지·교과서 표기는 약 80%, 정밀 계산값은 약 84%)'},
+    {n:'외핵',r:109,c:'url(#gOuter)',t:'<b>외핵</b> : 약 2900~5100 km, 맨틀보다 밀도 ↑, <b>액체</b>. 주로 철·니켈. <b>S파가 통과하지 못해요</b>.'},
+    {n:'내핵',r:41,c:'url(#gInner)',t:'<b>내핵</b> : 약 5100~6400 km, 외핵보다 밀도 ↑, <b>고체</b>, 온도가 가장 높음. P파 속도가 갑자기 빨라져요.'}
+  ];
+  const info=$('#layerInfo');info.innerHTML='👆 그림의 층을 눌러 보세요.';
+  L.forEach(l=>{const c=el('circle',{cx,cy,r:l.r,fill:l.c,stroke:'#fff','stroke-width':2,style:'cursor:pointer'},s);c.onclick=()=>info.innerHTML=l.t});
+  txt(s,372,236,'맨틀',{fill:'#fff','font-size':17,'pointer-events':'none'});
+  txt(s,305,236,'외핵',{'font-size':15,'pointer-events':'none'});txt(s,230,236+0,'',{});
+  txt(s,230,238,'',{});
+  txt(s,230,258,'내핵',{'font-size':12,'pointer-events':'none',fill:'#92400e'});
+  txt(s,230,28,'지각',{'font-size':12,fill:'#8b5e34'});
+  const pLine=el('line',{x1:218,y1:30,x2:218,y2:230,stroke:'#2563eb','stroke-width':5,'stroke-dasharray':'200','stroke-dashoffset':200,opacity:0},s);
+  const sLine=el('line',{x1:242,y1:30,x2:242,y2:121,stroke:'#dc2626','stroke-width':5,'stroke-dasharray':'92','stroke-dashoffset':92,opacity:0},s);
+  const xm=txt(s,242,138,'✖ 여기서 끊김!',{fill:'#dc2626',opacity:0,'font-size':13});
+  const note=txt(s,230,452,'',{'font-size':13});
+  function draw(line,len){line.setAttribute('opacity',1);line.setAttribute('stroke-dashoffset',len);tween(1400,p=>line.setAttribute('stroke-dashoffset',len*(1-p)))}
+  $('#wP').onclick=()=>{draw(pLine,200);info.innerHTML='<b>P파</b> : 고체·액체를 모두 통과해요. (속도는 층마다 달라져요)'};
+  $('#wS').onclick=()=>{draw(sLine,92);setTimeout(()=>xm.setAttribute('opacity',1),1300);info.innerHTML='<b>S파</b> : 고체만 통과해요. 외핵(액체)에서 끊겨요 → 외핵이 액체라는 증거!'};
+  $('#wClr').onclick=()=>{[pLine,sLine,xm].forEach(e=>e.setAttribute('opacity',0))};
+});
+
+/* ---------- 탐사 방법 카드 ---------- */
+safe(()=>{
+  const M=[['⛏️ 시추 조사','땅속에 구멍을 뚫고 토양·암석 시료를 채취해 분석','높은 정확도(직접 꺼내 조사) · 여러 특성을 직접 측정','깊이에 한계(깊을수록 온도↑ 장비 사용 불가) · 비용·시간이 많이 듦 · 시추한 지점 정보만 알 수 있음'],
+  ['🌋 화산 분출물 조사','화산 분출물을 조사하는 것','깊은 곳의 물질을 확인할 수 있음','얻는 정보가 적음 · 화산이 있어야 함'],
+  ['📡 지진파 연구','지진의 흔들림이 전달되는 속도·경로를 분석','깊은 곳까지 탐사 가능 · 비파괴적 · 간접적 조사','직접 시료 채취 불가 · 해석이 복잡함'],
+  ['☄️ 운석 연구','지구로 떨어진 운석의 성분·구조를 분석해 지구 내부 구조를 예측','지구 초기 환경 추측에 도움 · 지구와 구조가 비슷한 운석 분석 가능','간접적으로만 알 수 있음 · 운석의 양·종류가 한정적']];
+  $('#methodCards').innerHTML=M.map(m=>`<div class="card" style="margin:0"><b style="font-size:18px">${m[0]}</b><div class="mini" style="margin:4px 0 8px">${m[1]}</div><div class="tip">✅ ${m[2]}</div><div class="warn">⚠ ${m[3]}</div></div>`).join('');
+});
+
+/* ---------- 광물 카드/실험실/6대 광물 ---------- */
+safe(()=>{
+  const mins=[
+    {n:'석영',col:'투명',hex:'#e6f0f4',streak:null,hard:'굳기가 큼 (방해석을 긁음)',mag:false,acid:false,note:'<b>석영</b> : 투명, 모래의 주성분'},
+    {n:'방해석',col:'반투명',hex:'#f4efdf',streak:null,hard:'석영보다 무름 (석영에 긁힘)',mag:false,acid:true,note:'<b>방해석</b> : 반투명, 묽은 염산에서 거품이 나요!'},
+    {n:'자철석',col:'빛나는 회색(검정에 가까움)',hex:'#4b5563',streak:'#111827',sn:'검정',mag:true,acid:false,note:'<b>자철석</b> : 어두운 색, 조흔색 검정, <b>자성이 있어요</b>'},
+    {n:'적철석',col:'검정~어두운 색',hex:'#44403c',streak:'#9a3412',sn:'붉은 갈색',mag:false,acid:false,note:'<b>적철석</b> : 어두운 색인데 조흔색은 <b>붉은 갈색</b>!'},
+    {n:'흑운모',col:'검은색',hex:'#1c1917',streak:null,mag:false,acid:false,note:'<b>흑운모</b> : 검은색, 얇은 판처럼 쪼개져요'},
+    {n:'백운모',col:'베이지',hex:'#e7d5b1',streak:null,mag:false,acid:false,note:'<b>백운모</b> : 베이지(밝은 색), 얇은 판처럼 쪼개져요'}];
+  // 조암 광물 카드
+  const info=[['석영','#e6f0f4','투명, 모래의 주성분','USDA_Mineral_Quartz_Crystal_93c3951.jpg'],['장석','#f3c6c0','흰색 또는 분홍색, 지각에 가장 많음','OrthoclaseBresil.jpg'],['흑운모','#1c1917','검은색, 얇은 판처럼 쪼개짐','Biotite_mica_1_(32075636786).jpg'],['각섬석','#2f5d3a','녹색이 많음, 맨틀에도 포함',null],['휘석','#3d3d2f','어두운 색',null],['감람석','#4a5d2a','어두운 색 (맨틀의 주요 광물)',null]];
+  $('#minCards').innerHTML=info.map(([n,c,d,pf])=>`<div class="card" style="margin:0">${photo(pf,n)}<div class="cardhd"><span class="sw" style="background:${c};width:34px;height:34px"></span><b style="font-size:18px">${n}</b></div><div>${d}</div></div>`).join('');
+  // 실험실
+  let cur=0;const bt=$('#minBtns');
+  mins.forEach((m,i)=>{const b=document.createElement('button');b.className='btn alt';b.textContent=m.n;b.onclick=()=>{cur=i;reset()};bt.appendChild(b)});
+  const ss=$('#streakSvg'),ms=$('#magSvg');
+  function reset(){
+    $$('#minBtns .btn').forEach((b,i)=>b.className='btn '+(i===cur?'':'alt'));
+    const m=mins[cur];
+    const MF={석영:'USDA_Mineral_Quartz_Crystal_93c3951.jpg',방해석:'Calcite-133543.jpg',자철석:'Magnetite.jpg',적철석:'HematitaEZ.jpg',흑운모:'Biotite_mica_1_(32075636786).jpg',백운모:'Mineral_Mica_moscovita_GDFL107.jpg'};
+    const mp=$('#minPhoto');mp.style.display='block';mp.onerror=()=>{mp.style.display='none'};mp.src=U(MF[m.n],700);
+    ss.innerHTML='';el('rect',{x:10,y:12,width:140,height:66,rx:6,fill:'#f1f5f9',stroke:'#94a3b8','stroke-width':2},ss);
+    txt(ss,80,50,'조흔판',{fill:'#94a3b8','font-size':12});
+    ms.innerHTML='';
+    el('path',{d:'M60 10 v26 a20 20 0 0 0 40 0 v-26 h-14 v26 a6 6 0 0 1 -12 0 v-26z',fill:'#dc2626'},ms);el('rect',{x:60,y:10,width:14,height:10,fill:'#94a3b8'},ms);el('rect',{x:86,y:10,width:14,height:10,fill:'#94a3b8'},ms);
+    const clips=el('g',{id:'clipG'},ms);
+    [[48,70],[80,76],[112,70]].forEach(([x,y])=>el('rect',{x:x-8,y:y-4,width:16,height:8,rx:4,fill:'none',stroke:'#475569','stroke-width':2},clips));
+    $('#rStreak').textContent='?';$('#rMag').textContent='?';$('#rAcid').textContent='?';
+    $('#acidRock').style.background=m.hex;$('#acidRock').style.border='2px solid #0004';
+    $('#acidBox').querySelectorAll('.bub').forEach(b=>b.remove());
+    $('#minNote').innerHTML=m.note+'<br><span class="mini">겉보기 색: '+m.col+' · 굳기: '+(m.hard||'—')+'</span>';
+  }
+  $('#tStreak').onclick=()=>{const m=mins[cur];
+    const ln=el('line',{x1:20,y1:30,x2:20,y2:30,stroke:m.streak||'#e2e8f0','stroke-width':8,'stroke-linecap':'round'},ss);
+    tween(700,p=>{ln.setAttribute('x2',20+120*p);ln.setAttribute('y2',30+10*p)});
+    $('#rStreak').innerHTML=m.streak?`조흔색: <b>${m.sn}</b> (겉색은 ${m.col})`:'뚜렷한 조흔색이 나타나지 않아요(밝은색·가루색)';};
+  $('#tMag').onclick=()=>{const m=mins[cur];const g=$('#clipG',ms);
+    if(m.mag){tween(600,p=>g.setAttribute('transform',`translate(0,${-48*p})`));$('#rMag').innerHTML='🧲 클립이 <b>끌려와요!</b> 자성 있음'}
+    else{g.setAttribute('transform','translate(0,0)');$('#rMag').textContent='변화 없음 (자성 없음)'}};
+  $('#tAcid').onclick=()=>{const m=mins[cur];const box=$('#acidBox');
+    if(m.acid){for(let i=0;i<10;i++){const b=document.createElement('span');b.className='bub';b.style.left=(calc=>calc)(`${40+Math.random()*60}%`);b.style.bottom='40px';b.style.animationDelay=(i*0.12)+'s';box.appendChild(b);setTimeout(()=>b.remove(),2800)}
+      $('#rAcid').innerHTML='🫧 <b>거품이 생겨요!</b> → 방해석'}
+    else $('#rAcid').textContent='아무 일도 없어요 (반응 없음)';};
+  reset();
+  // 6대 광물
+  const six=[['🔋 리튬','전기 저장↑, 가벼움','이온 배터리, 리튬 이차전지'],['🔩 니켈','부식↓, 굳기↑','스테인리스강, 이차전지, 건축자재, 로봇 부품'],['⚙️ 코발트','내열성↑, 자성↑, 폭발성↓','배터리, 수소 생산, 산소계 개발'],['✏️ 흑연','전도성↑, 윤활성, 내열성, 탄소로 이뤄짐','배터리, 전극, 이차전지 음극재'],['🧲 희토류','자성↑, 특수 광학·전기적 성질, 여러 색상','자석, 반도체, 초전도체, 코팅, 광통신, 첨단 기기'],['💎 백금족','부식 잘 안 됨, 열을 잘 견딤','수소 연료전지, 임플란트, 공기정화, 정수']];
+  $('#sixCards').innerHTML=six.map(([n,f,u])=>`<div class="card" style="margin:0;background:#fefce8"><b style="font-size:17px">${n}</b><div class="mini">특징: ${f}</div><div>👉 ${u}</div></div>`).join('');
+});
+
+/* ---------- 퇴적암 그림 ---------- */
+safe(()=>{
+  const r=rng(7);
+  const data=[['역암','자갈·모래·진흙 → 알갱이가 가장 큼',[14,8,4],'#c4b49c'],['사암','모래·진흙 → 중간',[6,4,2.5],'#d9c28f'],['이암','진흙 → 가장 고움',[2,1.6,1.2],'#9a8e84'],['석회암','석회질 생물 유해·성분 (조개 화석 모양)',null,'#d8d8cc']];
+  const sedF=['Konglomerat_bergart.jpg','Jacobsville_Sandstone_sample_1.jpg','K-Mudstone.jpg','K-Limestone.jpg'];
+  $('#sedCards').innerHTML=data.map((d,i)=>`<div class="card" style="margin:6px 0"><b>${d[0]}</b>${photo(sedF[i],d[0],'onload="this.nextElementSibling.style.display=\'none\'"')}<svg viewBox="0 0 120 70" class="sed${i}"></svg><div class="mini">${d[1]}</div></div>`).join('');
+  data.forEach((d,i)=>{const s=$('.sed'+i);el('rect',{width:120,height:70,rx:8,fill:d[3]},s);
+    if(d[2]){for(let k=0;k<(i===0?18:i===1?40:90);k++){const rr=d[2][k%3]*(0.7+r()*0.6);el('circle',{cx:rr+r()*(120-2*rr),cy:rr+r()*(70-2*rr),r:rr,fill:`hsl(30 ${20+r()*20}% ${45+r()*35}%)`,stroke:'#0002'},s)}}
+    else{for(let k=0;k<6;k++){const x=15+r()*90,y=12+r()*46;el('path',{d:`M${x} ${y} q8 -10 16 0 q-8 6 -16 0`,fill:'#fff',stroke:'#7c7c6e','stroke-width':1.5},s)}}});
+  const s=$('#strataSvg');const cols=['#d9c28f','#c4b49c','#9a8e84','#d9c28f','#b69c76'];
+  cols.forEach((c,i)=>el('rect',{x:0,y:i*22,width:520,height:22,fill:c},s));
+  [[120,34],[330,78]].forEach(([x,y])=>{el('path',{d:`M${x} ${y} q18 -14 36 0 q-18 12 -36 0 M${x+6} ${y-3} l0 4 M${x+14} ${y-5} l0 6 M${x+22} ${y-5} l0 6`,fill:'#fff',stroke:'#444','stroke-width':1.5},s)});
+  txt(s,430,16,'층리 (평행한 줄무늬)',{'font-size':12,fill:'#222'});txt(s,150,60,'화석',{'font-size':12,fill:'#222'});
+});
+
+/* ---------- 화성암 ---------- */
+safe(()=>{
+  const igF=[['유문암','Pink_Rhyolite_Student_Sample.JPG'],['화강암','Granite.jpg'],['현무암','Basalt_1_(16540710327).jpg'],['반려암','Gabro_sample.JPG']];
+  $$('.tex').forEach((s,i)=>{s.insertAdjacentHTML('beforebegin',photo(igF[i][1],igF[i][0]))});
+  const r=rng(11);
+  $$('.tex').forEach(s=>{
+    const light=s.dataset.c==='light',big=s.dataset.s==='l';
+    el('rect',{width:100,height:60,rx:6,fill:light?'#ece6dd':'#3b3b42'},s);
+    const n=big?9:70,sz=big?[9,16]:[1.5,3.5];
+    for(let i=0;i<n;i++){const w=sz[0]+r()*(sz[1]-sz[0]),x=r()*(100-w),y=r()*(60-w);
+      const col=light?`hsl(${r()<.5?10:40} ${20+r()*30}% ${70+r()*22}%)`:`hsl(${r()<.5?120:220} ${5+r()*15}% ${15+r()*25}%)`;
+      el('polygon',{points:`${x},${y+w*.5} ${x+w*.4},${y} ${x+w},${y+w*.3} ${x+w*.8},${y+w} ${x+w*.2},${y+w*.9}`,fill:col,stroke:'#0002','stroke-width':.5},s)}
+  });
+  const s=$('#volSvg');
+  el('rect',{x:0,y:60,width:330,height:100,fill:'#a8855a'},s);el('rect',{x:0,y:110,width:330,height:50,fill:'#8b6b45'},s);
+  el('path',{d:'M60 60 L130 25 L200 60Z',fill:'#7c5a38'},s);
+  el('path',{d:'M130 25 L128 110 L140 110Z M120 130 Q130 100 140 130',fill:'#ef4444'},s);
+  el('ellipse',{cx:130,cy:135,rx:60,ry:20,fill:'#ef4444aa'},s);
+  el('path',{d:'M125 22 q-10 -14 4 -22 M135 22 q10 -12 -2 -20',stroke:'#9ca3af','stroke-width':4,fill:'none'},s);
+  txt(s,260,50,'화산암',{fill:'#fff','font-size':13});el('path',{d:'M230 52 L185 58',stroke:'#fff','stroke-width':2},s);
+  txt(s,260,145,'심성암',{fill:'#fff','font-size':13});el('path',{d:'M225 140 L185 135',stroke:'#fff','stroke-width':2},s);
+  txt(s,60,100,'(지표: 빠르게 식음)',{fill:'#fff','font-size':10});
+  txt(s,60,152,'(지하 깊은 곳: 천천히)',{fill:'#fff','font-size':10});
+});
+
+/* ---------- 변성암 엽리 ---------- */
+safe(()=>{
+  const s=$('#foliSvg');el('rect',{x:10,y:10,width:280,height:100,rx:10,fill:'#d6d3d1'},s);
+  const r=rng(5);const bars=[];
+  for(let i=0;i<22;i++){const x=25+r()*250,y=22+r()*76,a=r()*180;const l=el('rect',{x:-14,y:-2.5,width:28,height:5,rx:2.5,fill:i%2?'#57534e':'#a8a29e'},s);bars.push({l,x,y,a,fy:22+(i%11)*7.6,fx:25+Math.floor(i/11)*120+(i%3)*30})}
+  function put(p){bars.forEach(b=>{const a=b.a*(1-p);const x=b.x+(b.fx-b.x)*p*0,y=b.y+(b.fy-b.y)*p;b.l.setAttribute('transform',`translate(${b.x},${y}) rotate(${a})`)})}
+  put(0);
+  const lab=txt(s,150,128,'',{'font-size':12});
+  $('#foliBtn').onclick=()=>{tween(1600,put);lab.textContent='알갱이가 나란히 → 엽리!'};
+  $('#foliRst').onclick=()=>{put(0);lab.textContent=''};
+});
+
+/* ---------- 변성암 사진 ---------- */
+safe(()=>{
+  const M=[['편마암','Gneiss.jpg','화강암·편암 등이 변성'],['편암','Muscovite_schist_(16735125458).jpg','이암이 변성'],['규암','Sample_of_Quartzite.JPG','사암이 변성'],['대리암','White_marble_(GeoDIL_number_-_507).jpg','석회암이 변성']];
+  $('#metaPhotos').innerHTML=M.map(([n,f,d])=>`<div class="card">${photo(f,n)}<b>${n}</b><div class="mini">${d}</div></div>`).join('');
+});
+
+/* ---------- 암석의 순환 ---------- */
+safe(()=>{
+  const s=$('#cycSvg');
+  const N={magma:{x:95,y:330,l:'마그마',c:'#ef4444'},ig:{x:130,y:105,l:'화성암',c:'#ea580c'},sed:{x:410,y:50,l:'퇴적물',c:'#ca8a04'},sr:{x:610,y:200,l:'퇴적암',c:'#a16207'},meta:{x:390,y:345,l:'변성암',c:'#7c3aed'}};
+  const COL={cool:'#0ea5e9',wea:'#16a34a',comp:'#ca8a04',hp:'#7c3aed',melt:'#dc2626'};
+  const E=[['magma','ig','식음(냉각)','cool',[40,220]],['ig','sed','풍화·침식·운반','wea',[270,40]],['sr','sed','풍화·침식·운반','wea',[640,70]],['meta','sed','풍화·침식·운반','wea',[430,205]],['sed','sr','다져짐·굳어짐','comp',[500,150]],['ig','meta','열과 압력','hp',[150,290]],['sr','meta','열과 압력','hp',[600,330]],['meta','magma','녹음','melt',[240,380]],['ig','magma','녹음','melt',[150,230]]];
+  const defs=el('defs',{},s);
+  Object.keys(COL).forEach(k=>{const m=el('marker',{id:'m'+k,markerWidth:8,markerHeight:8,refX:6,refY:4,orient:'auto'},defs);el('path',{d:'M0 0 L8 4 L0 8z',fill:COL[k]},m)});
+  const paths=[];
+  function trim(a,c,d){const dx=c[0]-a.x,dy=c[1]-a.y,L=Math.hypot(dx,dy);return[a.x+dx/L*d,a.y+dy/L*d]}
+  E.forEach(([f,t,lab,k,c])=>{
+    const a=N[f],b=N[t];const p0=trim(a,c,50),p2=trim(b,c,58);
+    const g=el('g',{style:'transition:opacity .3s'},s);
+    el('path',{d:`M${p0[0]} ${p0[1]} Q${c[0]} ${c[1]} ${p2[0]} ${p2[1]}`,fill:'none',stroke:COL[k],'stroke-width':3.5,'marker-end':`url(#m${k})`},g);
+    const mx=.25*p0[0]+.5*c[0]+.25*p2[0],my=.25*p0[1]+.5*c[1]+.25*p2[1];
+    const tt=txt(g,mx,my-4,lab,{fill:COL[k],'font-size':12});tt.setAttribute('paint-order','stroke');tt.setAttribute('stroke','#fff');tt.setAttribute('stroke-width',4);
+    paths.push({f,t,lab,g});
+  });
+  const PH={ig:'Granite.jpg',sr:'Jacobsville_Sandstone_sample_1.jpg',meta:'Gneiss.jpg'};
+  Object.keys(N).forEach(k=>{const n=N[k];const g=el('g',{style:'cursor:pointer'},s);
+    el('ellipse',{cx:n.x,cy:n.y,rx:50,ry:30,fill:n.c,stroke:'#fff','stroke-width':3},g);
+    if(PH[k]){const id='cp'+k;const cp=el('clipPath',{id},defs);el('ellipse',{cx:n.x,cy:n.y,rx:50,ry:30},cp);
+      el('image',{x:n.x-50,y:n.y-30,width:100,height:60,preserveAspectRatio:'xMidYMid slice','clip-path':`url(#${id})`,href:U(PH[k],300)},g);
+      el('ellipse',{cx:n.x,cy:n.y,rx:50,ry:30,fill:n.c,opacity:.42},g);}
+    const t=txt(g,n.x,n.y+6,n.l,{fill:'#fff','font-size':17});t.setAttribute('paint-order','stroke');t.setAttribute('stroke','#0009');t.setAttribute('stroke-width',3);
+    g.onclick=()=>sel(k)});
+  function sel(k){
+    paths.forEach(p=>p.g.setAttribute('opacity',k===null||p.f===k?1:.12));
+    const out=paths.filter(p=>p.f===k);
+    $('#cycInfo').innerHTML=k===null?'👆 암석 이름을 누르면 거기서 나가는 길만 보여 줘요.':`<b>${N[k].l}</b>에서 갈 수 있는 길<br>`+out.map(p=>`• ${N[k].l} → <b>${N[p.t].l}</b> : ${p.lab}`).join('<br>');
+  }
+  $('#cycAll').onclick=()=>sel(null);sel(null);
+});
+
+/* ---------- 광물 실험 이외 ---------- */
+
+/* ---------- 저항 ---------- */
+safe(()=>{
+  const sv=$('#wireSvg');
+  function draw(){
+    const L=+$('#lenR').value,A=+$('#areaR').value;
+    $('#lenV').textContent=L;$('#areaV').textContent=A;
+    const r=L/A;$('#rVal').textContent=`${L} ÷ ${A} = ${r.toFixed(2)}`;$('#rBar').style.width=Math.min(100,r/5*100)+'%';
+    sv.innerHTML='';const w=L*60,h=A*22,x0=(360-w)/2,y0=(150-h)/2;
+    el('rect',{x:x0,y:y0,width:w,height:h,rx:8,fill:'#e2e8f0',stroke:'#64748b','stroke-width':3},sv);
+    for(let i=0;i<L*3;i++)for(let j=0;j<A;j++){el('circle',{cx:x0+20+i*20,cy:y0+11+j*22,r:6,fill:'#94a3b8'},sv)}
+    for(let j=0;j<A;j++){const c=el('circle',{r:4.5,fill:'#facc15',stroke:'#a16207'},sv);
+      const ys=y0+22*j+11;const vals=[];for(let k=0;k<=L*3;k++)vals.push(ys+(k%2?6:-6));
+      const xs=[];for(let k=0;k<=L*3;k++)xs.push(x0+10+k*20);
+      el('animate',{attributeName:'cx',values:xs.join(';'),dur:(L*1.2)+'s',repeatCount:'indefinite',begin:(j*.3)+'s'},c);
+      el('animate',{attributeName:'cy',values:vals.join(';'),dur:(L*1.2)+'s',repeatCount:'indefinite',begin:(j*.3)+'s'},c)}
+    txt(sv,180,16,'노란 점 = 전자 · 회색 점 = 원자',{'font-size':11,fill:'#64748b'});
+    txt(sv,180,144,L>=4?'길다 → 충돌 구간이 길다 → 저항 ↑':(A>=4?'굵다 → 길이 넓다 → 저항 ↓':'길이와 굵기를 바꿔 보세요'),{'font-size':12,fill:'#2563eb'});
+  }
+  $('#lenR').oninput=draw;$('#areaR').oninput=draw;draw();
+});
+
+/* ---------- 직렬/병렬 ---------- */
+safe(()=>{
+  const sv=$('#cirSvg');let mode='ser';const rem=[false,false];
+  function bulb(x,y,on,b,i,removed){
+    const g=el('g',{style:'cursor:pointer'},sv);
+    if(removed){el('circle',{cx:x,cy:y,r:22,fill:'none',stroke:'#94a3b8','stroke-dasharray':'4 4','stroke-width':2},g);txt(g,x,y+5,'✕',{fill:'#94a3b8','font-size':18});}
+    else{
+      if(on){const gl=el('circle',{cx:x,cy:y,r:44,fill:'#fde047',opacity:b*.55},g);}
+      el('circle',{cx:x,cy:y,r:22,fill:on?`rgba(253,224,71,${0.35+b*.65})`:'#f1f5f9',stroke:'#475569','stroke-width':3},g);
+      el('path',{d:`M${x-10} ${y+8} l5 -12 l5 8 l5 -8 l5 12`,fill:'none',stroke:on?'#b45309':'#94a3b8','stroke-width':2.5},g);
+      el('rect',{x:x-9,y:y+22,width:18,height:9,rx:2,fill:'#64748b'},g);
+    }
+    txt(g,x,y-30,`전구 ${i+1}`,{'font-size':12});
+    const hit=el('circle',{cx:x,cy:y,r:30,fill:'transparent'},g);
+    g.onclick=()=>{rem[i]=!rem[i];render()};
+  }
+  function wire(d,on){el('path',{d,fill:'none',stroke:on?'#f59e0b':'#94a3b8','stroke-width':5,'stroke-linejoin':'round'},sv);
+    if(on)el('path',{d,fill:'none',stroke:'#fff','stroke-width':2,'stroke-dasharray':'2 14','stroke-linecap':'round'},sv).appendChild(Object.assign(document.createElementNS(NS,'animate'),{}))}
+  function flowAnim(d){const p=el('path',{d,fill:'none',stroke:'#fff','stroke-width':3,'stroke-dasharray':'3 16','stroke-linecap':'round'},sv);const a=el('animate',{attributeName:'stroke-dashoffset',values:'0;-19',dur:'.6s',repeatCount:'indefinite'},p)}
+  function render(){
+    sv.innerHTML='';
+    $('#mSer').className='btn '+(mode==='ser'?'on':'alt');$('#mPar').className='btn '+(mode==='par'?'on':'alt');
+    // 전지
+    const batt=(on)=>{el('line',{x1:30,y1:130,x2:90,y2:130,stroke:'#111','stroke-width':6},sv);el('line',{x1:42,y1:152,x2:78,y2:152,stroke:'#111','stroke-width':12},sv);txt(sv,18,132,'+',{'font-size':16,fill:'#dc2626'});txt(sv,100,134,'',{});txt(sv,60,185,'전원',{'font-size':12})};
+    let msg='',Rt,I;
+    if(mode==='ser'){
+      const closed=!rem[0]&&!rem[1];
+      const pathD=['M60 130 L60 60 L190 60','M190 60 L330 60','M330 60 L460 60 L460 230 L60 230 L60 152'];
+      pathD.forEach(d=>el('path',{d,fill:'none',stroke:closed?'#f59e0b':'#94a3b8','stroke-width':5,'stroke-linejoin':'round'},sv));
+      if(closed)pathD.forEach(flowAnim);
+      batt();bulb(190,60,closed,.4,0,rem[0]);bulb(330,60,closed,.4,1,rem[1]);
+      Rt=closed?'2R':'끊김';I=closed?'작다 (V/2R)':'0';
+      msg=closed?'<b>직렬</b>: 전구가 둘 다 켜졌지만 <b>비교적 어두워요</b>. 길이 하나라 저항이 합쳐져 <b>전체 저항 커짐 → 전류 작아짐</b>.':'<b>직렬</b>: 전구를 하나라도 빼면 길이 끊겨서 <b>전체가 꺼져요!</b> (퓨즈, 크리스마스 전구)';
+    }else{
+      const open=[rem[0],rem[1]];const any=!open[0]||!open[1];
+      const main='M60 130 L60 60 L460 60 L460 230 L60 230 L60 152';
+      el('path',{d:main,fill:'none',stroke:any?'#f59e0b':'#94a3b8','stroke-width':5,'stroke-linejoin':'round'},sv);if(any)flowAnim(main);
+      [200,360].forEach((x,i)=>{const d=`M${x} 60 L${x} 230`;el('path',{d,fill:'none',stroke:!open[i]?'#f59e0b':'#94a3b8','stroke-width':5},sv);if(!open[i])flowAnim(d)});
+      batt();bulb(200,145,!open[0],1,0,open[0]);bulb(360,145,!open[1],1,1,open[1]);
+      const n=(!open[0]?1:0)+(!open[1]?1:0);
+      Rt=n===2?'R/2':n===1?'R':'끊김';I=n===2?'크다 (2V/R)':n===1?'V/R':'0';
+      msg=n===2?'<b>병렬</b>: 두 전구가 각각 전원에 연결돼서 <b>밝기가 전구 1개일 때와 같아요</b>. 저항은 굵기가 굵어진 것과 같아 <b>전체 저항 작아짐 → 전류 커짐</b>.':n===1?'<b>병렬</b>: 하나를 빼도 <b>나머지는 그대로 켜져 있어요!</b> 밝기도 변화 없음. (가정 전기 배선)':'모두 빼서 꺼졌어요.';
+    }
+    $('#cirMsg').innerHTML=msg+`<div class="mini" style="margin-top:6px">전체 저항: <b>${Rt}</b> · 전체 전류: <b>${I}</b> (전구 저항 R, 전압 V)</div>`;
+  }
+  $('#mSer').onclick=()=>{mode='ser';render()};$('#mPar').onclick=()=>{mode='par';render()};
+  $('#cReset').onclick=()=>{rem[0]=rem[1]=false;render()};
+  render();
+});
+
+/* ---------- 막대자석 자기장 ---------- */
+safe(()=>{
+  const s=$('#barSvg');let flip=false;
+  function render(){
+    s.innerHTML='';
+    const mx=flip?1:-1; // 모멘트 방향 (S→N)
+    function B(px,py){const dx=px-230,dy=py-150;const d=Math.hypot(dx,dy)||1;const rx=dx/d,ry=dy/d;const md=mx*rx;const k=1/Math.pow(d/100,3);return[(3*md*rx-mx)*k,(3*md*ry)*k]}
+    const nx=flip?290:170,sx=flip?170:290;
+    // 자기장 선 (쌍극자 자기장 선: r = L sin^2 θ)
+    const sgn=flip?-1:1; // N이 왼쪽이면 왼→오른쪽으로 진행
+    [74,92,110,128].forEach(Lr=>{
+      [1,-1].forEach(side=>{
+        const t0=Math.asin(Math.sqrt(62/Lr));const pts=[];
+        for(let i=0;i<=60;i++){const th=Math.PI-t0-(Math.PI-2*t0)*i/60;const r=Lr*Math.pow(Math.sin(th),2);
+          pts.push([230+sgn*r*Math.cos(th)*-1*-1,150+side*r*Math.sin(th)])}
+        // N이 왼쪽: θ=π-t0 → x=230+r cos(θ) (왼쪽)
+        const pp=pts.map(q=>q);
+        el('polyline',{points:pp.map(q=>q.join(',')).join(' '),fill:'none',stroke:'#64748b','stroke-width':1.8},s);
+        const i=30,A=pp[i],Bp=pp[i+2];const ang=Math.atan2(Bp[1]-A[1],Bp[0]-A[0])*180/Math.PI;
+        el('path',{d:'M0 -5 L10 0 L0 5z',fill:'#334155',transform:`translate(${A[0]},${A[1]}) rotate(${ang})`},s)});
+    });
+    // 축 위의 직선 (N에서 나가고 S로 들어감)
+    const nxE=flip?290:170,sxE=flip?170:290,od=flip?1:-1;
+    el('line',{x1:nxE,y1:150,x2:nxE+od*165,y2:150,stroke:'#64748b','stroke-width':1.8},s);
+    el('path',{d:'M0 -5 L10 0 L0 5z',fill:'#334155',transform:`translate(${nxE+od*90},150) rotate(${od<0?180:0})`},s);
+    el('line',{x1:sxE-od*0+(-od)*0+od*-0,y1:150,x2:sxE-od*165,y2:150,stroke:'#64748b','stroke-width':1.8},s);
+    el('path',{d:'M0 -5 L10 0 L0 5z',fill:'#334155',transform:`translate(${sxE-od*90},150) rotate(${od<0?180:0})`},s);
+    el('rect',{x:170,y:130,width:60,height:40,fill:flip?'url(#gMagB)':'url(#gMagR)',stroke:'#0003','stroke-width':1.5},s);el('rect',{x:230,y:130,width:60,height:40,fill:flip?'url(#gMagR)':'url(#gMagB)',stroke:'#0003','stroke-width':1.5},s);
+    txt(s,200,157,flip?'S':'N',{fill:'#fff','font-size':20});txt(s,260,157,flip?'N':'S',{fill:'#fff','font-size':20});
+    [[110,150],[350,150],[170,80],[230,80],[290,80],[170,220],[230,220],[290,220],[110,70],[350,70],[110,230],[350,230]].forEach(([x,y])=>{
+      const b=B(x,y);const ang=Math.atan2(b[1],b[0])*180/Math.PI;
+      const g=el('g',{transform:`translate(${x},${y}) rotate(${ang})`},s);
+      el('circle',{r:17,fill:'#fff',stroke:'#2563eb','stroke-width':3},g);
+      el('polygon',{points:'-11,0 0,-4 0,4',fill:'#2563eb'},g);el('polygon',{points:'11,0 0,-4 0,4',fill:'#dc2626'},g);
+    });
+    txt(s,230,297,'자기장 방향 : N극 → S극',{'font-size':13,fill:'#475569'});
+  }
+  $('#flipBar').onclick=()=>{flip=!flip;render()};render();
+});
+
+/* ---------- 코일/전자석 ---------- */
+safe(()=>{
+  const s=$('#coilSvg');let dir=1;
+  function render(){
+    const I=+$('#cRange').value/2;$('#cI').textContent=I===0?'0 (없음)':I.toFixed(1);
+    s.innerHTML='';
+    const mx=-dir;// 모멘트: dir=1(전류 앞면 위로) → N 왼쪽
+    function Bc(px,py){const dx=px-230,dy=py-160;const d=Math.hypot(dx,dy)||1;const rx=dx/d,ry=dy/d;const md=mx*rx;const k=I*1.6/Math.pow(d/100,3);return[(3*md*rx-mx)*k,(3*md*ry)*k]}
+    // 나침반
+    [[130,70],[230,50],[330,70],[100,160],[360,160],[130,250],[230,270],[330,250]].forEach(([x,y])=>{
+      const b=Bc(x,y);const vx=b[0],vy=b[1]-1; // 지구 자기장: 위쪽(북)
+      const ang=Math.atan2(vy,vx)*180/Math.PI;
+      const g=el('g',{transform:`translate(${x},${y})`},s);
+      el('circle',{r:19,fill:'#fff',stroke:'#2563eb','stroke-width':3},g);
+      const n=el('g',{transform:`rotate(${ang})`},g);
+      el('polygon',{points:'-13,0 0,-4.5 0,4.5',fill:'#2563eb'},n);el('polygon',{points:'13,0 0,-4.5 0,4.5',fill:'#dc2626'},n);
+    });
+    // 코일
+    const xs=[];for(let i=0;i<6;i++)xs.push(190+i*16);
+    el('rect',{x:184,y:152,width:92,height:16,fill:'url(#gIron)'},s);
+    xs.forEach(x=>{el('ellipse',{cx:x,cy:160,rx:10,ry:38,fill:'none',stroke:'url(#gCopper)','stroke-width':6},s)});
+    // 전류 화살표(앞면)
+    xs.forEach(x=>{const up=dir===1;el('path',{d:up?`M${x+8} 175 L${x+8} 140 M${x+3} 147 L${x+8} 140 L${x+13} 147`:`M${x+8} 145 L${x+8} 180 M${x+3} 173 L${x+8} 180 L${x+13} 173`,stroke:'#16a34a','stroke-width':3,fill:'none'},s)});
+    const nL=dir===1;
+    txt(s,170,164,nL?'N':'S',{fill:nL?'#dc2626':'#2563eb','font-size':22});txt(s,290,164,nL?'S':'N',{fill:nL?'#2563eb':'#dc2626','font-size':22});
+    txt(s,230,214,'전류 '+(dir===1?'↑ (앞면)':'↓ (앞면)'),{fill:'#16a34a','font-size':12});
+    // 클립
+    const clips=I>0?Math.ceil(I*2):0;const ex=nL?172:288;
+    for(let i=0;i<clips;i++){el('rect',{x:ex-7,y:192+i*10+ (i%2?3:0),width:14,height:8,rx:4,fill:'none',stroke:'#475569','stroke-width':2},s)}
+    txt(s,230,318,I===0?'전류가 없어서 나침반이 모두 북쪽(↑)':(I<1.5?'약한 전류: 나침반이 조금 움직여요':'센 전류: 코일 자기장 방향으로 정렬'),{'font-size':13,fill:'#475569'});
+    txt(s,230,18,'↑ 북쪽(지구 자기장)',{'font-size':11,fill:'#94a3b8'});
+  }
+  $('#cDir').onclick=()=>{dir=-dir;render()};$('#cRange').oninput=render;render();
+});
+
+/* ---------- 에너지 ---------- */
+safe(()=>{
+  const A=[['🔥 전기난로',1500,'열E','#ef4444'],['🌀 진공청소기',900,'운동E','#f59e0b'],['📺 텔레비전',200,'빛E+소리E','#3b82f6'],['💨 머리말리개',1600,'열E','#ef4444'],['🧺 세탁기',550,'운동E','#f59e0b']];
+  const T=[['1초',1],['10초',10],['1분',60],['1시간',3600]];
+  let a=0,t=2;
+  const ab=$('#apBtns'),tb=$('#tBtns');
+  function render(){
+    ab.innerHTML='';A.forEach((x,i)=>{const b=document.createElement('button');b.className='btn '+(i===a?'on':'alt');b.textContent=x[0];b.onclick=()=>{a=i;render()};ab.appendChild(b)});
+    tb.innerHTML='';T.forEach((x,i)=>{const b=document.createElement('button');b.className='btn '+(i===t?'on':'alt');b.textContent=x[0];b.onclick=()=>{t=i;render()};tb.appendChild(b)});
+    const w=A[a][1],sec=T[t][1],J=w*sec;
+    $('#eRes').innerHTML=`${A[a][0]} <b>${w} W</b> × ${sec}초 = <b>${J.toLocaleString()} J</b><div class="mini">전환되는 에너지: ${A[a][2]}</div>`;
+    const s=$('#barW');s.innerHTML='';
+    A.forEach((x,i)=>{const y=14+i*36,wd=x[1]/1600*220;
+      el('rect',{x:100,y,width:wd,height:24,rx:6,fill:x[3],opacity:i===a?1:.45},s);txt(s,96,y+17,x[0].split(' ')[1],{'text-anchor':'end','font-size':12});txt(s,104+wd,y+17,x[1]+'W',{'text-anchor':'start','font-size':12,fill:'#475569'})});
+  }
+  render();
+});
+
+/* ---------- 사진 출처 ---------- */
+safe(()=>{
+  const L=[['석영','USDA_Mineral_Quartz_Crystal_93c3951.jpg'],['장석(정장석)','OrthoclaseBresil.jpg'],['방해석','Calcite-133543.jpg'],['자철석','Magnetite.jpg'],['적철석','HematitaEZ.jpg'],['흑운모','Biotite_mica_1_(32075636786).jpg'],['백운모','Mineral_Mica_moscovita_GDFL107.jpg'],['유문암','Pink_Rhyolite_Student_Sample.JPG'],['화강암','Granite.jpg'],['현무암','Basalt_1_(16540710327).jpg'],['반려암','Gabro_sample.JPG'],['역암','Konglomerat_bergart.jpg'],['사암','Jacobsville_Sandstone_sample_1.jpg'],['이암','K-Mudstone.jpg'],['석회암','K-Limestone.jpg'],['편마암','Gneiss.jpg'],['편암','Muscovite_schist_(16735125458).jpg'],['규암','Sample_of_Quartzite.JPG'],['대리암','White_marble_(GeoDIL_number_-_507).jpg']];
+  $('#creditList').innerHTML=L.map(([n,f])=>`<div>${n} — <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${f.replace(/_/g,' ')}</a></div>`).join('');
+});
+
+/* ---------- 퀴즈 ---------- */
+safe(()=>{
+  const Q=[
+    ['폐포가 아주 많은 것의 좋은 점은?',['폐가 무거워진다','공기와 혈액이 닿는 면적이 넓어져 기체 교환이 잘 된다','공기가 빨리 식는다','혈액이 폐 밖으로 나간다'],1,'폐포는 약 3억~5억 개이고 막이 얇아서 기체 교환 효율이 높아요.'],
+    ['들숨(숨을 들이마실 때) 몸에서 일어나는 변화로 옳은 것은?',['갈비뼈 내려감, 가로막 올라감','갈비뼈 올라감, 가로막 내려감, 흉강 압력 낮아짐','갈비뼈 올라감, 가로막 올라감','흉강 부피 작아짐'],1,'갈비뼈↑ 가로막↓ → 흉강 부피↑ 압력↓ → 공기가 들어와요.'],
+    ['폐포와 모세혈관 사이에서 일어나는 기체 이동은?',['O₂: 혈액→폐포, CO₂: 폐포→혈액','O₂: 폐포→혈액, CO₂: 혈액→폐포','O₂, CO₂ 모두 혈액→폐포','O₂, CO₂ 모두 폐포→혈액'],1,'폐에서는 산소가 들어오고 이산화탄소가 나가요.'],
+    ['세포 호흡이란?',['폐에서 공기가 드나드는 것','세포에서 산소로 영양소를 분해해 에너지를 얻는 과정','혈액이 온몸을 도는 것','오줌을 만드는 것'],1,'탄수화물·지방·단백질 + O₂ → 에너지 + 물 + CO₂ (+암모니아)'],
+    ['암모니아가 몸 밖으로 나가는 순서로 옳은 것은?',['세포→폐→날숨','세포→간(요소로 변환)→콩팥→오줌','세포→방광→간→오줌','세포→콩팥→간→날숨'],1,'독성이 강한 암모니아를 간이 요소로 바꾸고, 콩팥이 오줌으로 내보내요.'],
+    ['사구체에서 보먼주머니로 여과되지 않는 물질은?',['물','포도당','요소','단백질'],3,'크기가 큰 단백질과 혈구는 여과되지 않아요.'],
+    ['오줌에 포도당이 섞여 나올 때 의심되는 병은?',['빈혈','당뇨','폐렴','골다공증'],1,'혈액 속 포도당이 너무 많으면 재흡수를 다 못 해서 오줌으로 나와요.'],
+    ['오줌에 단백질과 피가 섞여 나오면 이상이 의심되는 곳은?',['방광','요도','사구체와 보먼주머니','세뇨관 끝'],2,'큰 물질이 여과막을 통과했다는 뜻이에요.'],
+    ['지권의 층 중 가장 두꺼운 층(가장 부피가 큰 층)은?',['지각','맨틀','외핵','내핵'],1,'맨틀은 지구 부피의 약 80%예요.'],
+    ['외핵이 액체 상태임을 알려 주는 증거는?',['P파가 끊김','S파가 외핵에서 끊김','지진이 없음','화산이 있음'],1,'S파는 고체만 통과하므로 외핵(액체)에서 끊겨요.'],
+    ['지구 내부 구조를 알아보는 방법 중 깊은 곳까지 비파괴적으로 조사할 수 있는 것은?',['시추 조사','화산 분출물 조사','지진파 연구','운석 연구'],2,'지진파는 깊은 곳까지, 땅을 파지 않고도 조사할 수 있어요.'],
+    ['석영과 방해석을 구분하는 방법으로 알맞은 것은?',['조흔색 비교','자성 비교','묽은 염산을 떨어뜨린다','크기를 비교한다'],2,'방해석만 묽은 염산에서 거품이 나요. 굳기 비교(방해석이 더 무름)도 방법!'],
+    ['자철석과 적철석의 조흔색은?',['자철석 붉은 갈색, 적철석 검정','자철석 검정, 적철석 붉은 갈색','둘 다 검정','둘 다 붉은 갈색'],1,'조흔색으로 구분: 자철석=검정, 적철석=붉은 갈색.'],
+    ['역암·사암·이암을 나누는 기준은?',['색','퇴적물의 알갱이 크기','화석의 유무','굳기'],1,'알갱이가 큰 것부터 역암 > 사암 > 이암.'],
+    ['화성암에 대한 설명으로 옳은 것은?',['화강암은 어둡고 결정이 작다','현무암은 밝고 결정이 크다','화강암은 심성암이며 밝고 결정이 크다','유문암은 심성암이다'],2,'화강암=심성암(밝음, 결정 큼), 현무암=화산암(어두움, 결정 작음).'],
+    ['이암이 열과 압력을 받아 변하는 순서는?',['규암→편마암','편암→편마암','대리암→편암','편마암→편암'],1,'이암 → 편암 → 편마암 (열과 압력). 실제로는 점판암·천매암 단계를 거쳐 편암이 돼요.'],
+    ['퇴적물이 퇴적암이 되는 과정은?',['풍화','침식','다져짐과 굳어짐','녹음'],2,'암석의 순환: 퇴적물 → (다져짐·굳어짐) → 퇴적암.'],
+    ['전구 2개를 병렬로 연결하고 하나를 뺐을 때 나머지 전구는?',['꺼진다','더 어두워진다','계속 켜져 있다','깜빡거린다'],2,'병렬은 각 전구가 전원에 따로 연결되어 서로 영향을 주지 않아요.'],
+    ['저항을 직렬로 연결하면 어떻게 될까?',['전체 저항 작아지고 전류 커진다','전체 저항 커지고 전류 작아진다','저항 변화 없다','전구가 더 밝아진다'],1,'저항의 길이가 길어지는 것과 같아서 전체 저항이 커져요.'],
+    ['코일에 흐르는 전류의 방향이 반대로 바뀌면 자기장의 방향은?',['변화 없다','반대로 바뀐다','사라진다','약해진다'],1,'전류 방향이 바뀌면 자기장 방향도 반대로 바뀌어요.'],
+    ['소비 전력이 10 W인 가전제품이 1분 동안 사용하는 전기 에너지는?',['10 J','100 J','600 J','36000 J'],2,'J = W × 초 = 10 × 60 = 600 J.'],
+    ['같은 성능일 때 전기 에너지를 절약하려면?',['소비 전력이 큰 기구, 효율 등급 낮은 기구','소비 전력이 작은 기구, 효율 등급 높은 기구','아무거나 선택','전등은 항상 켜 둔다'],1,'소비 전력이 작고 에너지 소비 효율 등급이 높은 기구가 좋아요.'],
+    ['전기 에너지를 열에너지로 바꾸는 가전제품의 소비 전력은 일반적으로?',['작다','크다','0이다','알 수 없다'],1,'전기난로(1500 W), 머리말리개(1600 W)처럼 열·운동으로 바꾸는 기구가 커요.'],
+    ['전자석 기중기의 원리는?',['전류가 흐를 때만 자석이 되어 철을 끌어당긴다','영구 자석이라 항상 붙어 있다','전류가 안 흘러야 자석이 된다','물의 힘을 이용한다'],0,'전자석은 전류가 흐를 때만 자석이 되는 장치예요.']
+  ];
+  const box=$('#quizBox');let score=0,done=0,wrong=[];
+  Q.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML=`<b>${i+1}. ${q[0]}</b>`;
+    q[1].forEach((o,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=['①','②','③','④'][k]+' '+o;
+      b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;done++;
+        if(k===q[2]){b.classList.add('ok');score++}else{b.classList.add('no');d.children[q[2]+1].classList.add('ok');wrong.push(i+1)}
+        ex.style.display='block';update()};d.appendChild(b)});
+    const ex=document.createElement('div');ex.className='exp';ex.innerHTML='💡 '+q[3];d.appendChild(ex);
+    box.appendChild(d);
+  });
+  function update(){
+    if(done<Q.length)return;
+    const r=$('#quizRes');r.style.display='block';
+    const p=Math.round(score/Q.length*100);
+    r.innerHTML=`<div class="big">${score} / ${Q.length} (${p}점)</div><div>${p>=90?'🎉 완벽해요!':p>=70?'👍 잘하고 있어요!':'💪 틀린 문제를 다시 보면 금방 올라가요!'}</div>`+(wrong.length?`<div class="mini">틀린 문제: ${wrong.join(', ')}번</div>`:'')+`<div class="btns" style="justify-content:center"><button class="btn" onclick="location.hash='#quiz';location.reload()">다시 풀기</button></div>`;
+    r.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+});
+</script>
+</body>
+</html>
