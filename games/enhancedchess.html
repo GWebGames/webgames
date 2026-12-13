@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>강화체스</title>
+<meta name="claude:search" content="브라우저에서 즐기는 강화체스(체스 게임). 앙파상, 프로모션, 캐슬링, 스테일메이트, 기물 점수 계산을 지원하며 2인 대전 또는 컴퓨터 대전이 가능합니다. 체스판, 되돌리기, 기보 기능이 있습니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f1ea;--fg:#222;--l:#f0d9b5;--d:#b58863;--card:#fff;--sel:#f6f669;--tg:rgba(20,85,30,.5);--lm:rgba(255,235,59,.45);--ck:#ff5252}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1d1f;--fg:#eee;--card:#2b2b2e;--l:#c9b48c;--d:#7d5a3c}}
+:root[data-theme="dark"]{--bg:#1d1d1f;--fg:#eee;--card:#2b2b2e;--l:#c9b48c;--d:#7d5a3c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:flex;flex-direction:column;align-items:center;padding:10px 8px}
+h1{font-size:20px;margin:4px 0}
+#wrap{width:min(100%,480px)}
+#status{text-align:center;font-weight:700;margin:6px 0;min-height:22px}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:2px solid #5a4630;border-radius:4px;overflow:visible;user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;font-size:min(9vw,44px);cursor:pointer;line-height:1}
+.sq.l{background:var(--l)}.sq.d{background:var(--d)}
+.sq.last{box-shadow:inset 0 0 0 100px var(--lm)}
+.sq.sel{box-shadow:inset 0 0 0 100px var(--sel)}
+.sq.chk{box-shadow:inset 0 0 0 100px var(--ck)}
+.sq.tg::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:var(--tg)}
+.sq.tg.cp::after{width:90%;height:90%;background:none;border:4px solid var(--tg)}
+.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
+.b{color:#111;text-shadow:0 0 2px #fff6}
+.co{position:absolute;font-size:9px;opacity:.7;color:#000}
+.co.r{top:1px;left:2px}.co.f{bottom:1px;right:2px}
+.card{background:var(--card);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:8px}
+.cp-l{font-size:18px;min-height:22px;letter-spacing:-2px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+#lobby{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:70vh}
+#lobby h1{font-size:36px}
+#start{font-size:20px;padding:14px 36px;background:#2e7d32;color:#fff;border:0}
+#startH{font-size:20px;padding:14px 36px;background:#1565c0;color:#fff;border:0}
+#cancelH{font-size:16px;padding:10px 24px}
+#cards{max-height:calc(100vh - 24px);overflow-y:auto;touch-action:pan-y}
+@media (orientation:landscape){
+body{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-left:calc(10px + env(safe-area-inset-left,0px));padding-right:calc(10px + env(safe-area-inset-right,0px))}
+#lobby{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px 14px;min-height:0;height:100%}
+#lobby h1,#lmsg{flex-basis:100%;text-align:center;margin:0}
+#lobby h1{font-size:28px}
+#cards{width:100%}.cg{grid-template-columns:repeat(8,1fr)}
+#wrap{width:100%;max-width:none;display:grid;grid-template-columns:auto minmax(180px,1fr);grid-template-rows:repeat(5,min-content) 1fr;column-gap:14px;align-content:start;align-items:start}
+#v3,#board{grid-column:1;grid-row:1/7}
+#cardInfo{grid-column:2;grid-row:1}#status{grid-column:2;grid-row:2}#timer{grid-column:2;grid-row:3}
+#wrap>.card{grid-column:2;grid-row:4;margin-top:6px}#wrap>.btns{grid-column:2;grid-row:5}
+}
+#lmsg{font-size:22px;font-weight:700;min-height:30px}
+.flip{transform:rotate(180deg)}.flip .sq{transform:rotate(180deg)}.flip .co.r{left:auto;right:2px}.flip .co.f{bottom:auto;right:auto;top:1px;left:2px}
+@keyframes boom{0%{transform:scale(1);filter:none;opacity:1}35%{transform:scale(1.25);filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 14px var(--c))}70%{transform:scale(1.5);filter:drop-shadow(0 0 12px var(--c)) drop-shadow(0 0 26px var(--c));opacity:1}100%{transform:scale(2.6);filter:drop-shadow(0 0 22px var(--c));opacity:0}}
+@keyframes spark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{position:fixed;inset:0;width:100%;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#cards{width:min(100%,480px)}.cg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#cdmad{order:1}#cdtk{order:2}#cdcb{order:3}#cddk{order:4}#cdcp{order:5}#cdsw{order:6}#cdpc{order:7}#cdsn{order:8}#cdwm{order:9}#cdmg{order:10}#cdat{order:11}#cdek{order:12}#cdrb{order:0}#cdqs{order:0}#cdro{order:0}
+.cd{aspect-ratio:2/3;border-radius:10px;background:linear-gradient(135deg,#5b3a9e,#2b1a5e);border:2px solid #c9a7ff;display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff}
+.cd{background:none;border:0;padding:0}.cd svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px #0006)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#lobby,#cards{position:relative;z-index:1;color:#fff}#lobby h1{text-shadow:0 2px 12px #000}
+@keyframes pop{from{transform:scale(.5) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+#cardsBtn{font-size:18px;padding:12px 30px;background:#5b3a9e;color:#fff;border:0}
+button:disabled{opacity:.35}
+.sq.ep::before{content:"앙파상";position:absolute;top:2px;font-size:10px;font-weight:700;color:#000}
+button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #8886;background:var(--card);color:var(--fg)}
+#promo{display:none;gap:6px;justify-content:center;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:30;background:var(--card);padding:10px;border-radius:12px;box-shadow:0 4px 24px #0007}
+#promo button{font-size:30px;padding:4px 14px}
+#log{max-height:90px;overflow:auto;line-height:1.6}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="lobby"><h1>♞ 강화체스</h1><div id="lmsg"></div><button id="start">AI랑 하기</button><button id="startH">사람이랑 하기</button><button id="cancelH" style="display:none">취소</button><button id="cardsBtn"><svg width="20" height="30" viewBox="0 0 200 300" style="vertical-align:middle;margin-right:8px"><use href="#cardback"/></svg>강화카드</button></div>
+<div id="zoom" style="display:none;position:fixed;inset:0;background:#000b;z-index:40;align-items:center;justify-content:center"><svg viewBox="0 0 200 300" style="width:min(80vw,340px,calc((100vh - 30px)*.667))"><use id="zU" href="#cf-mg"/></svg></div>
+<div id="reveal" style="display:none;position:fixed;inset:0;background:#000d;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff"><div style="font-size:18px;font-weight:700">이번 판 강화카드</div><svg viewBox="0 0 200 300" style="width:min(62vw,260px,calc((100vh - 110px)*.667));animation:pop .5s ease-out"><use id="rvU" href="#cf-mg"/></svg><div style="font-size:16px"><b id="rvT">5</b>초 후 게임 시작</div></div>
+<div id="cards" style="display:none"><h2 style="text-align:center">강화카드</h2><svg style="position:absolute;left:-20px;top:-20px;width:10px;height:10px;pointer-events:none" aria-hidden="true"><defs>
+<linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b3fb8"/><stop offset="1" stop-color="#1b1040"/></linearGradient>
+<radialGradient id="cgl"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="cgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#c8923a"/></linearGradient>
+<linearGradient id="nb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b3d"/><stop offset=".6" stop-color="#2a1a5e"/><stop offset="1" stop-color="#0a0818"/></linearGradient>
+<radialGradient id="na"><stop offset="0" stop-color="#fff3c8"/><stop offset=".35" stop-color="#ffc857" stop-opacity=".7"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+<linearGradient id="nk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#b9771e"/></linearGradient>
+<pattern id="nc" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#1a1238"/><rect width="8" height="8" fill="#ffe9a8"/><rect x="8" y="8" width="8" height="8" fill="#ffe9a8"/></pattern>
+<g id="kg"><path d="M66 200 L134 200 L128 184 C138 150 134 110 112 86 L114 66 L100 80 L92 64 C80 84 62 104 50 130 C46 140 48 150 56 152 C64 154 72 148 80 144 C84 150 80 160 70 170 C64 180 70 190 72 200Z"/><rect x="58" y="200" width="84" height="10" rx="4"/><rect x="52" y="210" width="96" height="10" rx="4"/><circle cx="86" cy="104" r="4" fill="#2a1500" stroke="none"/></g>
+<path id="rk" d="M-11 16 V-6 H-13 V-16 H-7 V-12 H-3 V-16 H3 V-12 H7 V-16 H13 V-6 H11 V16Z"/>
+<g id="pw"><circle cx="0" cy="-12" r="6"/><path d="M-5 -7 Q-3 -2 -7 12 H7 Q3 -2 5 -7Z"/><rect x="-9" y="12" width="18" height="4" rx="2"/></g>
+<g id="bs"><ellipse cx="0" cy="-4" rx="6" ry="10"/><circle cx="0" cy="-16" r="2.5"/><path d="M-7 10 H7 L9 16 H-9Z"/></g>
+<g id="qn"><path d="M-8 -14 L-5 -6 L0 -16 L5 -6 L8 -14 L9 8 H-9Z"/><rect x="-11" y="8" width="22" height="5" rx="2"/></g>
+<g id="ki"><rect x="-1.5" y="-24" width="3" height="9"/><rect x="-5" y="-21" width="10" height="3"/><ellipse cx="0" cy="-11" rx="6" ry="6"/><path d="M-7 12 C-4 4 -5 -2 -3 -5 H3 C5 -2 4 4 7 12Z"/><rect x="-10" y="12" width="20" height="4" rx="2"/></g>
+<symbol id="cf-cb" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#10151d" stroke="#cfd8dc" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#1a2330" stroke="#cfd8dc"/>
+<text x="100" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#eef3f8" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">성직자의 축복</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#0a0f16" stroke="#cfd8dc" stroke-width=".8"/>
+<path d="M86 76 L60 198 H140 L114 76Z" fill="#fff3c8" opacity=".13"/>
+<circle cx="100" cy="140" r="58" fill="none" stroke="#ffd166" stroke-opacity=".6" stroke-width="2" stroke-dasharray="10 6"/>
+<path d="M146.7 104.7 L136.1 101.1 L143.1 94.1Z" fill="#ffd166"/>
+<use href="#bs" transform="translate(100 142) scale(3.2)" fill="#d7dde4" stroke="#4b535c" stroke-width=".7"/>
+<path d="M96 112 L106 98" stroke="#4b535c" stroke-width="2.5" stroke-linecap="round"/>
+<ellipse cx="100" cy="80" rx="20" ry="6" fill="none" stroke="#ffd166" stroke-width="3"/>
+<g fill="#fff" opacity=".85"><path d="M40 100 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5 -4.5 -4.5 -1.5 4.5 -1.5z"/><path d="M158 150 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5 -4.5 -4.5 -1.5 4.5 -1.5z"/></g>
+<path d="M30 214 H170" stroke="#cfd8dc" stroke-width="1"/>
+<text x="100" y="232" text-anchor="middle" font-size="10.5" fill="#f1f5f9" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">비숍이 처음 잡히면</text>
+<text x="100" y="248" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">시작 위치로 돌아옵니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#cfd8dc"/>
+</symbol>
+<symbol id="cf-ro" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#0c1a24" stroke="#4fc3f7" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#12283a" stroke="#4fc3f7"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#b9f2ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">룩의 외출</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#08121a" stroke="#4fc3f7" stroke-width=".8"/>
+<circle cx="62" cy="142" r="46" fill="#80deea" fill-opacity=".16"/>
+<path d="M24 177 H176" stroke="#546e7a" stroke-width="1"/>
+<use href="#rk" transform="translate(140 116) scale(1.8)" fill="#b9f2ff" stroke="#1e88e5" stroke-width=".9" opacity=".35"/>
+<path d="M92 138 L122 110" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" fill="none"/>
+<path d="M128 104 L117 108 L124 115Z" fill="#ffd166"/>
+<use href="#rk" transform="translate(62 146) scale(2.4)" fill="#b9f2ff" stroke="#1e88e5" stroke-width=".8"/>
+<rect x="88" y="164" width="16" height="12" rx="2" fill="#8d6e63" stroke="#4e342e" stroke-width="1.5"/><path d="M92 164 V160 H100 V164" fill="none" stroke="#4e342e" stroke-width="1.5"/>
+<g fill="#fff" opacity=".9"><path d="M74 122 l1.8 5.4 5.4 1.8 -5.4 1.8 -1.8 5.4 -1.8 -5.4 -5.4 -1.8 5.4 -1.8z"/><path d="M40 100 l1.2 3.6 3.6 1.2 -3.6 1.2 -1.2 3.6 -1.2 -3.6 -3.6 -1.2 3.6 -1.2z"/></g>
+<path d="M30 214 H170" stroke="#4fc3f7" stroke-width="1"/>
+<text x="100" y="226" text-anchor="middle" font-size="10" fill="#f1fbff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">룩이 첫 수에 한해</text>
+<text x="100" y="239" text-anchor="middle" font-size="10" fill="#f1fbff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">대각선으로 한 칸</text>
+<text x="100" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">움직일 수 있습니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#4fc3f7"/>
+</symbol>
+<symbol id="cf-qs" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#1b1226" stroke="#f48fb1" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#2b1a38" stroke="#f48fb1"/>
+<text x="100" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#ffd1e3" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">여왕의 첫걸음</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#120b1a" stroke="#f48fb1" stroke-width=".8"/>
+<circle cx="62" cy="142" r="46" fill="#ffd166" fill-opacity=".12"/>
+<rect x="24" y="177" width="152" height="14" fill="#8e1b2a" stroke="#ffd166" stroke-width="1"/>
+<use href="#qn" transform="translate(140 118) scale(1.8)" fill="#f1efe6" stroke="#4a4a52" stroke-width=".9" opacity=".35"/>
+<path d="M90 160 H140 V150" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" fill="none"/>
+<path d="M140 144 L135 153 L145 153Z" fill="#ffd166"/>
+<g fill="#ffd166"><circle cx="104" cy="160" r="2.4"/><circle cx="122" cy="160" r="2.4"/></g>
+<use href="#qn" transform="translate(62 146) scale(2.4)" fill="#f1efe6" stroke="#4a4a52" stroke-width=".8"/>
+<circle cx="164" cy="96" r="9" fill="#ffd166" stroke="#5d4037" stroke-width="1.5"/><text x="164" y="100.5" text-anchor="middle" font-size="12" font-weight="700" fill="#3e2723" font-family="sans-serif">1</text>
+<g fill="#fff" opacity=".85"><path d="M34 96 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5 -4.5 -4.5 -1.5 4.5 -1.5z"/><path d="M96 94 l1.2 3.6 3.6 1.2 -3.6 1.2 -1.2 3.6 -1.2 -3.6 -3.6 -1.2 3.6 -1.2z"/></g>
+<path d="M30 214 H170" stroke="#f48fb1" stroke-width="1"/>
+<text x="100" y="226" text-anchor="middle" font-size="10" fill="#fff3f8" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">퀸이 첫 수에 한해</text>
+<text x="100" y="239" text-anchor="middle" font-size="10" fill="#fff3f8" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">나이트처럼 L자로</text>
+<text x="100" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">움직일 수 있습니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#f48fb1"/>
+</symbol>
+<symbol id="cf-rb" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#1d1410" stroke="#bf6b3a" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#2d1d14" stroke="#bf6b3a"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#ffcc99" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">반란군</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#140d09" stroke="#bf6b3a" stroke-width=".8"/>
+<circle cx="100" cy="138" r="60" fill="#e53935" fill-opacity=".14"/>
+<path d="M24 194 H176" stroke="#6d4c41" stroke-width="1"/>
+<g fill="none" stroke-linecap="round"><path d="M84 136 Q70 142 62 152" stroke="#4a4a52" stroke-width="10"/><path d="M116 136 Q130 142 138 152" stroke="#4a4a52" stroke-width="10"/><path d="M84 136 Q70 142 62 152" stroke="#f1efe6" stroke-width="7"/><path d="M116 136 Q130 142 138 152" stroke="#f1efe6" stroke-width="7"/></g>
+<use href="#pw" transform="translate(100 146) scale(2.8)" fill="#f1efe6" stroke="#4a4a52" stroke-width=".9"/>
+<path d="M84 108 Q100 102 116 108" stroke="#e53935" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M116 108 L128 103 M116 109 L130 113" stroke="#e53935" stroke-width="3" stroke-linecap="round"/>
+<circle cx="94" cy="113" r="1.8" fill="#222"/><circle cx="106" cy="113" r="1.8" fill="#222"/>
+<g transform="translate(60 152) rotate(-25)"><path d="M-3 0 L-3 -46 L0 -54 L3 -46 L3 0Z" fill="#cfd8dc" stroke="#455a64" stroke-width="1"/><rect x="-9" y="0" width="18" height="4" rx="2" fill="#ffd166" stroke="#5d4037"/><rect x="-2" y="4" width="4" height="12" fill="#5d4037"/><circle cx="0" cy="18" r="3" fill="#ffd166"/></g>
+<g transform="translate(140 152) rotate(25)"><path d="M-3 0 L-3 -46 L0 -54 L3 -46 L3 0Z" fill="#cfd8dc" stroke="#455a64" stroke-width="1"/><rect x="-9" y="0" width="18" height="4" rx="2" fill="#ffd166" stroke="#5d4037"/><rect x="-2" y="4" width="4" height="12" fill="#5d4037"/><circle cx="0" cy="18" r="3" fill="#ffd166"/></g>
+<g fill="#fff" opacity=".8"><path d="M40 96 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5 -4.5 -4.5 -1.5 4.5 -1.5z"/><path d="M160 96 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5 -4.5 -4.5 -1.5 4.5 -1.5z"/></g>
+<path d="M30 214 H170" stroke="#bf6b3a" stroke-width="1"/>
+<text x="100" y="232" text-anchor="middle" font-size="10.5" fill="#fff3e6" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">폰이 뒤로도 한 칸</text>
+<text x="100" y="248" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">움직일 수 있습니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#bf6b3a"/>
+</symbol>
+<symbol id="cf-ek" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#1c0a0d" stroke="#ffd166" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#2e1015" stroke="#ffd166"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">거세</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★★★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#140709" stroke="#ffd166" stroke-width=".8"/>
+<circle cx="100" cy="140" r="62" fill="#ffd166" fill-opacity=".1"/>
+<circle cx="100" cy="140" r="62" fill="none" stroke="#ffd166" stroke-opacity=".4" stroke-dasharray="3 5"/>
+<g stroke="#ffd166" stroke-width="3" stroke-linecap="round"><path d="M100 90 V82 M100 176 V188 M122 140 H142 M78 140 H58 M132 112 L142 102 M68 112 L58 102 M134 170 L142 178 M66 170 L58 178"/></g>
+<g fill="#ffd166"><path d="M100 76 L95 85 L105 85Z"/><path d="M100 196 L95 187 L105 187Z"/><path d="M158 140 L149 135 L149 145Z"/><path d="M42 140 L51 135 L51 145Z"/><path d="M150 94 L146.8 103.6 L140.4 97.2Z"/><path d="M50 94 L59.6 97.2 L53.2 103.6Z"/><path d="M150 186 L146.8 176.4 L140.4 182.8Z"/><path d="M50 186 L59.6 182.8 L53.2 176.4Z"/></g>
+<g transform="translate(100 140) scale(2)">
+<use href="#ki" fill="#c62828" stroke="#4a0d0d" stroke-width=".7"/>
+<path d="M-8 -12 C-8 -24 8 -24 8 -12Z" fill="#14110f" stroke="#000" stroke-width=".6"/>
+<rect x="-15" y="-19" width="30" height="4" rx="2" fill="#14110f" stroke="#000" stroke-width=".6"/>
+<path d="M-8 -13 H8" stroke="#ffd166" stroke-width="1.2"/>
+</g>
+<path d="M30 214 H170" stroke="#ffd166" stroke-width="1"/>
+<text x="100" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">킹이 퀸의 행마법을 가집니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#ffd166"/>
+</symbol>
+<symbol id="cf-sw" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#14131f" stroke="#b39ddb" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#211e33" stroke="#b39ddb"/>
+<text x="100" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#e1d7ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">뒤바뀐 위치</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#0d0c16" stroke="#b39ddb" stroke-width=".8"/>
+<circle cx="56" cy="140" r="40" fill="#ff1744" fill-opacity=".16"/><circle cx="144" cy="140" r="40" fill="#80deea" fill-opacity=".2"/>
+<path d="M24 182 H176" stroke="#78909c" stroke-width=".8"/>
+<use href="#ki" transform="translate(56 148.4) scale(2.1)" fill="#e8174b" stroke="#6b0a20" stroke-width=".8"/>
+<use href="#rk" transform="translate(144 148.4) scale(2.1)" fill="#b9f2ff" stroke="#1e88e5" stroke-width=".8"/>
+<path d="M150 128 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#fff" opacity=".9"/><path d="M48 122 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#ffd0dc" opacity=".9"/>
+<path d="M136 114 L137 106 L141 110 L144 104 L147 110 L151 106 L152 114Z" fill="#ffe9a8" stroke="#5d4037" stroke-width="1.2" stroke-linejoin="round"/>
+<g fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round"><path d="M70 96 Q100 66 130 96"/><path d="M130 190 Q100 208 70 190"/></g>
+<path d="M132 98 L122.4 94.8 L128.8 88.4Z" fill="#ffd166"/><path d="M68 189 L78 189.7 L73.4 197.5Z" fill="#ffd166"/>
+<path d="M30 214 H170" stroke="#b39ddb" stroke-width="1"/>
+<text x="100" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">룩과 킹의 계급이 바뀝니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#b39ddb"/>
+</symbol>
+<symbol id="cf-wm" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#0f1c24" stroke="#ffcc80" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#1b2e3b" stroke="#ffcc80"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#ffe0b2" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">풍차</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#12202e" stroke="#ffcc80" stroke-width=".8"/>
+<g fill="#cfe3ee" opacity=".25"><ellipse cx="46" cy="88" rx="14" ry="5"/><ellipse cx="152" cy="84" rx="12" ry="4"/></g>
+<path d="M20 196 Q60 186 100 195 Q140 187 180 196 V202 H20Z" fill="#23402f"/>
+<circle cx="100" cy="134" r="62" fill="none" stroke="#ffd166" stroke-opacity=".4" stroke-dasharray="14 8 4 8"/>
+<path d="M88 196 L112 196 L106 134 L94 134Z" fill="#d7c3a1" stroke="#5d4037" stroke-width="2" stroke-linejoin="round"/>
+<path d="M96 196 V184 Q100 178 104 184 V196Z" fill="#5d4037"/>
+<path d="M91 134 L100 117 L109 134Z" fill="#8d3b2e" stroke="#3e1f18" stroke-width="2" stroke-linejoin="round"/>
+<path d="M100 134 L128 162 M100 134 L72 162 M100 134 L72 106 M100 134 L128 106" stroke="#8d6e63" stroke-width="4" stroke-linecap="round"/>
+<g stroke-width="1.5" fill="#f1efe6" stroke="#4a4a52"><use href="#rk" transform="translate(139.6 94.4) rotate(45) scale(.95)"/><use href="#rk" transform="translate(60.4 173.6) rotate(225) scale(.95)"/></g>
+<g stroke-width="1.5" fill="#26272e" stroke="#9aa0ad"><use href="#bs" transform="translate(139.6 173.6) rotate(135) scale(.95)"/><use href="#bs" transform="translate(60.4 94.4) rotate(-45) scale(.95)"/></g>
+<circle cx="100" cy="134" r="6" fill="#ffd166" stroke="#5d4037" stroke-width="2"/>
+<g fill="none" stroke="#ffd166" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"><path d="M160 112 A64 64 0 0 1 156 160"/><path d="M40 156 A64 64 0 0 1 44 108"/></g>
+<path d="M30 214 H170" stroke="#ffcc80" stroke-width="1"/>
+<text x="100" y="227" text-anchor="middle" font-size="9" fill="#f5f7ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">룩과 비숍이 풍차라는 기물로 바뀐다.</text>
+<text x="100" y="240" text-anchor="middle" font-size="9" fill="#f5f7ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">풍차는 이동할 때마다 룩과 비숍의</text>
+<text x="100" y="253" text-anchor="middle" font-size="9" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">행마법으로 번갈아 바뀐다.</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#ffcc80"/>
+</symbol>
+<symbol id="cf-sn" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#0e141b" stroke="#cfd8dc" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#1a2430" stroke="#cfd8dc"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#e3eaf0" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">저격수</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#0a1017" stroke="#cfd8dc" stroke-width=".8"/>
+<circle cx="60" cy="130" r="58" fill="#90a4ae" fill-opacity=".12"/>
+<path d="M24 196 H176" stroke="#78909c" stroke-width="1"/>
+<g transform="translate(-17 0)" fill="#c9ced6" stroke="#3b4048" stroke-width="2" stroke-linejoin="round">
+<rect x="40" y="188" width="50" height="8" rx="3"/>
+<path d="M46 188 L84 188 L76 176 L54 176Z"/>
+<path d="M52 176 C48 150 52 130 58 118 L72 118 C78 130 82 150 78 176Z"/>
+<rect x="52" y="112" width="26" height="7" rx="3"/>
+<path d="M65 77 C58 85 51 93 51 101 C51 111 58 114 65 114 C72 114 79 111 79 101 C79 93 72 85 65 77Z"/>
+<circle cx="65" cy="73" r="4"/>
+<path d="M59 106 L71 92" stroke="#3b4048" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<path d="M57 124 C58 140 58 158 57 172" stroke="#f4f6f8" stroke-width="3" fill="none" stroke-linecap="round"/>
+</g>
+<g transform="translate(46 128) rotate(12)">
+<path d="M0 -4 L-14 -2 L-16 10 L0 6Z" fill="#5d4037" stroke="#2a1a14" stroke-width="1.5"/>
+<rect x="0" y="-3" width="92" height="6" rx="1.5" fill="#2b2f36" stroke="#0c0e11" stroke-width="1"/>
+<rect x="90" y="-4.5" width="9" height="9" rx="1.5" fill="#1b1e23"/>
+<rect x="26" y="-12" width="28" height="7" rx="3" fill="#1e2228" stroke="#78909c" stroke-width="1"/>
+<circle cx="26" cy="-8.5" r="4.2" fill="#00e5ff" stroke="#78909c" stroke-width="1"/><circle cx="54" cy="-8.5" r="3.6" fill="#0097a7" stroke="#78909c" stroke-width="1"/>
+<path d="M24 -5 V-3 M50 -5 V-3" stroke="#78909c" stroke-width="2"/>
+<path d="M66 3 L60 14 M72 3 L78 14" stroke="#78909c" stroke-width="2" stroke-linecap="round"/>
+</g>
+<path d="M58 125 Q72 131 82 128" stroke="#c9ced6" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M140 148 L162 162" stroke="#ff1744" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>
+<g fill="#26272e" stroke="#9aa0ad" stroke-width="1.5"><use href="#pw" transform="translate(166 172.4) scale(1.1)"/></g>
+<g fill="none" stroke="#ff1744" stroke-width="1.6"><circle cx="166" cy="166" r="15"/><circle cx="166" cy="166" r="6"/><path d="M166 146 V156 M166 176 V186 M146 166 H156 M176 166 H186"/></g>
+<path d="M50 118 L52 112 L54 118 L60 120 L54 122 L52 128 L50 122 L44 120Z" fill="#fff" opacity=".7" transform="translate(52 6) scale(.7)"/>
+<path d="M30 214 H170" stroke="#cfd8dc" stroke-width="1"/>
+<text x="100" y="226" text-anchor="middle" font-size="9.5" fill="#f1f5f9" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">비숍의 행마법이 왕처럼 바뀌는 대신</text>
+<text x="100" y="239" text-anchor="middle" font-size="9.5" fill="#f1f5f9" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">대각선에 있는 적들은 원거리에서</text>
+<text x="100" y="252" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">잡을 수 있습니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#cfd8dc"/>
+</symbol>
+<symbol id="cf-at" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#1a0a05" stroke="#ff8a3d" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#2d1409" stroke="#ff8a3d"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#ffb74d" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">아토믹체스</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★★★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#1f0d08" stroke="#ff8a3d" stroke-width=".8"/>
+<g fill="#3a2a22" opacity=".7"><circle cx="60" cy="198" r="9"/><circle cx="78" cy="200" r="8"/><circle cx="122" cy="199" r="9"/><circle cx="142" cy="198" r="8"/></g>
+<circle cx="100" cy="140" r="70" fill="#ff6a00" fill-opacity=".18"/>
+<g fill="none" stroke="#ffd166" stroke-opacity=".5"><circle cx="100" cy="140" r="72" stroke-dasharray="4 4"/></g>
+<path d="M162 140 L129 147.8 L146.8 167 L122.6 162.6 L133 197.2 L107.3 167 L100 192 L92.2 169 L68 195.4 L76 164 L51.5 168 L71 147.8 L38 140 L73 132.7 L53.2 113 L77.4 117.4 L67 82.8 L92.2 111 L100 90 L107.3 113 L132 84.6 L124 116 L148.5 112 L129 132.2Z" fill="#ff6a00" stroke="#ff3d00" stroke-width="2" stroke-linejoin="round"/>
+<path d="M162 140 L129 147.8 L146.8 167 L122.6 162.6 L133 197.2 L107.3 167 L100 192 L92.2 169 L68 195.4 L76 164 L51.5 168 L71 147.8 L38 140 L73 132.7 L53.2 113 L77.4 117.4 L67 82.8 L92.2 111 L100 90 L107.3 113 L132 84.6 L124 116 L148.5 112 L129 132.2Z" fill="#ffc107" transform="translate(100 140) scale(.62) translate(-100 -140)"/>
+<path d="M162 140 L129 147.8 L146.8 167 L122.6 162.6 L133 197.2 L107.3 167 L100 192 L92.2 169 L68 195.4 L76 164 L51.5 168 L71 147.8 L38 140 L73 132.7 L53.2 113 L77.4 117.4 L67 82.8 L92.2 111 L100 90 L107.3 113 L132 84.6 L124 116 L148.5 112 L129 132.2Z" fill="#fff8c4" transform="translate(100 140) scale(.3) translate(-100 -140)"/>
+<g stroke-width="1.5" fill="#f1efe6" stroke="#4a4a52"><use href="#qn" transform="translate(34 98) rotate(-35) scale(.7)"/><use href="#kg" stroke-width="7" transform="translate(164 176) rotate(-25) scale(.16) translate(-99 -142)"/><use href="#pw" transform="translate(100 86) rotate(15) scale(.5)"/><use href="#ki" transform="translate(30 140) rotate(-60) scale(.6)"/></g>
+<g stroke-width="1.5" fill="#26272e" stroke="#9aa0ad"><use href="#rk" transform="translate(166 96) rotate(40) scale(.7)"/><use href="#bs" transform="translate(36 176) rotate(130) scale(.7)"/><use href="#pw" transform="translate(172 136) rotate(210) scale(.55)"/></g>
+<path d="M46 106 L54 112 M156 104 L148 110 M156 170 L148 166 M44 170 L52 166" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>
+<g fill="#ffb74d"><circle cx="84" cy="96" r="2"/><circle cx="118" cy="100" r="1.6"/><circle cx="28" cy="120" r="1.6"/><circle cx="176" cy="156" r="2"/><circle cx="150" cy="190" r="1.8"/><circle cx="50" cy="190" r="1.8"/></g>
+<path d="M30 214 H170" stroke="#ff8a3d" stroke-width="1"/>
+<text x="100" y="226" text-anchor="middle" font-size="9.5" fill="#fff3e6" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">적 기물을 잡으면 폰을 제외한</text>
+<text x="100" y="239" text-anchor="middle" font-size="9.5" fill="#fff3e6" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">반경 1칸 이내 모든 기물이</text>
+<text x="100" y="252" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">폭발에 휘말립니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#ff8a3d"/>
+</symbol>
+<symbol id="cf-pc" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#0f1a26" stroke="#8fd3ff" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#17283a" stroke="#8fd3ff"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#bfe6ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">평화주의</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#0a121b" stroke="#8fd3ff" stroke-width=".8"/>
+<circle cx="100" cy="140" r="62" fill="#bfe6ff" fill-opacity=".12"/>
+<ellipse cx="100" cy="164" rx="72" ry="31" fill="#ffd166" fill-opacity=".08" stroke="#ffd166" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<g fill="none" stroke="#ffd166" stroke-opacity=".5"><circle cx="100" cy="160" r="11"/><path d="M100 149 V171 M100 160 L92 168 M100 160 L108 168"/></g>
+<g stroke-width="1.5" fill="#26272e" stroke="#9aa0ad"><use href="#rk" transform="translate(100 122.8) scale(.7)"/></g>
+<g stroke-width="1.5" fill="#f1efe6" stroke="#4a4a52"><use href="#pw" transform="translate(56.2 129.4) scale(.76)"/><use href="#kg" stroke-width="8" transform="translate(143.8 129.7) scale(-.152 .152) translate(-99 -142)"/></g>
+<g stroke-width="1.5" fill="#26272e" stroke="#9aa0ad"><use href="#bs" transform="translate(38 145.9) scale(.88)"/><use href="#pw" transform="translate(162 145.9) scale(.88)"/></g>
+<g stroke-width="1.5" fill="#f1efe6" stroke="#4a4a52"><use href="#qn" transform="translate(56.2 162.4)"/><use href="#ki" transform="translate(143.8 162.4)"/></g>
+<g stroke-width="1.5" fill="#26272e" stroke="#9aa0ad"><use href="#ki" transform="translate(100 168.4) scale(1.1)"/></g>
+<path d="M30 214 H170" stroke="#8fd3ff" stroke-width="1"/>
+<text x="100" y="226" text-anchor="middle" font-size="9.5" fill="#f5f7ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">모든 기물이 서로를 잡을 수 없는</text>
+<text x="100" y="239" text-anchor="middle" font-size="9.5" fill="#f5f7ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">대신 킹을 먼저 체크한 팀이</text>
+<text x="100" y="252" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">이깁니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#8fd3ff"/>
+</symbol>
+<symbol id="cf-cp" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#10141f" stroke="#ffd166" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#1a2033" stroke="#ffd166"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif"><tspan fill="#ff5252">따</tspan><tspan fill="#ffa726">라</tspan><tspan fill="#ffee58">쟁</tspan><tspan fill="#66bb6a">이</tspan><tspan fill="#42a5f5">왕</tspan></text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#0c1420" stroke="#ffd166" stroke-width=".8"/>
+<g fill="none" stroke-width="3" stroke-opacity=".4"><circle cx="100" cy="136" r="66" stroke="#e53935"/><circle cx="100" cy="136" r="62" stroke="#fb8c00"/><circle cx="100" cy="136" r="58" stroke="#fdd835"/><circle cx="100" cy="136" r="54" stroke="#43a047"/><circle cx="100" cy="136" r="50" stroke="#1e88e5"/><circle cx="100" cy="136" r="46" stroke="#8e24aa"/></g>
+<path d="M24 186 Q100 177 176 184" stroke="#6b4a2b" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round"><path d="M74 138 Q72 160 66 182 M82 138 Q82 160 80 182 M116 140 Q116 160 112 182 M124 140 Q126 160 128 182" stroke="#2e7d32" stroke-width="6"/><path d="M74 138 Q72 160 66 182 M82 138 Q82 160 80 182 M116 140 Q116 160 112 182 M124 140 Q126 160 128 182" stroke="#81c784" stroke-width="2.5"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g><path d="M140 142 C150 168 124 176 118 160 C114 150 126 146 130 154" stroke="#e53935" stroke-width="14"/><path d="M140 142 C150 168 124 176 118 160 C114 150 126 146 130 154" stroke="#fb8c00" stroke-width="11.5"/><path d="M140 142 C150 168 124 176 118 160 C114 150 126 146 130 154" stroke="#fdd835" stroke-width="9"/><path d="M140 142 C150 168 124 176 118 160 C114 150 126 146 130 154" stroke="#43a047" stroke-width="6.5"/><path d="M140 142 C150 168 124 176 118 160 C114 150 126 146 130 154" stroke="#1e88e5" stroke-width="4"/><path d="M140 142 C150 168 124 176 118 160 C114 150 126 146 130 154" stroke="#8e24aa" stroke-width="1.5"/></g>
+<g><path d="M62 138 C80 112 128 112 140 142" stroke="#e53935" stroke-width="26"/><path d="M62 138 C80 112 128 112 140 142" stroke="#fb8c00" stroke-width="21"/><path d="M62 138 C80 112 128 112 140 142" stroke="#fdd835" stroke-width="16"/><path d="M62 138 C80 112 128 112 140 142" stroke="#43a047" stroke-width="11"/><path d="M62 138 C80 112 128 112 140 142" stroke="#1e88e5" stroke-width="6"/><path d="M62 138 C80 112 128 112 140 142" stroke="#8e24aa" stroke-width="2.5"/></g>
+</g>
+<g><circle cx="58" cy="134" r="16" fill="#e53935"/><circle cx="58" cy="134" r="13" fill="#fb8c00"/><circle cx="58" cy="134" r="10" fill="#fdd835"/><circle cx="58" cy="134" r="7" fill="#43a047"/><circle cx="58" cy="134" r="4" fill="#1e88e5"/></g>
+<path d="M44 140 Q34 142 30 136" stroke="#ff6f91" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="29" cy="135" r="3.2" fill="#ff6f91"/>
+<circle cx="54" cy="130" r="8" fill="#66bb6a" stroke="#1b5e20" stroke-width="1.5"/><circle cx="54" cy="130" r="5.5" fill="#fff"/><circle cx="53" cy="130" r="3" fill="#111"/><circle cx="52" cy="128.5" r="1" fill="#fff"/>
+<path d="M44 120 L46 107 L51 113 L58 103 L65 113 L70 107 L72 120Z" fill="#ffd166" stroke="#2a1500" stroke-width="1.8" stroke-linejoin="round"/>
+<g fill="#e53935"><circle cx="46" cy="107" r="2"/><circle cx="58" cy="103" r="2"/><circle cx="70" cy="107" r="2"/></g>
+<g fill="#fff" opacity=".85"><circle cx="150" cy="96" r="1.6"/><circle cx="36" cy="96" r="1.4"/><circle cx="162" cy="140" r="1.8"/><circle cx="96" cy="88" r="1.3"/></g>
+<path d="M30 214 H170" stroke="#ffd166" stroke-width="1"/>
+<text x="100" y="226" text-anchor="middle" font-size="10" fill="#f5f7ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">킹이 마지막으로 움직인</text>
+<text x="100" y="239" text-anchor="middle" font-size="10" fill="#f5f7ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">같은 팀 기물의</text>
+<text x="100" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">행마법을 따라한다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#ffd166"/>
+</symbol>
+<symbol id="cf-tk" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#15171c" stroke="#c9ced6" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#22252c" stroke="#c9ced6"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#e6e9ef" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">진정한 왕</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#0e1014" stroke="#c9ced6" stroke-width=".8"/>
+<circle cx="100" cy="128" r="62" fill="#ff1744" fill-opacity=".15"/>
+<ellipse cx="100" cy="198" rx="78" ry="9" fill="#07080b"/>
+<g fill="#f1efe6" stroke="#4a4a52" stroke-width="1.5">
+<use href="#qn" transform="translate(146 174) rotate(28)"/>
+<use href="#kg" stroke-width="6" transform="translate(122 172) rotate(18) scale(.2) translate(-99 -142)"/>
+<use href="#pw" transform="translate(66 187) rotate(68)"/>
+<use href="#rk" transform="translate(34 188) rotate(82)"/>
+<use href="#bs" transform="translate(118 190) rotate(52)"/>
+</g>
+<g fill="#26272e" stroke="#9aa0ad" stroke-width="1.5">
+<use href="#rk" transform="translate(52 172) rotate(-22)"/>
+<use href="#bs" transform="translate(84 172) rotate(-38)"/>
+<use href="#pw" transform="translate(102 189) rotate(-58)"/>
+<use href="#kg" stroke-width="6" transform="translate(140 188) rotate(-28) scale(.2) translate(-99 -142)"/>
+<use href="#pw" transform="translate(166 186) rotate(25)"/>
+</g>
+<g fill="#e8174b" stroke="#5a0a1c" stroke-width="2" stroke-linejoin="round">
+<rect x="98.5" y="79" width="3" height="14"/><rect x="94" y="83" width="12" height="3"/>
+<ellipse cx="100" cy="101" rx="9" ry="9"/><rect x="90" y="109" width="20" height="6" rx="2"/>
+<path d="M89 145 C93 133 91 123 94 115 H106 C109 123 107 133 111 145Z"/>
+<rect x="86" y="145" width="28" height="7" rx="2"/><rect x="82" y="151" width="36" height="7" rx="3"/>
+</g>
+<path d="M92 104 l1.6 4.8 4.8 1.6 -4.8 1.6 -1.6 4.8 -1.6 -4.8 -4.8 -1.6 4.8 -1.6z" fill="#ffd0dc" opacity=".9"/>
+<path d="M30 214 H170" stroke="#c9ced6" stroke-width="1"/>
+<text x="100" y="232" text-anchor="middle" font-size="10.5" fill="#f1f3f7" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">킹이 적의 폰을 잡으면 킹이</text>
+<text x="100" y="248" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">한 턴 더 움직일 수 있습니다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#c9ced6"/>
+</symbol>
+<symbol id="cf-dk" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#120d24" stroke="#b48cff" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#1d1438" stroke="#b48cff"/>
+<text x="100" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#d9c2ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">다크나이트</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#0a0716" stroke="#b48cff" stroke-width=".8"/>
+<circle cx="100" cy="136" r="60" fill="#7b3fe4" fill-opacity=".32"/>
+<circle cx="100" cy="136" r="64" fill="none" stroke="#b48cff" stroke-opacity=".6" stroke-dasharray="3 5"/>
+<use href="#kg" fill="#ffd166" stroke="#2a1500" stroke-width="3" stroke-linejoin="round" transform="translate(28.7 33.9) scale(.72)"/>
+<circle cx="90.6" cy="108.8" r="5" fill="#9b30ff"/><circle cx="90.6" cy="108.8" r="2" fill="#e0b3ff"/>
+<path d="M86 86 L88 74 L94 80 L100 72 L106 80 L112 74 L114 86Z" fill="#9b5cff" stroke="#2a1500" stroke-width="2" stroke-linejoin="round"/>
+<path d="M30 214 H170" stroke="#b48cff" stroke-width="1"/>
+<text x="100" y="226" text-anchor="middle" font-size="9.5" fill="#f5eaff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">나이트가 없는 대신</text>
+<text x="100" y="238" text-anchor="middle" font-size="9.5" fill="#f5eaff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">킹이 나이트의 행마법을 가진다.</text>
+<text x="100" y="250" text-anchor="middle" font-size="9.5" fill="#f5eaff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">킹이 죽으면 킹이 처음 시작한</text>
+<text x="100" y="262" text-anchor="middle" font-size="9.5" font-weight="700" fill="#d9c2ff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">위치로 한 번만 돌아간다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#b48cff"/>
+</symbol>
+<symbol id="cf-mad" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#1d0f1a" stroke="#ffd166" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#2a1230" stroke="#ffd166"/>
+<text x="100" y="35" text-anchor="middle" font-size="18" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">광마</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#140812" stroke="#ffd166" stroke-width=".8"/>
+<circle cx="100" cy="136" r="60" fill="#ff5a1f" fill-opacity=".28"/>
+<use href="#kg" fill="#ffd166" stroke="#2a1500" stroke-width="3" stroke-linejoin="round" transform="translate(28.7 33.9) scale(.72)"/>
+<circle cx="90.6" cy="108.8" r="14" fill="#ff3d00" fill-opacity=".35"/>
+<path d="M88 112 C78 106 80 94 88 82 C89 90 94 92 94 100 C97 97 97 93 96 90 C103 98 100 110 88 112Z" fill="#ff6d00"/>
+<path d="M89 111 C83 106 85 98 89 91 C90 96 94 97 94 102 C96 100 97 99 97 97 C99 103 97 109 89 111Z" fill="#ffab00"/>
+<path d="M90 110 C87 107 88 103 90 100 C91 103 93 104 93 106 C93 108 92 110 90 110Z" fill="#fff59d"/>
+<circle cx="90.6" cy="108.8" r="4.5" fill="#ff3d00"/><circle cx="90.6" cy="108.8" r="1.8" fill="#fff3a0"/>
+<path d="M30 216 H170" stroke="#ffd166" stroke-width="1"/>
+<text x="100" y="230" text-anchor="middle" font-size="10" fill="#f5eaff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">나이트가 우리 팀을 잡을 수 있다.</text>
+<text x="100" y="244" text-anchor="middle" font-size="10" fill="#f5eaff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">단, 우리 팀을 잡으면 그 나이트가</text>
+<text x="100" y="258" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">한 턴 더 움직인다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#ffd166"/>
+</symbol>
+<symbol id="cf-mg" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#1b1245" stroke="#ffd166" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="28" rx="5" fill="#1a1238" stroke="#ffd166"/>
+<text x="100" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">몽골리안 갬빗</text>
+<text x="100" y="62" text-anchor="middle" font-size="16" letter-spacing="3" fill="#ffd166">★★★★★</text>
+<rect x="20" y="72" width="160" height="130" rx="6" fill="#120a2a" stroke="#ffd166" stroke-width=".8"/>
+<circle cx="100" cy="136" r="60" fill="#ffc857" fill-opacity=".28"/>
+<use href="#kg" fill="#ffd166" stroke="#2a1500" stroke-width="3" stroke-linejoin="round" transform="translate(4.4 99.6) scale(.42)"/>
+<use href="#kg" fill="#ffd166" stroke="#2a1500" stroke-width="3" stroke-linejoin="round" transform="translate(195.6 99.6) scale(-.42 .42)"/>
+<use href="#kg" fill="#ffd166" stroke="#2a1500" stroke-width="3" stroke-linejoin="round" transform="translate(28.7 33.9) scale(.72)"/>
+<path d="M30 216 H170" stroke="#ffd166" stroke-width="1"/>
+<text x="100" y="233" text-anchor="middle" font-size="11" fill="#f5eaff" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">킹을 제외한 모든 기물이</text>
+<text x="100" y="249" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">나이트가 된다</text>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#ffd166"/>
+</symbol>
+<symbol id="cardback" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="#1b1245" stroke="#ffd166" stroke-width="4"/>
+<rect x="14" y="14" width="172" height="16" fill="url(#nc)" stroke="#ffd166"/>
+<rect x="14" y="270" width="172" height="16" fill="url(#nc)" stroke="#ffd166"/>
+<circle cx="100" cy="146" r="92" fill="#ffc857" fill-opacity=".25"/>
+<circle cx="100" cy="146" r="80" fill="none" stroke="#ffe9a8" stroke-opacity=".2" stroke-width="56" stroke-dasharray="3 11"/>
+<g stroke="#ffd166" fill="none"><circle cx="100" cy="146" r="70" stroke-width="2"/><circle cx="100" cy="146" r="76" stroke-width=".8" stroke-dasharray="2 4"/></g>
+<g stroke="#2a1500" stroke-width="2.5" stroke-linejoin="round" fill="#ffd166">
+<path d="M66 200 L134 200 L128 184 C138 150 134 110 112 86 L114 66 L100 80 L92 64 C80 84 62 104 50 130 C46 140 48 150 56 152 C64 154 72 148 80 144 C84 150 80 160 70 170 C64 180 70 190 72 200Z"/>
+<rect x="58" y="200" width="84" height="10" rx="4"/><rect x="52" y="210" width="96" height="10" rx="4"/>
+</g>
+<circle cx="86" cy="104" r="4" fill="#2a1500"/><circle cx="87" cy="103" r="1.3" fill="#fff"/>
+<ellipse cx="54" cy="140" rx="2.2" ry="3" fill="#2a1500"/>
+<path d="M110 92 C124 112 124 140 118 172 M104 96 C116 118 114 144 108 170" fill="none" stroke="#b9771e" stroke-width="2.5" stroke-linecap="round"/>
+<g fill="#ffe9a8" opacity=".85"><circle cx="40" cy="96" r="2"/><circle cx="160" cy="120" r="2.5"/><circle cx="150" cy="70" r="1.6"/><circle cx="50" cy="182" r="1.8"/><circle cx="166" cy="176" r="2"/><circle cx="128" cy="58" r="1.4"/></g>
+<text x="100" y="48" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="5" fill="#ffe9a8" font-family="Georgia,serif">ENHANCE</text>
+<text x="100" y="254" text-anchor="middle" font-size="22" font-weight="700" letter-spacing="3" fill="#ffd166" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">강화카드</text>
+</symbol>
+<symbol id="cardback-old" viewBox="0 0 200 300">
+<rect x="2" y="2" width="196" height="296" rx="14" fill="url(#cbg)" stroke="url(#cgd)" stroke-width="4"/>
+<rect x="12" y="12" width="176" height="276" rx="9" fill="none" stroke="url(#cgd)" stroke-width="1.5"/>
+<circle cx="100" cy="140" r="82" fill="url(#cgl)"/>
+<path d="M100 58 L108 128 L178 140 L108 152 L100 222 L92 152 L22 140 L92 128Z" fill="url(#cgd)" opacity=".9"/>
+<path d="M52 92 L100 128 L148 92 L112 140 L148 188 L100 152 L52 188 L88 140Z" fill="#ffe9a8" opacity=".35"/>
+<g fill="none" stroke="#ffe9a8" stroke-opacity=".65"><circle cx="100" cy="140" r="64"/><circle cx="100" cy="140" r="72" stroke-dasharray="3 5"/></g>
+<g fill="#1b1040" stroke="#ffe9a8" stroke-width="2.5" stroke-linejoin="round">
+<circle cx="100" cy="122" r="13"/>
+<path d="M90 133 Q95 139 93 152 L86 174 H114 L107 152 Q105 139 110 133Z"/>
+<rect x="78" y="174" width="44" height="9" rx="3"/><rect x="72" y="183" width="56" height="9" rx="3"/>
+</g>
+<g fill="none" stroke="#fff3c8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M88 102 L100 90 L112 102"/><path d="M90 88 L100 78 L110 88" opacity=".6"/></g>
+<g fill="#ffe9a8"><path d="M38 60 L41 68 L49 71 L41 74 L38 82 L35 74 L27 71 L35 68Z"/><path d="M164 84 L166 90 L172 92 L166 94 L164 100 L162 94 L156 92 L162 90Z"/><path d="M44 206 L46 212 L52 214 L46 216 L44 222 L42 216 L36 214 L42 212Z"/><path d="M160 196 L163 204 L171 207 L163 210 L160 218 L157 210 L149 207 L157 204Z"/>
+<path d="M22 22 l6 6 -6 6 -6 -6z"/><path d="M178 22 l6 6 -6 6 -6 -6z"/><path d="M22 266 l6 6 -6 6 -6 -6z"/><path d="M178 266 l6 6 -6 6 -6 -6z"/></g>
+<text x="100" y="40" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="5" fill="#ffe9a8" font-family="Georgia,serif">ENHANCE</text>
+<path d="M40 236 H160" stroke="url(#cgd)" stroke-width="1.5"/>
+<text x="100" y="264" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="3" fill="url(#cgd)" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif">강화카드</text>
+</symbol></defs></svg>
+<div class="cg"><div class="cd" id="cdmg"><svg viewBox="0 0 200 300"><use href="#cf-mg"/></svg></div><div class="cd" id="cdmad"><svg viewBox="0 0 200 300"><use href="#cf-mad"/></svg></div><div class="cd" id="cddk"><svg viewBox="0 0 200 300"><use href="#cf-dk"/></svg></div><div class="cd" id="cdtk"><svg viewBox="0 0 200 300"><use href="#cf-tk"/></svg></div><div class="cd" id="cdcp"><svg viewBox="0 0 200 300"><use href="#cf-cp"/></svg></div><div class="cd" id="cdpc"><svg viewBox="0 0 200 300"><use href="#cf-pc"/></svg></div><div class="cd" id="cdat"><svg viewBox="0 0 200 300"><use href="#cf-at"/></svg></div><div class="cd" id="cdsn"><svg viewBox="0 0 200 300"><use href="#cf-sn"/></svg></div><div class="cd" id="cdwm"><svg viewBox="0 0 200 300"><use href="#cf-wm"/></svg></div><div class="cd" id="cdsw"><svg viewBox="0 0 200 300"><use href="#cf-sw"/></svg></div><div class="cd" id="cdek"><svg viewBox="0 0 200 300"><use href="#cf-ek"/></svg></div><div class="cd" id="cdrb"><svg viewBox="0 0 200 300"><use href="#cf-rb"/></svg></div><div class="cd" id="cdqs"><svg viewBox="0 0 200 300"><use href="#cf-qs"/></svg></div><div class="cd" id="cdcb"><svg viewBox="0 0 200 300"><use href="#cf-cb"/></svg></div><div class="cd" id="cdro"><svg viewBox="0 0 200 300"><use href="#cf-ro"/></svg></div></div><p style="text-align:center;opacity:.7">카드를 누르면 크게 볼 수 있어요 · 강화카드는 매 판 무작위로 적용돼요</p><div style="text-align:center"><button id="cardsBack">로비로</button></div></div>
+<div id="wrap" style="display:none">
+<h1>♞ 강화체스</h1>
+<div id="cardInfo" style="text-align:center;font-size:13px;font-weight:700;color:#e0a800"></div>
+<div id="status"></div>
+<div id="timer" style="text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums"></div>
+<div id="v3"></div>
+<div id="board"></div>
+<div id="promo"></div>
+<div class="card">
+<div class="row"><span>⚪ 백 점수: <b id="sw">0</b></span><span id="adv"></span><span>⚫ 흑 점수: <b id="sb">0</b></span></div>
+<div class="row"><div class="cp-l" id="cw"></div><div class="cp-l" id="cb"></div></div>
+</div>
+<div class="btns">
+<button id="cs">캐슬링 (킹사이드)</button><button id="cq">캐슬링 (퀸사이드)</button><button id="rs">항복</button>
+<label style="display:none"><input type="checkbox" id="ai" checked> 컴퓨터(흑)</label>
+</div>
+<div id="log" style="display:none"></div>
+</div>
+<script>
+const G={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟\uFE0E'},V={P:1,N:3,B:3,R:5,Q:9,K:0};
+const ROOK=[[1,0],[-1,0],[0,1],[0,-1]],BISH=[[1,1],[1,-1],[-1,1],[-1,-1]],KG=ROOK.concat(BISH);
+const NJ=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const CR={60:['wK','wQ'],4:['bK','bQ'],63:['wK'],56:['wQ'],7:['bK'],0:['bQ']};
+const $=id=>document.getElementById(id),ok=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+G.W='✚';G.X='✖';V.W=4;V.X=4;
+const sqn=i=>'abcdefgh'[i&7]+(8-(i>>3));
+let S,hist,log,sel,LG,last,pend,over,msg,tl=25,started=false,aiC='b',rsT=0,anim=null,fxL=null,anim3=null;
+
+const CARDS=[{id:'mg',name:'몽골리안 갬빗',stars:5},{id:'mad',name:'광마',stars:2},{id:'dk',name:'다크나이트',stars:3},{id:'tk',name:'진정한 왕',stars:2},{id:'cp',name:'따라쟁이왕',stars:3},{id:'pc',name:'평화주의',stars:4},{id:'at',name:'아토믹체스',stars:5},{id:'sn',name:'저격수',stars:4},{id:'wm',name:'풍차',stars:4},{id:'sw',name:'뒤바뀐 위치',stars:3},{id:'ek',name:'거세',stars:5},{id:'rb',name:'반란군',stars:1},{id:'qs',name:'여왕의 첫걸음',stars:1},{id:'cb',name:'성직자의 축복',stars:2},{id:'ro',name:'룩의 외출',stars:1}];let card=null,nextCard=null;
+function init(){
+  const b=Array(64).fill(null),bk='RNBQKBNR';
+  for(let c=0;c<8;c++){b[c]='b'+bk[c];b[8+c]='bP';b[48+c]='wP';b[56+c]='w'+bk[c];}
+  card=nextCard||CARDS[Math.random()*CARDS.length|0];nextCard=null;
+  if(card.id=='mg')for(let i=0;i<64;i++)if(b[i]&&b[i][1]!='K')b[i]=b[i][0]+'N';
+  if(card.id=='dk')for(let i=0;i<64;i++)if(b[i]&&b[i][1]=='N')b[i]=null;
+  if(card.id=='wm')for(let i=0;i<64;i++){if(b[i]&&b[i][1]=='R')b[i]=b[i][0]+'W';else if(b[i]&&b[i][1]=='B')b[i]=b[i][0]+'X';}
+  if(card.id=='sw')for(let i=0;i<64;i++){const x=b[i];if(x&&x[1]=='R')b[i]=x[0]+'K';else if(x&&x[1]=='K')b[i]=x[0]+'R';}
+  $('cardInfo').textContent='⚡ 강화카드 발동 · '+card.name+' '+'★'.repeat(card.stars);
+  S={b,turn:'w',cr:{wK:1,wQ:1,bK:1,bQ:1},ep:-1,xt:-1,rv:{w:0,b:0},lm:{w:null,b:null},qf:{w:1,b:1},bc:{w:[1,1],b:[1,1]},ru:{0:1,7:1,56:1,63:1},cap:{w:[],b:[]}};cpInfo();
+  hist=[];log=[];sel=null;last=null;pend=null;over=false;msg='';tl=25;LG=legal(S);render();
+}
+function attacked(b,sq,by){return attacked0(b,sq,by)||copyAtk(b,sq,by)||queenKAtk(b,sq,by)||qsAtk(b,sq,by)||roAtk(b,sq,by);}
+function attacked0(b,sq,by){
+  const r=sq>>3,c=sq&7,d=by=='w'?1:-1;
+  for(const dc of[-1,1]){const rr=r+d,cc=c+dc;if(ok(rr,cc)&&b[rr*8+cc]==by+'P')return true;}
+  for(const[dr,dc]of NJ){const rr=r+dr,cc=c+dc;if(ok(rr,cc)&&b[rr*8+cc]==by+'N')return true;}
+  for(const[dr,dc]of (card&&card.id=='dk'?KG.concat(NJ):KG)){const rr=r+dr,cc=c+dc;if(ok(rr,cc)&&b[rr*8+cc]==by+'K')return true;}
+  for(const dirs of[ROOK,BISH])for(const[dr,dc]of dirs){
+    let rr=r+dr,cc=c+dc;
+    while(ok(rr,cc)){const p=b[rr*8+cc];if(p){if(p[0]==by&&(p[1]=='Q'||p[1]==(dirs==ROOK?'R':'B')||p[1]==(dirs==ROOK?'W':'X')))return true;break;}rr+=dr;cc+=dc;}
+  }
+  return false;
+}
+const inCheck=(b,col)=>{const k=b.indexOf(col+(card&&card.id=='sw'?'R':'K'));return k>=0&&attacked(b,k,col=='w'?'b':'w');};
+function copyMoves(s,col){
+  const ct=s.lm&&s.lm[col],b=s.b,k=b.indexOf(col+'K'),out=[];
+  if(!ct||ct=='K'||k<0)return out;
+  const r=k>>3,c=k&7,en=col=='w'?'b':'w',add=t=>out.push({f:k,t});
+  if(ct=='N'){for(const[dr,dc]of NJ){const rr=r+dr,cc=c+dc;if(ok(rr,cc)){const q=b[rr*8+cc];if(!q||q[0]!=col)add(rr*8+cc);}}}
+  else if(ct=='P'){const d=col=='w'?-1:1,rr=r+d;if(ok(rr,c)&&!b[rr*8+c])add(rr*8+c);for(const dc of[-1,1]){const cc=c+dc;if(ok(rr,cc)&&b[rr*8+cc]&&b[rr*8+cc][0]==en)add(rr*8+cc);}}
+  else{for(const[dr,dc]of ct=='B'?BISH:ct=='R'?ROOK:KG){let rr=r+dr,cc=c+dc;while(ok(rr,cc)){const q=b[rr*8+cc];if(q){if(q[0]!=col)add(rr*8+cc);break;}add(rr*8+cc);rr+=dr;cc+=dc;}}}
+  return out;
+}
+function copyAtk(b,sq,by){
+  if(!(card&&card.id=='cp'&&S&&S.lm))return false;
+  const ct=S.lm[by],k=b.indexOf(by+'K');if(!ct||ct=='K'||k<0)return false;
+  const r=sq>>3,c=sq&7,kr=k>>3,kc=k&7;
+  if(ct=='N')return NJ.some(([dr,dc])=>kr+dr==r&&kc+dc==c);
+  if(ct=='P'){const d=by=='w'?-1:1;return kr+d==r&&Math.abs(kc-c)==1;}
+  for(const[dr,dc]of ct=='B'?BISH:ct=='R'?ROOK:KG){let rr=kr+dr,cc=kc+dc;while(ok(rr,cc)){if(rr==r&&cc==c)return true;if(b[rr*8+cc])break;rr+=dr;cc+=dc;}}
+  return false;
+}
+function snipeMoves(s,col){
+  const b=s.b,out=[];
+  for(let i=0;i<64;i++){
+    if(b[i]!=col+'B')continue;const r=i>>3,c=i&7;
+    for(const[dr,dc]of BISH){let rr=r+dr,cc=c+dc,d=1;
+      while(ok(rr,cc)){const q=b[rr*8+cc];if(q){if(q[0]!=col&&d>1)out.push({f:i,t:rr*8+cc,snipe:1});break;}rr+=dr;cc+=dc;d++;}}
+  }
+  return out;
+}
+let shot=null,sxg=null;
+function mkShot(a){
+  if(!sxg){sxg=new THREE.Group();scene.add(sxg);}
+  while(sxg.children.length)sxg.remove(sxg.children[0]);
+  const A=P3(a.f),B=P3(a.t),pb=hist[hist.length-1].S.b;A.y=.75;B.y=.5;
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,A.distanceTo(B),6),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:1}));
+  tr.position.copy(A).lerp(B,.5);tr.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());sxg.add(tr);
+  const fl=new THREE.Mesh(sph(.2),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:1}));fl.position.copy(A);sxg.add(fl);
+  let gh=null;
+  if(pb[a.t]){gh=mkPiece(pb[a.t]);gh.position.copy(P3(a.t));gh.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;}});sxg.add(gh);}
+  const hit=new THREE.Mesh(sph(.35),new THREE.MeshBasicMaterial({color:0xff5a1f,transparent:true,opacity:.9}));hit.position.copy(B);hit.visible=false;sxg.add(hit);
+  shot={t0:performance.now(),tr,fl,gh,hit};
+}
+function shotStep(now){
+  const u=(now-shot.t0)/1000;
+  shot.tr.material.opacity=Math.max(0,1-u*4);
+  shot.fl.material.opacity=Math.max(0,1-u*5);shot.fl.scale.setScalar(1+u*3);
+  if(u>.08){const w=u-.08;shot.hit.visible=true;shot.hit.scale.setScalar(1+w*5);shot.hit.material.opacity=Math.max(0,.9-w*2.5);
+    if(shot.gh){const f=Math.max(0,1-w/.5);shot.gh.rotation.z=Math.min(1.4,w*4);shot.gh.traverse(m=>{if(m.isMesh)m.material.opacity=f;});if(f<=0)shot.gh.visible=false;}}
+  if(u>1){while(sxg.children.length)sxg.remove(sxg.children[0]);shot=null;}
+}
+let bomb=null,bxg=null;
+function mkBomb(){
+  if(!(card&&card.id=='at'&&S.bx&&hist.length&&last))return;
+  if(!bxg){bxg=new THREE.Group();scene.add(bxg);}
+  while(bxg.children.length)bxg.remove(bxg.children[0]);
+  const pb=hist[hist.length-1].S.b,c=P3(S.bx.c),gh=[],now=performance.now();
+  const addG=(p,from,to,mv)=>{
+    const g=mkPiece(p);g.position.copy(from);bxg.add(g);
+    g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;}});
+    const d=to.clone().sub(c);d.y=0;if(d.length()<.1)d.set(Math.random()-.5,0,Math.random()-.5);d.normalize();
+    gh.push({g,from,to,mv,v:new THREE.Vector3(d.x*(2+Math.random()*2),7+Math.random()*3,d.z*(2+Math.random()*2)),r:new THREE.Vector3(Math.random()*.3,Math.random()*.3,Math.random()*.3)});
+  };
+  for(const q of S.bx.sq){if(q==last.t){if(pb[last.f])addG(pb[last.f],P3(last.f),P3(q),true);}else if(pb[q])addG(pb[q],P3(q),P3(q),false);}
+  if(pb[last.t])addG(pb[last.t],P3(last.t),P3(last.t),false);
+  const mk1=(r,col)=>{const m=new THREE.Mesh(Gc('bs'+r,()=>new THREE.SphereGeometry(r,16,12)),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9}));m.position.set(c.x,.5,c.z);m.visible=false;bxg.add(m);return m;};
+  const fire=mk1(.5,0xff6a00),core=mk1(.35,0xffee88);
+  const ring=new THREE.Mesh(Gc('ringx',()=>new THREE.RingGeometry(.4,.6,32).rotateX(-Math.PI/2)),new THREE.MeshBasicMaterial({color:0xffe0a0,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));
+  ring.position.set(c.x,.05,c.z);ring.visible=false;bxg.add(ring);
+  const n=40,vel=[],col=[],pos=new THREE.BufferAttribute(new Float32Array(n*3).fill(-50),3);
+  for(let j=0;j<n;j++){const a=Math.random()*6.283,e=Math.random()*1.2,s=3+Math.random()*4;vel.push(Math.cos(a)*Math.cos(e)*s,Math.sin(e)*s+2,Math.sin(a)*Math.cos(e)*s);col.push(1,.5+Math.random()*.5,.1);}
+  const bg=new THREE.BufferGeometry();bg.setAttribute('position',pos);bg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(col),3));
+  const sp=new THREE.Points(bg,new THREE.PointsMaterial({size:.2,vertexColors:true,depthWrite:false}));sp.frustumCulled=false;bxg.add(sp);
+  bomb={t0:now+380,ts:now,gh,fire,core,ring,pos,vel,c,on:0};
+}
+function bombStep(now){
+  const u=now-bomb.t0;
+  if(u<0){const k=Math.min(1,(now-bomb.ts)/380);for(const o of bomb.gh)if(o.mv)o.g.position.lerpVectors(o.from,o.to,k*k*(3-2*k));return;}
+  if(!bomb.on){bomb.on=1;bomb.fire.visible=bomb.core.visible=bomb.ring.visible=true;}
+  const k=Math.min(1,u/700),s=u/1000;
+  bomb.fire.scale.setScalar(.3+k*2.8);bomb.fire.material.opacity=.9*(1-k*k);
+  bomb.core.scale.setScalar(.2+k*1.6);bomb.core.material.opacity=Math.max(0,1-k*1.3);
+  bomb.ring.scale.setScalar(1+k*8);bomb.ring.material.opacity=.8*(1-k);
+  for(const o of bomb.gh){
+    o.g.position.set(o.to.x+o.v.x*s,Math.max(-3,o.v.y*s-9*s*s),o.to.z+o.v.z*s);
+    o.g.rotation.x+=o.r.x;o.g.rotation.z+=o.r.z;
+    const f=Math.max(0,1-(s-.7)/.8);
+    o.g.traverse(m=>{if(m.isMesh)m.material.opacity=f;});if(f<=0)o.g.visible=false;
+  }
+  for(let j=0;j<bomb.vel.length/3;j++){
+    if(s>1.3)bomb.pos.setXYZ(j,-50,-50,-50);
+    else bomb.pos.setXYZ(j,bomb.c.x+bomb.vel[j*3]*s,.5+bomb.vel[j*3+1]*s-8*s*s,bomb.c.z+bomb.vel[j*3+2]*s);
+  }
+  bomb.pos.needsUpdate=true;
+  if(u>2400){while(bxg.children.length)bxg.remove(bxg.children[0]);bomb=null;}
+}
+function rookOut(s,col){
+  const out=[];if(!s.ru)return out;
+  for(const st of col=='w'?[56,63]:[0,7]){if(!s.ru[st]||s.b[st]!=col+'R')continue;const r=st>>3,c=st&7;
+    for(const[dr,dc]of BISH){const rr=r+dr,cc=c+dc;if(!ok(rr,cc))continue;const q=s.b[rr*8+cc];if(!q||q[0]!=col)out.push({f:st,t:rr*8+cc});}}
+  return out;
+}
+function roAtk(b,sq,by){
+  if(!(card&&card.id=='ro'&&S&&S.ru))return false;const r=sq>>3,c=sq&7;
+  for(const st of by=='w'?[56,63]:[0,7]){if(!S.ru[st]||b[st]!=by+'R')continue;if(Math.abs((st>>3)-r)==1&&Math.abs((st&7)-c)==1)return true;}
+  return false;
+}
+function queenKnight(s,col){
+  const st=col=='w'?59:3,out=[];if(!(s.qf&&s.qf[col])||s.b[st]!=col+'Q')return out;const r=st>>3,c=st&7;
+  for(const[dr,dc]of NJ){const rr=r+dr,cc=c+dc;if(!ok(rr,cc))continue;const q=s.b[rr*8+cc];if(!q||q[0]!=col)out.push({f:st,t:rr*8+cc});}
+  return out;
+}
+function qsAtk(b,sq,by){
+  if(!(card&&card.id=='qs'&&S&&S.qf&&S.qf[by]))return false;const st=by=='w'?59:3;if(b[st]!=by+'Q')return false;
+  const r=sq>>3,c=sq&7,sr=st>>3,sc=st&7;return NJ.some(([dr,dc])=>sr+dr==r&&sc+dc==c);
+}
+function pawnBack(s,col){
+  const b=s.b,out=[],d=col=='w'?-1:1;
+  for(let i=0;i<64;i++){if(b[i]!=col+'P')continue;const r=(i>>3)-d;if(r<0||r>7)continue;const t=r*8+(i&7);if(!b[t])out.push({f:i,t});}
+  return out;
+}
+function queenMoves(s,col){
+  const b=s.b,k=b.indexOf(col+'K'),out=[];if(k<0)return out;const r=k>>3,c=k&7;
+  for(const[dr,dc]of KG){let rr=r+dr,cc=c+dc,d=1;while(ok(rr,cc)){const q=b[rr*8+cc];if(q){if(q[0]!=col&&d>1)out.push({f:k,t:rr*8+cc});break;}if(d>1)out.push({f:k,t:rr*8+cc});rr+=dr;cc+=dc;d++;}}
+  return out;
+}
+function queenKAtk(b,sq,by){
+  if(!(card&&card.id=='ek'))return false;const k=b.indexOf(by+'K');if(k<0)return false;const r=sq>>3,c=sq&7;
+  for(const[dr,dc]of KG){let rr=(k>>3)+dr,cc=(k&7)+dc;while(ok(rr,cc)){if(rr==r&&cc==c)return true;if(b[rr*8+cc])break;rr+=dr;cc+=dc;}}
+  return false;
+}
+const isP=(x,c)=>x==c+(card&&card.id=='sw'?'K':'R')||(card&&card.id=='wm'&&x==c+'W');
+function cpInfo(){
+  if(!card||card.id!='cp')return;
+  const nm={P:'폰',N:'나이트',B:'비숍',R:'룩',Q:'퀸'};
+  $('cardInfo').textContent='⚡ '+card.name+' ★★★ · 백 '+(nm[S.lm.w]||'-')+' · 흑 '+(nm[S.lm.b]||'-');
+}
+function gen(s,col){
+  let o=gen0(s,col);if(card&&card.id=='pc')o=o.filter(m=>!s.b[m.t]&&!m.ep);if(card&&card.id=='sn')o=o.concat(snipeMoves(s,col));
+  if(card&&card.id=='ek')o=o.concat(queenMoves(s,col));
+  if(card&&card.id=='rb')o=o.concat(pawnBack(s,col));
+  if(card&&card.id=='qs')o=o.concat(queenKnight(s,col));
+  if(card&&card.id=='ro')o=o.concat(rookOut(s,col));
+  if(!(card&&card.id=='cp'))return o;
+  const seen=new Set(o.map(m=>m.f+'-'+m.t));
+  for(const m of copyMoves(s,col))if(!seen.has(m.f+'-'+m.t)){seen.add(m.f+'-'+m.t);o.push(m);}
+  return o;
+}
+function gen0(s,col){
+  const b=s.b,out=[],en=col=='w'?'b':'w';
+  const add=(f,t,x)=>out.push({f,t,...x});
+  for(let i=0;i<64;i++){
+    const p=b[i];if(!p||p[0]!=col)continue;const r=i>>3,c=i&7,t=p[1];
+    if(t=='P'){
+      const d=col=='w'?-1:1,pr=col=='w'?0:7,st=col=='w'?6:1,r1=r+d;
+      const push=(to,x)=>{if(to>>3==pr)for(const q of(card&&card.id=='wm'?'QWXN':'QRBN'))add(i,to,{pr:q,...x});else add(i,to,x);};
+      if(!b[r1*8+c]){push(r1*8+c);if(r==st&&!b[(r+2*d)*8+c])add(i,(r+2*d)*8+c);}
+      for(const dc of[-1,1]){const cc=c+dc;if(cc<0||cc>7)continue;const to=r1*8+cc;
+        if(b[to]&&b[to][0]==en)push(to);else if(to==s.ep)add(i,to,{ep:1});}
+    }else if(t=='N'||t=='K'||(t=='B'&&card&&card.id=='sn')){
+      for(const[dr,dc]of t=='N'?NJ:(t=='K'&&card&&card.id=='dk'?KG.concat(NJ):KG)){const rr=r+dr,cc=c+dc;if(!ok(rr,cc))continue;const q=b[rr*8+cc];if(!q||q[0]!=col||(t=='N'&&card&&card.id=='mad'&&q[1]!='K'))add(i,rr*8+cc);}
+    }else{
+      for(const[dr,dc]of (t=='B'||t=='X')?BISH:(t=='R'||t=='W')?ROOK:KG){
+        let rr=r+dr,cc=c+dc;
+        while(ok(rr,cc)){const q=b[rr*8+cc];if(q){if(q[0]!=col)add(i,rr*8+cc);break;}add(i,rr*8+cc);rr+=dr;cc+=dc;}
+      }
+    }
+  }
+  const row=col=='w'?56:0,k=row+4;
+  if(b[k]==col+(card&&card.id=='sw'?'R':'K')&&!attacked(b,k,en)){
+    if(s.cr[col+'K']&&isP(b[row+7],col)&&!b[row+5]&&!b[row+6]&&!attacked(b,row+5,en)&&!attacked(b,row+6,en))add(k,k+2,{castle:1});
+    if(s.cr[col+'Q']&&isP(b[row],col)&&!b[row+1]&&!b[row+2]&&!b[row+3]&&!attacked(b,row+3,en)&&!attacked(b,row+2,en))add(k,k-2,{castle:1});
+  }
+  return out;
+}
+function apply(s,m){
+  const b=s.b.slice(),p=b[m.f],col=p[0];
+  const n={b,turn:col=='w'?'b':'w',cr:{...s.cr},ep:-1,cap:{w:s.cap.w.slice(),b:s.cap.b.slice()}};
+  let tg=b[m.t];
+  if(m.ep){const cs=(m.f&~7)+(m.t&7);tg=b[cs];b[cs]=null;}
+  const own=tg&&tg[0]==col;if(tg)n.cap[own?(col=='w'?'b':'w'):col].push(tg[1]);n.xt=-1;n.rv=s.rv;n.bx=null;n.bc=s.bc;n.ru=s.ru;if(s.ru&&(s.ru[m.f]||s.ru[m.t])){n.ru={...s.ru};delete n.ru[m.f];delete n.ru[m.t];}n.qf=(p[1]=='Q'&&s.qf&&m.f==(col=='w'?59:3)&&s.qf[col])?{...s.qf,[col]:0}:s.qf;n.lm=(card&&card.id=='cp'&&p[1]!='K')?{...s.lm,[col]:m.pr||p[1]}:s.lm;if(own&&p[1]=='N'){n.turn=col;n.xt=m.t;}
+  if(card&&card.id=='tk'&&p[1]=='K'&&tg&&tg[0]!=col&&tg[1]=='P'){n.turn=col;n.xt=m.t;}
+  if(m.snipe){b[m.t]=null;}else{b[m.t]=m.pr?col+m.pr:p;b[m.f]=null;}
+  if(card&&card.id=='wm'&&!m.snipe&&(p[1]=='W'||p[1]=='X'))b[m.t]=col+(p[1]=='W'?'X':'W');
+  if(m.castle){if(m.t>m.f){b[m.f+1]=b[m.f+3];b[m.f+3]=null;}else{b[m.f-1]=b[m.f-4];b[m.f-4]=null;}}
+  if(tg&&tg[1]=='K'&&tg[0]!=col&&card&&card.id=='dk'&&!(s.rv&&s.rv[tg[0]])){b[tg[0]=='w'?60:4]=tg;n.cap[col].pop();n.rv={...s.rv,[tg[0]]:1};}
+  if(card&&card.id=='at'&&tg&&tg[0]!=col){
+    const cr=m.t>>3,c0=m.t&7,ex=[];
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=cr+dr,cc=c0+dc;if(!ok(rr,cc))continue;const q=rr*8+cc,x=b[q];if(x&&x[1]!='P'){b[q]=null;ex.push(q);n.cap[x[0]=='w'?'b':'w'].push(x[1]);}}
+    n.bx={c:m.t,sq:ex};
+  }
+  if(card&&card.id=='cb'&&tg&&tg[1]=='B'&&tg[0]!=col&&!m.ep&&s.bc){
+    const sc0=((m.t>>3)+(m.t&7))%2,stt=(tg[0]=='w'?[58,61]:[2,5]).find(q=>((q>>3)+(q&7))%2==sc0);
+    if(s.bc[tg[0]][sc0]&&!(b[stt]&&b[stt][1]=='K')){b[stt]=tg;n.cap[col].pop();n.bc={w:s.bc.w.slice(),b:s.bc.b.slice()};n.bc[tg[0]][sc0]=0;}
+  }
+  if(p[1]=='P'&&Math.abs(m.t-m.f)==16)n.ep=(m.f+m.t)/2;
+  for(const q of[m.f,m.t])if(CR[q])CR[q].forEach(x=>n.cr[x]=0);
+  return n;
+}
+const classic=s=>gen(s,s.turn).filter(m=>!inCheck(apply(s,m).b,s.turn));
+const legal=s=>gen(s,s.turn).filter(m=>!(s.xt>=0)||m.f==s.xt);
+
+function play(m){
+  const p=S.b[m.f],cap=S.b[m.t]||m.ep;
+  let t=m.castle?(m.t>m.f?'O-O':'O-O-O'):(p[1]!='P'?p[1]:'')+sqn(m.f)+(cap?'x':'-')+sqn(m.t)+(m.pr?'='+m.pr:'')+(m.ep?' e.p.':'');
+  hist.push({S,n:log.length,last,msg});
+  if(net){net.list.push({f:m.f,t:m.t,pr:m.pr||'',castle:m.castle?1:0,ep:m.ep?1:0,snipe:m.snipe?1:0});if(!fromNet)netSend();}
+  S=apply(S,m);if(S.xt>=0&&!gen(S,S.turn).some(x=>x.f==S.xt)){S.xt=-1;S.turn=S.turn=='w'?'b':'w';}last=m;sel=null;pend=null;LG=legal(S);if(S.xt>=0&&S.turn!=aiC)sel=S.xt;
+  const chk=inCheck(S.b,S.turn),name=S.turn=='w'?'백':'흑',win=S.turn=='w'?'흑':'백';
+  const rest=S.b.filter(x=>x&&x[1]!='K');
+  msg=chk?name+' 체크!':'';
+  if(card&&card.id=='at'&&(!S.b.includes('wK')||!S.b.includes('bK'))){over=true;const nw=!S.b.includes('wK'),nb=!S.b.includes('bK');if(nw&&nb){msg='💥 양쪽 킹이 폭발! 무승부 🤝';fxL=['w','b'];}else{const lc=nw?'w':'b';msg='💥 킹이 폭발에 휘말렸습니다! '+(lc=='w'?'흑':'백')+' 승리 🎉';fxL=[lc];}t+='#';}
+  else if(card&&card.id=='pc'&&chk){over=true;msg='♚ 먼저 체크! '+win+' 승리 🎉';t+='+';fxL=[S.turn];}
+  else if(!S.b.includes(S.turn+(card&&card.id=='sw'?'R':'K'))){over=true;msg=(card&&card.id=='sw'?'룩을 잡았습니다! ':'왕을 잡았습니다! ')+win+' 승리 🎉';t+='#';fxL=[S.turn];}
+  else if(chk&&!classic(S).length){over=true;msg='체크메이트! '+win+' 승리 🎉';t+='#';fxL=[S.turn];}
+  else if(!LG.length||(!chk&&!classic(S).length)){over=true;msg='스테일메이트 — 무승부 🤝';fxL=['w','b'];}
+  else if(rest.length==0||(rest.length==1&&'NB'.includes(rest[0][1]))){over=true;msg='기물 부족 — 무승부 🤝';fxL=['w','b'];}
+  else if(chk)t+='+';
+  {const pv=hist[hist.length-1].S.b[m.t];if(card&&card.id=='dk'&&pv&&pv[1]=='K'&&!over)msg='👑 킹이 처음 시작한 위치로 부활!';}
+  {const pb2=hist[hist.length-1].S.b,q2=pb2[m.t];if(card&&card.id=='cb'&&q2&&q2[1]=='B'&&q2[0]!=S.turn&&S.b.filter(x=>x==q2).length==pb2.filter(x=>x==q2).length)msg='✝ 성직자의 축복! 비숍이 제자리로 돌아왔습니다';}
+  if(m.snipe&&!over)msg='🎯 저격 성공!';
+  if(S.bx&&!over)msg='💥 폭발! 기물 '+S.bx.sq.length+'개가 휘말렸습니다';
+  if(S.xt>=0&&!over)msg=(card&&card.id=='tk'?'👑 진정한 왕! ':'🔥 광마! ')+(S.turn=='w'?'백':'흑')+(card&&card.id=='tk'?' 킹이':' 나이트가')+' 한 턴 더 움직입니다';
+  cpInfo();log.push(t);tl=25;anim=m;anim3=m;render();
+  if(!over&&S.turn==aiC&&!net)setTimeout(aiMove,350);
+}
+function aiMove(){
+  if(net||over||S.turn!=aiC||!started)return;
+  let best=null,bs=-1e9;
+  for(const m of LG){
+    const op=aiC=='w'?'b':'w',n=apply(S,m),tg=S.b[m.t]||(m.ep?op+'P':null);
+    let sc=(tg?(tg[0]==aiC?1.5-V[tg[1]]:tg[1]=='K'?(card&&card.id=='dk'&&!(S.rv&&S.rv[tg[0]])?2:1000):V[tg[1]]):0)+(m.pr?V[m.pr]-1:0)+(inCheck(n.b,op)?(card&&card.id=='pc'?1000:.3):0)+Math.random()*.3;
+    if(inCheck(n.b,aiC))sc-=50;
+    if(card&&card.id=='pc'&&!inCheck(n.b,op)&&gen(n,op).some(x=>inCheck(apply(n,x).b,aiC)))sc-=500;if(n.b[m.t]&&attacked(n.b,m.t,op))sc-=V[n.b[m.t][1]]*.9;
+    if(card&&card.id=='at'){const sm=a=>a.reduce((x,t)=>x+V[t],0);sc=sm(n.cap[aiC])-sm(S.cap[aiC])-(sm(n.cap[op])-sm(S.cap[op]))+Math.random()*.3;if(!n.b.includes(op+'K'))sc+=1000;if(!n.b.includes(aiC+'K'))sc-=1000;}
+    if(card&&card.id=='sw'){const t0=S.b[m.t];let v=0;if(t0&&t0[0]!=aiC)v=t0[1]=='R'?1000:t0[1]=='K'?4:V[t0[1]];sc=v+Math.random()*.3+(inCheck(n.b,op)?3:0)-(inCheck(n.b,aiC)?50:0);const rk=n.b.indexOf(aiC+'R');if(rk>=0&&attacked(n.b,rk,op))sc-=500;}
+    if(sc>bs){bs=sc;best=m;}
+  }
+  if(best)play(best);
+}
+function click(i){
+  if(over||pend||S.turn==aiC)return;
+  const ms=sel!=null?LG.filter(m=>m.f==sel&&m.t==i&&!m.castle):[];
+  if(ms.length){
+    if(ms[0].pr){pend=ms;render();}else play(ms[0]);return;
+  }
+  const p=S.b[i];
+  sel=(p&&p[0]==S.turn&&sel!=i)?i:null;render();
+}
+function render(){
+  const bd=$('board');bd.innerHTML='';bd.className=aiC=='w'?'flip':'';const cells=[];
+  const tg=sel!=null?LG.filter(m=>m.f==sel&&!m.castle).map(m=>m.t):[];
+  const epT=sel!=null?LG.filter(m=>m.f==sel&&m.ep).map(m=>m.t):[];
+  const kg=inCheck(S.b,S.turn)?S.b.indexOf(S.turn+(card&&card.id=='sw'?'R':'K')):-1;
+  for(let i=0;i<64;i++){
+    const r=i>>3,c=i&7,p=S.b[i],d=document.createElement('div');
+    d.className='sq '+((r+c)%2?'d':'l')+(sel==i?' sel':'')+(last&&(last.f==i||last.t==i)?' last':'')+(kg==i?' chk':'')+(tg.includes(i)?' tg'+(p?' cp':''):'')+(epT.includes(i)?' ep':'');
+    if(p){d.innerHTML='<span class="'+p[0]+'">'+G[p[1]]+'</span>';}
+    if(c==0)d.innerHTML+='<span class="co r">'+(8-r)+'</span>';
+    if(r==7)d.innerHTML+='<span class="co f">'+'abcdefgh'[c]+'</span>';
+    d.onclick=()=>click(i);bd.appendChild(d);cells[i]=d;
+  }
+  $('status').textContent=over?msg:(S.turn=='w'?'⚪ 백 차례':'⚫ 흑 차례')+(S.turn==aiC?'':' (내 차례)')+(msg?' · '+msg:'');
+  const lock=over||!!pend||S.turn==aiC;
+  const csb=(id,k)=>{$(id).disabled=lock||!LG.some(m=>m.castle&&(m.t>m.f)==k);};csb('cs',true);csb('cq',false);
+  showT();
+  if(over&&!rsT)$('rs').textContent='로비로';
+  if(fxL){const L=fxL;fxL=null;setTimeout(()=>(window.THREE?boom3:boom)(L),520);}
+  sync3d(tg,epT,kg);
+  if(anim){
+    const a=anim;anim=null;
+    const go=(f,t)=>{
+      const sp=cells[t].querySelector('span');if(!sp)return;
+      const A=cells[f].getBoundingClientRect(),B=cells[t].getBoundingClientRect();
+      sp.style.cssText='position:relative;z-index:5;transition:none;transform:translate('+(A.left-B.left)+'px,'+(A.top-B.top)+'px) scale(1.15)';
+      sp.getBoundingClientRect();
+      sp.style.transition='transform .28s cubic-bezier(.2,.8,.3,1)';sp.style.transform='translate(0,0) scale(1)';
+    };
+    go(a.f,a.t);
+    if(a.castle){a.t>a.f?go(a.f+3,a.f+1):go(a.f-4,a.f-1);}
+  }
+  const pm=$('promo');
+  if(pend){pm.style.display='flex';pm.innerHTML='';for(const m of pend){const bt=document.createElement('button');bt.className=S.turn;bt.innerHTML='<span class="'+S.turn+'">'+G[m.pr]+'</span>';bt.onclick=()=>play(m);pm.appendChild(bt);}}
+  else pm.style.display='none';
+  const sc=c=>S.cap[c].reduce((a,t)=>a+V[t],0),sw=sc('w'),sb=sc('b');
+  $('sw').textContent=sw;$('sb').textContent=sb;
+  $('adv').textContent=sw==sb?'동점':(sw>sb?'백 +':'흑 +')+Math.abs(sw-sb);
+  $('cw').innerHTML=S.cap.w.map(t=>'<span class="b">'+G[t]+'</span>').join('');
+  $('cb').innerHTML=S.cap.b.map(t=>'<span class="w">'+G[t]+'</span>').join('');
+  $('log').innerHTML=log.map((t,i)=>(i%2?'':(i/2+1|0)+'. ')+t).join(' &nbsp; ');
+  const L=$('log');L.scrollTop=L.scrollHeight;
+}
+function showT(){const e=$('timer');e.textContent='⏱ '+tl+'초';e.style.color=tl<=5?'#e53935':'';}
+setInterval(()=>{
+  if(over)return;
+  if(!started)return;tl=Math.max(0,tl-1);showT();
+  if(tl==0){over=true;pend=null;sel=null;const lose=S.turn=='w'?'백':'흑',win=S.turn=='w'?'흑':'백';msg='⏰ '+lose+' 시간 초과! '+win+' 승리 🎉';fxL=[S.turn];render();}
+},1000);
+let R3,scene,cam,sq=[],sqG,pc,mk,fxg,pm=[],tw=[],fx=null,az=0,el=.9,lastAi=null,bad=0,GC={},matW,matB;
+const P3=i=>new THREE.Vector3((i&7)-3.5,0,(i>>3)-3.5);
+const Gc=(k,f)=>GC[k]||(GC[k]=f()),sph=r=>Gc('s'+r,()=>new THREE.SphereGeometry(r,14,10)),box=(x,y,z)=>Gc('b'+x+y+z,()=>new THREE.BoxGeometry(x,y,z));
+function lat(t){
+  return Gc('l'+t,()=>{
+    const base=[[0,0],[.36,0],[.36,.1],[.26,.18]];
+    const top={P:[[.14,.3],[.17,.42],[.12,.46],[0,.46]],R:[[.22,.3],[.2,.58],[.2,.62],[.28,.68],[.3,.7],[.3,.84],[.25,.84],[.25,.78],[0,.78]],B:[[.16,.3],[.24,.55],[.18,.78],[0,.9]],Q:[[.15,.3],[.26,.7],[.3,.9],[.2,.95],[0,.95]],K:[[.16,.3],[.28,.7],[.26,.92],[0,.92]],N:[[.18,.3],[.2,.4],[0,.4]],W:[[.2,.3],[.13,.74],[.2,.78],[.2,.84],[0,.98]],X:[[.2,.3],[.13,.74],[.2,.78],[.2,.84],[0,.98]]}[t];
+    return new THREE.LatheGeometry(base.concat(top).map(p=>new THREE.Vector2(p[0],p[1])),20);
+  });
+}
+function mkPiece(p){
+  const t=p[1],w=p[0]=='w',g=new THREE.Group();g.userData.k=t;
+  const add=(ge,x,y,z)=>{const o=new THREE.Mesh(ge,w?matW:matB);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
+  add(lat(t),0,0,0);
+  if(t=='P')add(sph(.17),0,.6,0);
+  if(t=='B')add(sph(.07),0,.98,0);
+  if(t=='Q')add(sph(.1),0,1.05,0);
+  if(t=='K'){add(box(.08,.3,.08),0,1.08,0);add(box(.24,.07,.08),0,1.12,0);}
+  if(t=='N'){add(box(.26,.5,.36),0,.62,0).rotation.x=-.35;add(box(.22,.2,.3),0,.8,-.2);}
+  if(t=='R'){
+    for(let k=0;k<8;k++){const a=k*Math.PI/4,o=add(box(.1,.14,.1),Math.cos(a)*.275,.9,Math.sin(a)*.275);o.rotation.y=-a;}
+    add(Gc('rkr',()=>new THREE.TorusGeometry(.22,.03,8,24).rotateX(Math.PI/2)),0,.6,0);
+  }
+  if(t=='W'||t=='X'){
+    const bl=new THREE.Group();bl.position.set(0,.8,-.2);
+    const part=(w1,h1,x,y)=>{const o=new THREE.Mesh(box(w1,h1,.03),w?matW:matB);o.position.set(x,y,0);o.castShadow=true;bl.add(o);};
+    part(.07,1,0,0);part(1,.07,0,0);part(.2,.4,.12,.3);part(.4,.2,.3,-.12);part(.2,.4,-.12,-.3);part(.4,.2,-.3,.12);
+    bl.add(new THREE.Mesh(sph(.08),Gc('gold',()=>new THREE.MeshStandardMaterial({color:0xffd166,roughness:.4,metalness:.5}))));
+    bl.scale.setScalar(.85);bl.rotation.z=t=='X'?Math.PI/4:0;g.add(bl);g.userData.bl=bl;
+  }
+  if(!w)g.rotation.y=Math.PI;
+  return g;
+}
+function init3d(){
+  const W=Math.min(innerWidth-16,480),H=Math.round(W*.92),v=$('v3');
+  R3=new THREE.WebGLRenderer({antialias:true,alpha:true});R3.setSize(W,H);R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.shadowMap.enabled=true;
+  v.style.cssText='width:'+W+'px;height:'+H+'px;margin:0 auto;touch-action:none';v.appendChild(R3.domElement);
+  const cv=R3.domElement;cv.style.cssText='display:block;touch-action:none';
+  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,W/H,.1,100);
+  scene.add(new THREE.AmbientLight(0xffffff,.6));
+  const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(5,12,6);dl.castShadow=true;
+  Object.assign(dl.shadow.camera,{left:-7,right:7,top:7,bottom:-7});dl.shadow.mapSize.set(1024,1024);scene.add(dl);
+  matW=new THREE.MeshStandardMaterial({color:0xece8dc,roughness:.45,metalness:.1,side:THREE.DoubleSide});
+  matB=new THREE.MeshStandardMaterial({color:0x2c2c32,roughness:.4,metalness:.2,side:THREE.DoubleSide});
+  sqG=new THREE.Group();pc=new THREE.Group();mk=new THREE.Group();fxg=new THREE.Group();scene.add(sqG,pc,mk,fxg);
+  for(let i=0;i<64;i++){const m=new THREE.Mesh(box(1,.3,1),new THREE.MeshStandardMaterial({roughness:.7}));m.position.set((i&7)-3.5,-.15,(i>>3)-3.5);m.receiveShadow=true;m.userData.i=i;sqG.add(m);sq[i]=m;}
+  const fr=new THREE.Mesh(box(8.7,.3,8.7),new THREE.MeshStandardMaterial({color:0x4a3520}));fr.position.y=-.2;fr.receiveShadow=true;scene.add(fr);
+  const ray=new THREE.Raycaster(),v2=new THREE.Vector2();let dr=null;
+  cv.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,mv:0};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;dr.mv+=Math.abs(dx)+Math.abs(dy);dr.x=e.clientX;dr.y=e.clientY;});
+  cv.addEventListener('pointerup',e=>{const was=dr;dr=null;if(!was||was.mv>8)return;
+    const b=cv.getBoundingClientRect();v2.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1);ray.setFromCamera(v2,cam);
+    const h=ray.intersectObjects([sqG,pc],true)[0];if(!h)return;let o=h.object;while(o&&o.userData.i===undefined)o=o.parent;if(o)click(o.userData.i);});
+  $('board').style.display='none';
+  const fit=()=>{let W,H;const land=innerWidth>innerHeight;if(land){H=Math.max(200,innerHeight-24);W=Math.min(Math.round(H/.92),Math.floor(innerWidth*.6));H=Math.round(W*.92);}else{W=Math.max(240,Math.min(innerWidth-16,480,Math.floor((innerHeight-315)/.92)));H=Math.round(W*.92);}v.style.cssText='width:'+W+'px;height:'+H+'px;margin:'+(land?'0':'0 auto')+';touch-action:none';R3.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();};
+  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+  (function loop(){
+    requestAnimationFrame(loop);const now=performance.now();
+    for(const a of tw){const k=Math.min(1,(now-a.t0)/a.d),e=k*k*(3-2*k);a.m.position.lerpVectors(a.f,a.t,e);a.m.position.y=Math.sin(k*Math.PI)*a.h;if(a.bl)a.bl.rotation.z=a.r1-(1-e)*Math.PI*.75;if(k>=1)a.done=1;}
+    tw=tw.filter(a=>!a.done);if(fx)fxStep(now);if(bomb)bombStep(now);if(shot)shotStep(now);
+    cam.position.set(14*Math.sin(az)*Math.cos(el),14*Math.sin(el),14*Math.cos(az)*Math.cos(el));if(bomb&&bomb.on){const bt=performance.now()-bomb.t0;if(bt<450){const sh=.3*(1-bt/450);cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh;}}
+    cam.lookAt(0,0,0);R3.render(scene,cam);
+  })();
+}
+function sync3d(tg,epT,kg){
+  if(!window.THREE||bad)return;
+  try{
+    if(!R3)init3d();
+    if(lastAi!==aiC){lastAi=aiC;az=aiC=='w'?Math.PI:0;}
+    fx=null;tw=[];while(fxg.children.length)fxg.remove(fxg.children[0]);
+    for(let i=0;i<64;i++){let c=((i>>3)+(i&7))%2?0xb58863:0xf0d9b5;if(last&&(last.f==i||last.t==i))c=0xdbd25a;if(sel==i)c=0xf6f669;if(kg==i)c=0xff5252;sq[i].material.color.setHex(c);}
+    while(mk.children.length)mk.remove(mk.children[0]);
+    for(const t of tg){const cap=S.b[t]||epT.includes(t),o=new THREE.Mesh(cap?Gc('ring',()=>new THREE.TorusGeometry(.4,.05,8,24).rotateX(Math.PI/2)):Gc('dot',()=>new THREE.CylinderGeometry(.14,.14,.04,16)),new THREE.MeshBasicMaterial({color:LG.some(x=>x.f==sel&&x.t==t&&x.snipe)?0x00e5ff:cap?(S.b[t]&&S.b[t][0]==S.turn?0xff9800:0xe53935):0x2e7d32,transparent:true,opacity:.75}));o.position.copy(P3(t));o.position.y=.04;mk.add(o);}
+    while(pc.children.length)pc.remove(pc.children[0]);pm=[];
+    for(let i=0;i<64;i++)if(S.b[i]){const g=mkPiece(S.b[i]);g.position.copy(P3(i));g.userData.i=i;pc.add(g);pm[i]=g;}
+    if(anim3){const a=anim3;anim3=null;
+      const mv=(f,t)=>{const g=pm[t];if(!g)return;const fp=P3(f);g.position.copy(fp);tw.push({m:g,f:fp,t:P3(t),t0:performance.now(),d:400,h:g.userData.k=='N'?1:.4,bl:g.userData.bl,r1:g.userData.bl?g.userData.bl.rotation.z:0});};
+      mv(a.f,a.t);if(a.castle){a.t>a.f?mv(a.f+3,a.f+1):mv(a.f-4,a.f-1);}mkBomb();if(a.snipe)mkShot(a);}
+  }catch(e){bad=1;$('board').style.display='';console.error(e);}
+}
+function boom3(L){
+  while(fxg.children.length)fxg.remove(fxg.children[0]);
+  const items=[],org=[],vel=[],st=[],c1=[],c2=[];
+  for(let i=0;i<64;i++){
+    const p=S.b[i],g=pm[i];if(!p||!g||!L.includes(p[0]))continue;
+    const w=p[0]=='w',c=new THREE.Color(w?0x000000:0xffffff),r=new THREE.Color(w?0xffffff:0x888888),dl=Math.random()*350;
+    const halo=new THREE.Mesh(Gc('halo',()=>new THREE.SphereGeometry(.6,16,12)),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false}));
+    halo.position.set(g.position.x,.5,g.position.z);fxg.add(halo);
+    g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;}});
+    items.push({g,halo,dl});
+    for(let k=0;k<14;k++){const a=Math.random()*6.283,s=1.5+Math.random()*3;org.push(g.position.x,.5,g.position.z);vel.push(Math.cos(a)*s,2+Math.random()*3,Math.sin(a)*s);st.push(dl+605);c1.push(c.r,c.g,c.b);c2.push(r.r,r.g,r.b);}
+  }
+  const pos=new THREE.BufferAttribute(new Float32Array(st.length*3).fill(-50),3);
+  const mkP=(col,sz,ro)=>{const bg=new THREE.BufferGeometry();bg.setAttribute('position',pos);bg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(col),3));const o=new THREE.Points(bg,new THREE.PointsMaterial({size:sz,vertexColors:true,depthWrite:false}));o.frustumCulled=false;o.renderOrder=ro;fxg.add(o);};
+  mkP(c2,.34,1);mkP(c1,.22,2);
+  fx={t0:performance.now(),items,org,vel,st,pos};
+}
+function fxStep(now){
+  const el=now-fx.t0;
+  for(const it of fx.items){
+    const k=(el-it.dl)/1100;if(k<0)continue;
+    if(k<.55){it.halo.scale.setScalar(1+k*.9);it.halo.material.opacity=.45*k/.55;it.g.scale.setScalar(1+.05*Math.sin(k*60));}
+    else if(k<1){const u=(k-.55)/.45;it.g.scale.setScalar(1+u*3);it.g.traverse(o=>{if(o.isMesh)o.material.opacity=1-u;});it.halo.scale.setScalar(1.5+u*3);it.halo.material.opacity=.45*(1-u);}
+    else it.g.visible=it.halo.visible=false;
+  }
+  for(let j=0;j<fx.st.length;j++){
+    const tt=(el-fx.st[j])/1000;
+    if(tt<0||tt>1.5)fx.pos.setXYZ(j,-50,-50,-50);
+    else fx.pos.setXYZ(j,fx.org[j*3]+fx.vel[j*3]*tt,fx.org[j*3+1]+fx.vel[j*3+1]*tt-4*tt*tt,fx.org[j*3+2]+fx.vel[j*3+2]*tt);
+  }
+  fx.pos.needsUpdate=true;
+  if(el>3200)fx=null;
+}
+function boom(L){
+  const bd=$('board'),ov=document.createElement('div');
+  ov.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:20';bd.appendChild(ov);
+  for(let i=0;i<64;i++){
+    const p=S.b[i];if(!p||!L.includes(p[0]))continue;
+    const sp=bd.children[i].querySelector('span');if(!sp)continue;
+    const w=p[0]=='w',col=w?'#000':'#fff',rim=w?'#fff':'#999',dl=Math.random()*.35;
+    sp.style.cssText='position:relative;z-index:6;--c:'+col+';animation:boom .9s '+dl+'s ease-in forwards';
+    for(let k=0;k<12;k++){
+      const q=document.createElement('i'),a=Math.random()*6.283,d=30+Math.random()*55;
+      q.style.cssText='position:absolute;left:'+((i&7)+.5)*12.5+'%;top:'+((i>>3)+.5)*12.5+'%;width:6px;height:6px;margin:-3px;border-radius:50%;opacity:0;background:'+col+';box-shadow:0 0 6px 2px '+col+',0 0 0 1px '+rim+';--dx:'+Math.cos(a)*d+'px;--dy:'+Math.sin(a)*d+'px;animation:spark .8s '+(dl+.35)+'s ease-out forwards';
+      ov.appendChild(q);
+    }
+  }
+}
+(function(){
+  const cv=$('bg'),x=cv.getContext('2d'),G=['♚','♛','♜','♝','♞','♟︎'];let W,H;
+  const rz=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};rz();addEventListener('resize',rz);
+  const mkp=y=>({x:Math.random()*W,y,s:26+Math.random()*40,v:50+Math.random()*110,r:Math.random()*6.28,w:(Math.random()-.5)*2,g:G[Math.random()*6|0],c:Math.random()<.5,sw:Math.random()*6.28});
+  const ps=[];for(let i=0;i<26;i++)ps.push(mkp(Math.random()*H));
+  let t0=performance.now();
+  (function f(t){
+    requestAnimationFrame(f);const dt=Math.min(.05,(t-t0)/1000);t0=t;
+    if(cv.style.display=='none')return;
+    const T=64;
+    for(let r=0;r*T<H+T;r++)for(let c=0;c*T<W+T;c++){x.fillStyle=(r+c)%2?'#2b2540':'#1a1630';x.fillRect(c*T,r*T,T,T);}
+    const g=x.createRadialGradient(W/2,H/2,H*.1,W/2,H/2,H*.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(const p of ps){
+      p.y+=p.v*dt;p.r+=p.w*dt;p.sw+=dt;if(p.y>H+80)Object.assign(p,mkp(-60));
+      x.save();x.translate(p.x+Math.sin(p.sw)*14,p.y);x.rotate(p.r*.4);x.font=p.s+'px serif';x.textAlign='center';x.textBaseline='middle';
+      x.shadowColor=p.c?'#fff':'#a98cff';x.shadowBlur=14;x.lineWidth=2;x.strokeStyle=p.c?'#000':'#fff';x.fillStyle=p.c?'#fff':'#111';
+      x.strokeText(p.g,0,0);x.fillText(p.g,0,0);x.restore();
+    }
+  })(performance.now());
+})();
+$('cdmg').onclick=()=>{$('zU').setAttribute('href','#cf-mg');$('zoom').style.display='flex';};
+$('cdmad').onclick=()=>{$('zU').setAttribute('href','#cf-mad');$('zoom').style.display='flex';};
+$('cddk').onclick=()=>{$('zU').setAttribute('href','#cf-dk');$('zoom').style.display='flex';};
+$('cdtk').onclick=()=>{$('zU').setAttribute('href','#cf-tk');$('zoom').style.display='flex';};
+$('cdcp').onclick=()=>{$('zU').setAttribute('href','#cf-cp');$('zoom').style.display='flex';};
+$('cdpc').onclick=()=>{$('zU').setAttribute('href','#cf-pc');$('zoom').style.display='flex';};
+$('cdat').onclick=()=>{$('zU').setAttribute('href','#cf-at');$('zoom').style.display='flex';};
+$('cdsn').onclick=()=>{$('zU').setAttribute('href','#cf-sn');$('zoom').style.display='flex';};
+$('cdwm').onclick=()=>{$('zU').setAttribute('href','#cf-wm');$('zoom').style.display='flex';};
+$('cdsw').onclick=()=>{$('zU').setAttribute('href','#cf-sw');$('zoom').style.display='flex';};
+$('cdek').onclick=()=>{$('zU').setAttribute('href','#cf-ek');$('zoom').style.display='flex';};
+$('cdrb').onclick=()=>{$('zU').setAttribute('href','#cf-rb');$('zoom').style.display='flex';};
+$('cdqs').onclick=()=>{$('zU').setAttribute('href','#cf-qs');$('zoom').style.display='flex';};
+$('cdcb').onclick=()=>{$('zU').setAttribute('href','#cf-cb');$('zoom').style.display='flex';};
+$('cdro').onclick=()=>{$('zU').setAttribute('href','#cf-ro');$('zoom').style.display='flex';};
+$('zoom').onclick=()=>{$('zoom').style.display='none';};
+$('cardsBtn').onclick=()=>{$('lobby').style.display='none';$('cards').style.display='';};
+$('cardsBack').onclick=()=>{$('cards').style.display='none';$('lobby').style.display='';};
+let net=null,fromNet=false,NR=null,mmBusy=false,netReady=false;
+const me3=()=>NR&&NR.peers().find(p=>p.isMe&&p.sameTab);
+const showBtns=()=>{$('start').style.display='';$('startH').style.display='';$('cardsBtn').style.display='';$('cancelH').style.display='none';};
+function netSend(){if(!net||!NR)return;NR.emit('mv',{gid:net.gid,list:net.list}).catch(()=>{});}
+function netEnd(type){if(!net||!NR)return;NR.emit('end',{gid:net.gid,type}).catch(()=>{});}
+function netApply(){
+  if(!net||!started||over)return;
+  const L=net.remote||[];
+  while(net.list.length<L.length&&!over){
+    const w=L[net.list.length];
+    const m=LG.find(x=>x.f==w.f&&x.t==w.t&&(x.pr||'')==(w.pr||'')&&!!x.castle==!!w.castle&&!!x.snipe==!!w.snipe);
+    if(!m||S.turn!=aiC)break;
+    fromNet=true;try{play(m);}finally{fromNet=false;}
+  }
+}
+function beginNet(gid,opp,my,cid){
+  net={gid,opp,list:[],remote:[]};aiC=my=='w'?'b':'w';nextCard=CARDS.find(c=>c.id==cid);mmBusy=false;
+  NR.presence({q:null,t:null}).catch(()=>{});$('cancelH').style.display='none';
+  $('start').onclick();
+}
+function mmCheck(){
+  if(!mmBusy||net||!NR)return;
+  const me=me3();if(!me)return;
+  const L=NR.peers().filter(p=>p.kind=='viewer'&&p.presence&&p.presence.q===1).sort((a,b)=>(a.presence.t-b.presence.t)||(a.peer<b.peer?-1:1));
+  const i=L.findIndex(p=>p.peer==me.peer);if(i<0||i%2||!L[i+1])return;
+  const o=L[i+1],hc=Math.random()<.5?'w':'b',cid=CARDS[Math.random()*CARDS.length|0].id,gid=me.peer+'-'+Date.now();
+  const d={to:o.peer,from:me.peer,gid,hc,card:cid};
+  [0,800,1600,2400].forEach(t=>setTimeout(()=>{if(NR)NR.emit('mm',d).catch(()=>{});},t));
+  beginNet(gid,o.peer,hc,cid);
+}
+async function findHuman(){
+  $('lmsg').textContent='연결 중...';
+  if(!NR&&typeof claude!='undefined'){try{NR=await claude.use('room');}catch(e){NR=null;}}
+  if(!NR){$('lmsg').textContent='이 페이지에서는 사람과 하기를 쓸 수 없어요';return;}
+  if(!netReady){
+    netReady=true;
+    NR.on('mm',m=>{const d=m.data,me=me3();if(m.isMe||net||!mmBusy||!d||!me||d.to!=me.peer)return;beginNet(d.gid,d.from,d.hc=='w'?'b':'w',d.card);});
+    NR.on('mv',m=>{const d=m.data;if(m.isMe||!net||!d||d.gid!=net.gid)return;if(Array.isArray(d.list)&&d.list.length>net.remote.length)net.remote=d.list;netApply();});
+    NR.on('end',m=>{const d=m.data;if(m.isMe||!net||!d||d.gid!=net.gid||over)return;if(d.type=='sur'){over=true;pend=null;sel=null;const lc=aiC;msg='🏳️ '+(lc=='w'?'백':'흑')+' 항복! '+(lc=='w'?'흑':'백')+' 승리';fxL=[lc];render();}});
+    NR.onPeers(()=>mmCheck());
+    setInterval(()=>{if(net&&!over&&started){netSend();netApply();}},2500);
+  }
+  $('start').style.display='none';$('startH').style.display='none';$('cardsBtn').style.display='none';$('cancelH').style.display='';
+  $('lmsg').textContent='상대를 찾는 중...';
+  mmBusy=true;
+  NR.presence({q:1,t:Date.now()}).catch(()=>{});
+  mmCheck();
+}
+$('startH').onclick=()=>{findHuman();};
+$('cancelH').onclick=()=>{mmBusy=false;if(NR)NR.presence({q:null,t:null}).catch(()=>{});showBtns();$('lmsg').textContent='';};
+$('rs').onclick=()=>{
+  if(over){net=null;started=false;$('startH').style.display='';$('bg').style.display='';$('wrap').style.display='none';$('lobby').style.display='';$('start').style.display='';$('cardsBtn').style.display='';$('lmsg').textContent='';$('rs').textContent='항복';return;}
+  if(!started)return;
+  if(!rsT){$('rs').textContent='정말 항복? 한 번 더 누르세요';rsT=setTimeout(()=>{rsT=0;$('rs').textContent='항복';},3000);return;}
+  clearTimeout(rsT);rsT=0;$('rs').textContent='항복';
+  if(net)netEnd('sur');over=true;pend=null;sel=null;const pc=aiC=='w'?'b':'w';
+  msg='🏳️ '+(pc=='w'?'백':'흑')+' 항복! '+(pc=='w'?'흑':'백')+' 승리';fxL=[pc];render();
+};
+$('start').onclick=()=>{
+  if(!net)aiC=Math.random()<.5?'w':'b';$('start').style.display='none';$('startH').style.display='none';$('cardsBtn').style.display='none';$('lmsg').textContent='매칭 시작!';
+  setTimeout(()=>{$('lmsg').textContent='매칭 완료! 당신은 '+(aiC=='w'?'흑':'백')+'입니다';},1200);
+  setTimeout(()=>{
+    if(!net)nextCard=CARDS[Math.random()*CARDS.length|0];
+    $('rvU').setAttribute('href','#cf-'+nextCard.id);$('reveal').style.display='flex';
+    let n=5;$('rvT').textContent=n;
+    const iv=setInterval(()=>{n--;$('rvT').textContent=n;if(n<=0){clearInterval(iv);$('reveal').style.display='none';go();}},1000);
+  },2300);
+  const go=()=>{$('lobby').style.display='none';$('bg').style.display='none';$('wrap').style.display='';init();started=true;if(net){netApply();netSend();}else if(aiC=='w')setTimeout(aiMove,500);};
+};
+const doC=k=>{const m=LG.find(m=>m.castle&&(m.t>m.f)==k);if(m)play(m);};
+$('cs').onclick=()=>doC(true);$('cq').onclick=()=>doC(false);
+const undoFn=()=>{
+  let k=S.turn!=aiC&&hist.length>1?2:1;
+  while(k--&&hist.length){const h=hist.pop();S=h.S;log.length=h.n;last=h.last;msg=h.msg;}
+  over=false;sel=null;pend=null;tl=25;LG=legal(S);render();if(S.turn==aiC)setTimeout(aiMove,350);
+};
+init();
+</script>
+</body>
+</html>
