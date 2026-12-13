@@ -67,6 +67,9 @@ summary{cursor:pointer;font-weight:800}
 .ph{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:8px;background:#e5e7eb;display:block}
 .cap{font-size:11px;color:#94a3b8}
 .photos .card{margin:0;padding:10px}
+table.fit{table-layout:fixed}
+table.fit th,table.fit td{padding:6px 4px;font-size:13.5px;word-break:keep-all;overflow-wrap:anywhere}
+table.fit th:first-child,table.fit td:first-child{width:24%}
 footer{text-align:center;color:var(--mute);padding:30px 14px;font-size:14px}
 </style>
 </head>
@@ -104,6 +107,8 @@ footer{text-align:center;color:var(--mute);padding:30px 14px;font-size:14px}
     <a class="chip" href="#minlab">석영·방해석 / 자철석·적철석 구분</a>
     <a class="chip" href="#cycle">암석의 순환</a>
     <a class="chip" href="#circuit">직렬·병렬 연결</a>
+    <a class="chip" href="#force">코일이 받는 힘</a>
+    <a class="chip" href="#motor">전동기·정류자</a>
   </div>
   <p class="mini" style="margin-bottom:0">회색 점선 상자(<b>교과서 보충</b>)는 학습지에는 없지만 이해를 돕는 추가 설명이에요. 시험 범위는 선생님 학습지가 우선!</p>
 </div>
@@ -348,7 +353,7 @@ footer{text-align:center;color:var(--mute);padding:30px 14px;font-size:14px}
     <div class="tip"><b>화산암</b> : 마그마가 <b>지표로</b> 흘러나와 <b>빠르게</b> 식음 → 결정이 <b>작다</b><br><b>심성암</b> : 마그마가 <b>지하 깊은 곳</b>에서 <b>천천히</b> 식음 → 결정이 <b>크다</b></div>
     <svg id="volSvg" viewBox="0 0 330 160"></svg>
   </div>
-  <div style="overflow-x:auto"><table id="igTbl" style="min-width:420px">
+  <div style="overflow-x:auto"><table id="igTbl" class="fit">
     <tr><th></th><th>결정 작음 (화산암)</th><th>결정 큼 (심성암)</th></tr>
     <tr><th>밝은 색</th><td><b>유문암</b><br><svg class="tex" data-c="light" data-s="s" viewBox="0 0 100 60"></svg></td><td><b>화강암</b><br><svg class="tex" data-c="light" data-s="l" viewBox="0 0 100 60"></svg></td></tr>
     <tr><th>어두운 색</th><td><b>현무암</b><br><svg class="tex" data-c="dark" data-s="s" viewBox="0 0 100 60"></svg></td><td><b>반려암</b><br><svg class="tex" data-c="dark" data-s="l" viewBox="0 0 100 60"></svg></td></tr>
@@ -418,7 +423,7 @@ footer{text-align:center;color:var(--mute);padding:30px 14px;font-size:14px}
   </div>
   <svg id="cirSvg" viewBox="0 0 520 290" style="cursor:pointer"></svg>
   <div id="cirMsg" class="key"></div>
-  <div style="overflow-x:auto"><table style="min-width:480px">
+  <div style="overflow-x:auto"><table class="fit">
     <tr><th></th><th>직렬 연결</th><th>병렬 연결</th></tr>
     <tr><td>비유</td><td>저항의 <b>길이</b>가 길어짐</td><td>저항의 <b>굵기</b>가 굵어짐</td></tr>
     <tr><td>전체 저항</td><td>커진다</td><td>작아진다</td></tr>
@@ -462,7 +467,63 @@ footer{text-align:center;color:var(--mute);padding:30px 14px;font-size:14px}
   </div>
 </div>
 
-<h3>5️⃣ 전기 에너지의 전환 · 소비 전력</h3>
+<h3 id="force">5️⃣ 자기장 속에서 전류가 흐르는 코일이 받는 힘 <span class="star">교과서 256~257쪽</span></h3>
+<div class="card">
+  <div class="key" style="margin-top:0">전류가 흐르는 코일에 자석을 가까이 가져가면 <b>코일이 움직여요</b>. 전류가 흐르면 코일과 자석이 서로 <b>힘을 주고받기(상호작용)</b> 때문이에요.<br>🌀 선풍기 안에 자석과 코일이 함께 들어 있는 까닭도 이 힘으로 날개를 돌리기 위해서예요.</div>
+  <div class="mini">두 버튼으로 <b>자기장 방향</b>(자석의 극)과 <b>전류 방향</b>을 바꿔 보세요. 코일이 어느 쪽으로 힘을 받는지 확인!</div>
+  <div class="btns">
+    <button class="btn" id="fField">🧲 자석 뒤집기 (자기장 방향)</button>
+    <button class="btn" id="fCur">🔄 전류 방향 바꾸기</button>
+  </div>
+  <svg id="forceSvg" viewBox="0 0 520 250"></svg>
+  <div id="forceMsg" class="key"></div>
+  <div class="grid2">
+    <label>전류의 세기 : <b id="fIv">2</b><input type="range" id="fI" min="1" max="4" value="2"></label>
+    <label>자기장의 세기(센 자석일수록 ↑) : <b id="fBv">2</b><input type="range" id="fB" min="1" max="4" value="2"></label>
+  </div>
+  <div style="overflow-x:auto"><table class="fit" style="margin-top:10px">
+    <tr><th>바꾼 것</th><th>코일이 받는 힘의 방향</th></tr>
+    <tr><td>처음 (그림 VII-17)</td><td><b>자석 쪽</b>으로 (서로 끌어당김)</td></tr>
+    <tr><td>자기장의 방향만 바뀜</td><td>자석에서 <b>밀려 나는</b> 방향</td></tr>
+    <tr><td>전류의 방향만 바뀜</td><td>자석에서 <b>밀려 나는</b> 방향</td></tr>
+    <tr><td>자기장·전류 방향이 모두 바뀜</td><td>다시 <b>자석 쪽</b>으로 (처음과 같음)</td></tr>
+  </table></div>
+  <div class="key"><b>정리</b><br>① 자기장의 방향이 바뀌거나 <b>전류의 방향이 바뀌면</b> → 코일이 받는 <b>힘의 방향도 바뀐다</b> (둘 다 바뀌면 처음과 같음)<br>② 코일이 받는 <b>힘의 크기</b> : 전류의 세기가 <b>셀수록</b>, 자기장의 세기가 <b>셀수록</b> 크다</div>
+  <div class="extra card" style="margin-bottom:0"><span class="lab">이해를 돕는 설명</span><br>전류가 흐르는 코일은 <b>전자석</b>처럼 한쪽 끝이 N극, 반대쪽 끝이 S극이 돼요. 그래서 자석의 <b>다른 극</b>과는 끌어당기고, <b>같은 극</b>과는 밀어내요. 전류 방향이 바뀌면 코일의 N·S극이 서로 바뀌기 때문에 힘의 방향도 반대가 돼요. (오른손 법칙으로 코일의 극을 찾을 수 있어요)</div>
+  <details><summary>🧪 해 보기 : 자기장 속에서 코일이 받는 힘 관찰하기 (전기 그네 실험)</summary>
+    <ol style="font-size:14px;margin:8px 0">
+      <li>전기 그네 실험 장치에 코일을 걸고 직류 전원 장치와 연결한다.</li>
+      <li>자석의 <b>N극</b>을 코일에 가까이 가져갔을 때 코일의 움직임을 관찰한다.</li>
+      <li>자석의 <b>S극</b>을 코일에 가까이 가져갔을 때 코일의 움직임을 관찰한다.</li>
+      <li>2에서 전원 장치의 (+)단자와 (−)단자에 연결한 전선의 위치를 서로 바꾸고, 코일의 움직임을 관찰한다.</li>
+    </ol>
+    <div class="tip"><b>준비물</b> : 에나멜선, 막대자석, 직류 전원 장치, 집게 달린 전선, 전기 그네 실험 장치, 사포, 원통형 물체, 면장갑<br><b>활동 길잡이</b> : 에나멜선을 원통형 물체에 여러 번 감아 코일을 만든 뒤, 사포로 코일 양 끝의 에나멜을 완전히 벗긴다.</div>
+    <div class="key">❓ 2~4에서 코일은 각각 어느 방향으로 움직이나? → 2와 3은 서로 <b>반대 방향</b>(끌려오거나 밀려남), 4는 전류 방향이 바뀌어 2와 <b>반대 방향</b>으로 움직여요.<br>❓ 코일이 움직이는 방향에 영향을 주는 것은? → <b>자기장의 방향</b>(자석의 극)과 <b>전류의 방향</b></div>
+  </details>
+</div>
+
+<h3 id="motor">6️⃣ 전동기(모터) : 코일이 받는 힘으로 돌아가요 <span class="star">교과서 258쪽</span></h3>
+<div class="card">
+  <div class="key" style="margin-top:0"><b>전동기</b> : 자기장 속에서 전류가 흐르는 코일이 받는 힘을 활용한 대표적인 장치. <b>코일과 자석</b>으로 이루어져 있어요.<br>(실제 전동기에는 여러 개의 코일과 자석이 들어 있어요. 예: 드론의 프로펠러, 선풍기)</div>
+  <div class="key"><b>회전 원리</b> : 전동기 안의 <b>코일이 만드는 자기장</b>과 <b>자석이 만드는 자기장</b>이 상호작용 → 코일이 힘을 받아 <b>회전</b>해요.<br>이때 코일에 연결된 <b>정류자</b>로 전류의 방향을 바꿔 주면 코일이 <b>계속 같은 방향</b>으로 회전할 수 있어요.<br>🔁 <b>정류자</b> : 코일이 <b>반 바퀴</b> 회전할 때마다 코일에 흐르는 <b>전류의 방향을 반대로</b> 바꿔 주는 장치</div>
+  <div class="grid3">
+    <div class="tip"><b>① 끌어당김</b><br>전류가 흐르는 코일(전자석)과 자석 사이에 서로 <b>끌어당기는</b> 방향으로 힘이 작용한다.</div>
+    <div class="tip"><b>② 전류 방향 바뀜</b><br>전동기의 축이 회전하면서 코일에 흐르는 <b>전류의 방향이 바뀐다</b>.</div>
+    <div class="tip"><b>③ 밀어 냄</b><br>전류가 흐르는 코일(전자석)과 자석 사이에 서로 <b>밀어 내는</b> 방향으로 힘이 작용한다.</div>
+  </div>
+  <div class="mini" style="margin-top:6px">아래 그림은 전동기를 <b>옆(축 방향)에서 본 모습</b>이에요. 코일의 두 변(●=종이 앞쪽으로, ✕=종이 뒤쪽으로 흐르는 전류)이 위·아래 방향의 힘을 받아 돌아가요. 가운데 반원 두 개가 <b>정류자</b>예요.</div>
+  <div class="btns">
+    <button class="btn" id="mPlay">⏸ 멈추기</button>
+    <button class="btn alt" id="mComm">🔁 정류자 : 있음</button>
+    <button class="btn alt" id="mPol">🔋 (+)(−) 바꾸기</button>
+  </div>
+  <svg id="motorSvg" viewBox="0 0 520 290"></svg>
+  <div id="motorMsg" class="key"></div>
+  <label>전류의 세기 : <b id="mIv">2</b><input type="range" id="mI" min="1" max="4" value="2"></label>
+  <div class="tip">👉 <b>정류자를 없애 보세요</b> : 전류 방향이 바뀌지 않아서 코일이 세로로 선 채 흔들리다 멈춰요. 정류자가 있어야 계속 돌아요!<br>👉 전원의 (+)(−)를 바꾸면 전류 방향이 반대 → 회전 방향도 <b>반대</b>, 전류가 세면 회전이 더 <b>빠르게</b> 돼요.</div>
+</div>
+
+<h3>7️⃣ 전기 에너지의 전환 · 소비 전력</h3>
 <div class="card">
   <div class="grid3">
     <div class="tip">💡 <b>빛에너지</b><br>전구, LED</div>
@@ -492,7 +553,7 @@ footer{text-align:center;color:var(--mute);padding:30px 14px;font-size:14px}
   <div class="tip">열에너지·운동 에너지로 바꾸는 기구가 빛·소리로 바꾸는 기구보다 소비 전력이 <b>크다</b>! (전기난로 1500 W, 머리말리개 1600 W vs TV 200 W)</div>
 </div>
 
-<h3>6️⃣ 전기 에너지의 절약과 효율적인 사용 <span class="star">새 학습지</span></h3>
+<h3>8️⃣ 전기 에너지의 절약과 효율적인 사용 <span class="star">새 학습지</span></h3>
 <div class="card">
   <div class="key" style="margin-top:0">전기 에너지를 얻는 <b>자원은 한정</b>되어 있어요 → <b>아껴 쓰고, 효율적으로</b> 사용해야 해요.</div>
   <div class="grid3">
@@ -875,15 +936,17 @@ safe(()=>{
       el('polygon',{points:`${x},${y+w*.5} ${x+w*.4},${y} ${x+w},${y+w*.3} ${x+w*.8},${y+w} ${x+w*.2},${y+w*.9}`,fill:col,stroke:'#0002','stroke-width':.5},s)}
   });
   const s=$('#volSvg');
+  el('rect',{x:0,y:0,width:330,height:60,fill:'#dbeafe'},s);
   el('rect',{x:0,y:60,width:330,height:100,fill:'#a8855a'},s);el('rect',{x:0,y:110,width:330,height:50,fill:'#8b6b45'},s);
   el('path',{d:'M60 60 L130 25 L200 60Z',fill:'#7c5a38'},s);
   el('path',{d:'M130 25 L128 110 L140 110Z M120 130 Q130 100 140 130',fill:'#ef4444'},s);
   el('ellipse',{cx:130,cy:135,rx:60,ry:20,fill:'#ef4444aa'},s);
   el('path',{d:'M125 22 q-10 -14 4 -22 M135 22 q10 -12 -2 -20',stroke:'#9ca3af','stroke-width':4,fill:'none'},s);
-  txt(s,260,50,'화산암',{fill:'#fff','font-size':13});el('path',{d:'M230 52 L185 58',stroke:'#fff','stroke-width':2},s);
-  txt(s,260,145,'심성암',{fill:'#fff','font-size':13});el('path',{d:'M225 140 L185 135',stroke:'#fff','stroke-width':2},s);
-  txt(s,60,100,'(지표: 빠르게 식음)',{fill:'#fff','font-size':10});
-  txt(s,60,152,'(지하 깊은 곳: 천천히)',{fill:'#fff','font-size':10});
+  const L=(x,y,t,o)=>{const e=txt(s,x,y,t,o);e.setAttribute('paint-order','stroke');e.setAttribute('stroke','#000b');e.setAttribute('stroke-width',3);e.setAttribute('stroke-linejoin','round');return e};
+  txt(s,262,40,'화산암',{fill:'#1e3a8a','font-size':14});el('path',{d:'M232 42 L180 52',stroke:'#1e3a8a','stroke-width':2},s);
+  L(262,146,'심성암',{fill:'#fff','font-size':14});el('path',{d:'M226 142 L185 136',stroke:'#fff','stroke-width':2},s);
+  L(64,100,'(지표: 빠르게 식음)',{fill:'#fff','font-size':10.5});
+  L(64,154,'(지하 깊은 곳: 천천히)',{fill:'#fff','font-size':10.5});
 });
 
 /* ---------- 변성암 엽리 ---------- */
@@ -964,7 +1027,7 @@ safe(()=>{
 /* ---------- 직렬/병렬 ---------- */
 safe(()=>{
   const sv=$('#cirSvg');let mode='ser';const rem=[false,false];
-  function bulb(x,y,on,b,i,removed){
+  function bulb(x,y,on,b,i,removed,side){
     const g=el('g',{style:'cursor:pointer'},sv);
     if(removed){el('circle',{cx:x,cy:y,r:22,fill:'none',stroke:'#94a3b8','stroke-dasharray':'4 4','stroke-width':2},g);txt(g,x,y+5,'✕',{fill:'#94a3b8','font-size':18});}
     else{
@@ -973,7 +1036,7 @@ safe(()=>{
       el('path',{d:`M${x-10} ${y+8} l5 -12 l5 8 l5 -8 l5 12`,fill:'none',stroke:on?'#b45309':'#94a3b8','stroke-width':2.5},g);
       el('rect',{x:x-9,y:y+22,width:18,height:9,rx:2,fill:'#64748b'},g);
     }
-    txt(g,x,y-30,`전구 ${i+1}`,{'font-size':12});
+    if(side)txt(g,x+32,y+4,`전구 ${i+1}`,{'font-size':12,'text-anchor':'start'});else txt(g,x,y-30,`전구 ${i+1}`,{'font-size':12});
     const hit=el('circle',{cx:x,cy:y,r:30,fill:'transparent'},g);
     g.onclick=()=>{rem[i]=!rem[i];render()};
   }
@@ -988,7 +1051,7 @@ safe(()=>{
     let msg='',Rt,I;
     if(mode==='ser'){
       const closed=!rem[0]&&!rem[1];
-      const pathD=['M60 130 L60 60 L190 60','M190 60 L330 60','M330 60 L460 60 L460 230 L60 230 L60 152'];
+      const pathD=['M60 130 L60 60 L168 60','M212 60 L308 60','M352 60 L460 60 L460 230 L60 230 L60 152'];
       pathD.forEach(d=>el('path',{d,fill:'none',stroke:closed?'#f59e0b':'#94a3b8','stroke-width':5,'stroke-linejoin':'round'},sv));
       if(closed)pathD.forEach(flowAnim);
       batt();bulb(190,60,closed,.4,0,rem[0]);bulb(330,60,closed,.4,1,rem[1]);
@@ -996,10 +1059,14 @@ safe(()=>{
       msg=closed?'<b>직렬</b>: 전구가 둘 다 켜졌지만 <b>비교적 어두워요</b>. 길이 하나라 저항이 합쳐져 <b>전체 저항 커짐 → 전류 작아짐</b>.':'<b>직렬</b>: 전구를 하나라도 빼면 길이 끊겨서 <b>전체가 꺼져요!</b> (퓨즈, 크리스마스 전구)';
     }else{
       const open=[rem[0],rem[1]];const any=!open[0]||!open[1];
-      const main='M60 130 L60 60 L460 60 L460 230 L60 230 L60 152';
-      el('path',{d:main,fill:'none',stroke:any?'#f59e0b':'#94a3b8','stroke-width':5,'stroke-linejoin':'round'},sv);if(any)flowAnim(main);
-      [200,360].forEach((x,i)=>{const d=`M${x} 60 L${x} 230`;el('path',{d,fill:'none',stroke:!open[i]?'#f59e0b':'#94a3b8','stroke-width':5},sv);if(!open[i])flowAnim(d)});
-      batt();bulb(200,145,!open[0],1,0,open[0]);bulb(360,145,!open[1],1,1,open[1]);
+      const seg=(d,on)=>{el('path',{d,fill:'none',stroke:on?'#f59e0b':'#94a3b8','stroke-width':5,'stroke-linejoin':'round','stroke-linecap':'round'},sv);if(on)flowAnim(d)};
+      // 전지 → 첫 갈래까지 (위·아래 도선), 갈래 사이 도선 (오른쪽 끝은 닫지 않아요!)
+      seg('M60 130 L60 60 L200 60',any);seg('M60 152 L60 230 L200 230',any);
+      seg('M200 60 L360 60',!open[1]);seg('M200 230 L360 230',!open[1]);
+      // 각 갈래: 전구 위·아래 도선만 (전구를 빼면 이 갈래는 끊겨요)
+      [200,360].forEach((x,i)=>{seg(`M${x} 60 L${x} 123`,!open[i]);seg(`M${x} 176 L${x} 230`,!open[i])});
+      [[200,60],[200,230]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:6,fill:'#334155'},sv));
+      batt();bulb(200,145,!open[0],1,0,open[0],true);bulb(360,145,!open[1],1,1,open[1],true);
       const n=(!open[0]?1:0)+(!open[1]?1:0);
       Rt=n===2?'R/2':n===1?'R':'끊김';I=n===2?'크다 (2V/R)':n===1?'V/R':'0';
       msg=n===2?'<b>병렬</b>: 두 전구가 각각 전원에 연결돼서 <b>밝기가 전구 1개일 때와 같아요</b>. 저항은 굵기가 굵어진 것과 같아 <b>전체 저항 작아짐 → 전류 커짐</b>.':n===1?'<b>병렬</b>: 하나를 빼도 <b>나머지는 그대로 켜져 있어요!</b> 밝기도 변화 없음. (가정 전기 배선)':'모두 빼서 꺼졌어요.';
@@ -1086,6 +1153,133 @@ safe(()=>{
   $('#cDir').onclick=()=>{dir=-dir;render()};$('#cRange').oninput=render;render();
 });
 
+/* ---------- 코일이 받는 힘 (교과서 256~257쪽) ---------- */
+safe(()=>{
+  const s=$('#forceSvg');const st={f:0,c:0,I:2,B:2};let tok=0;
+  const tgt=()=>(st.f===st.c?-1:1)*(6+3.5*st.I*st.B);
+  let dx=tgt();
+  function render(){
+    s.innerHTML='';
+    const att=st.f===st.c,cx=330+dx,cy=125,sg=att?-1:1;
+    const defs=el('defs',{},s);
+    [['fg','#16a34a'],['fp','#7c3aed']].forEach(([id,c])=>{const m=el('marker',{id,markerWidth:7,markerHeight:7,refX:5,refY:3.5,orient:'auto'},defs);el('path',{d:'M0 0 L7 3.5 L0 7z',fill:c},m)});
+    // 자석
+    const nL=!st.f;
+    el('rect',{x:40,y:105,width:60,height:40,rx:4,fill:nL?'url(#gMagR)':'url(#gMagB)',stroke:'#0003','stroke-width':1.5},s);
+    el('rect',{x:100,y:105,width:60,height:40,rx:4,fill:nL?'url(#gMagB)':'url(#gMagR)',stroke:'#0003','stroke-width':1.5},s);
+    txt(s,70,133,nL?'N':'S',{fill:'#fff','font-size':22});txt(s,130,133,nL?'S':'N',{fill:'#fff','font-size':22});
+    // 자기장 방향 (N → S)
+    el('path',{d:nL?'M70 98 Q100 62 130 98':'M130 98 Q100 62 70 98',fill:'none',stroke:'#16a34a','stroke-width':3,'marker-end':'url(#fg)'},s);
+    txt(s,100,52,'자기장 방향 (N극 → S극)',{fill:'#16a34a','font-size':14.5});
+    // 코일
+    const g=el('g',{transform:`translate(${dx},0)`},s);
+    const xs=[];for(let i=0;i<6;i++)xs.push(295+i*14);
+    xs.forEach(x=>el('ellipse',{cx:x,cy,rx:10,ry:36,fill:'none',stroke:'url(#gCopper)','stroke-width':6},g));
+    const up=st.c===0;
+    xs.forEach(x=>el('path',{d:up?`M${x+8} 148 L${x+8} 104 M${x+3} 111 L${x+8} 104 L${x+13} 111`:`M${x+8} 102 L${x+8} 146 M${x+3} 139 L${x+8} 146 L${x+13} 139`,stroke:'#16a34a','stroke-width':3,fill:'none'},g));
+    const lp=st.c===0?'N':'S',rp=st.c===0?'S':'N';
+    [[274,lp],[386,rp]].forEach(([x,p])=>{el('circle',{cx:x,cy,r:14,fill:p==='N'?'#dc2626':'#2563eb',stroke:'#fff','stroke-width':2},g);txt(g,x,cy+6,p,{fill:'#fff','font-size':17})});
+    txt(g,330,62,'코일 (전자석)',{'font-size':15});
+    txt(g,330,176,'전류 '+(up?'↑':'↓')+' (앞면)',{fill:'#16a34a','font-size':14.5});
+    // 힘의 방향 화살표
+    const len=18+4.5*st.I*st.B;
+    el('line',{x1:cx,y1:212,x2:cx+sg*len,y2:212,stroke:'#7c3aed','stroke-width':5,'marker-end':'url(#fp)'},s);
+    txt(s,cx,236,'코일이 받는 힘',{fill:'#7c3aed','font-size':14.5});
+    el('line',{x1:110,y1:212,x2:110-sg*len,y2:212,stroke:'#a78bfa','stroke-width':5,'marker-end':'url(#fp)'},s);
+    txt(s,110,236,'자석이 받는 힘',{fill:'#7c3aed','font-size':14.5});
+    // 설명
+    const near=[lp==='N'?'N':'S',nL?'S':'N'];
+    const what=!st.f&&!st.c?'처음':st.f&&st.c?'둘 다 바뀜':st.f?'자기장 방향만 바뀜':'전류 방향만 바뀜';
+    $('#forceMsg').innerHTML=`<b>[${what}]</b> 코일의 가까운 끝 <b>${lp}극</b> ↔ 자석의 가까운 끝 <b>${nL?'S':'N'}극</b> → <b>${att?'서로 다른 극 → 끌어당김':'서로 같은 극 → 밀어냄'}</b><br>${att?'코일이 <b>자석 쪽</b>으로 힘을 받아 움직여요.':'코일이 자석에서 <b>밀려 나는</b> 방향으로 힘을 받아 움직여요.'} (힘의 크기 : 전류 ${st.I} × 자기장 ${st.B}, 화살표가 길수록 센 힘)`;
+    $('#fIv').textContent=st.I;$('#fBv').textContent=st.B;
+  }
+  function go(){const my=++tok,a=dx,b=tgt();render();tween(700,p=>{if(my!==tok)return;dx=a+(b-a)*p;render()})}
+  $('#fField').onclick=()=>{st.f^=1;go()};
+  $('#fCur').onclick=()=>{st.c^=1;go()};
+  $('#fI').oninput=e=>{st.I=+e.target.value;go()};
+  $('#fB').oninput=e=>{st.B=+e.target.value;go()};
+  render();
+});
+
+/* ---------- 전동기 (교과서 258쪽) ---------- */
+safe(()=>{
+  const s=$('#motorSvg');
+  let th=0.35,om=0,I=2,dirS=1,comm=true,run=false,last=0,flash=0,prevC=1,seen=false;
+  const R=56,cx=260,cy=118,TAU=Math.PI*2;
+  const cA=()=>comm?dirS*(Math.cos(th)>=0?1:-1):dirS;
+  const A='#f97316',Bc='#16a34a';
+  function render(){
+    s.innerHTML='';
+    const defs=el('defs',{},s);
+    [['mAf','#7c3aed'],['mAb','#94a3b8']].forEach(([id,c])=>{const m=el('marker',{id,markerWidth:7,markerHeight:7,refX:5,refY:3.5,orient:'auto'},defs);el('path',{d:'M0 0 L7 3.5 L0 7z',fill:c},m)});
+    // 자석 + 자기장 선
+    el('rect',{x:24,y:28,width:100,height:180,rx:10,fill:'url(#gMagR)'},s);el('rect',{x:396,y:28,width:100,height:180,rx:10,fill:'url(#gMagB)'},s);
+    txt(s,74,130,'N',{fill:'#fff','font-size':44});txt(s,446,130,'S',{fill:'#fff','font-size':44});
+    [50,84,118,152,186].forEach(y=>el('line',{x1:132,y1:y,x2:388,y2:y,stroke:'#94a3b8','stroke-width':2,'stroke-dasharray':'7 6','marker-end':'url(#mAb)'},s));
+    txt(s,260,22,'자기장 방향 (N극 → S극)',{fill:'#64748b','font-size':14.5});
+    // 배터리 + 전선
+    const P=dirS;// 오른쪽 솔 극성
+    const bx=cx+34,by=250;
+    el('path',{d:`M${cx+31} ${cy} L${bx} ${cy} L${bx} ${by} L${cx+12} ${by}`,fill:'none',stroke:'#64748b','stroke-width':3},s);
+    el('path',{d:`M${cx-31} ${cy} L${cx-34} ${cy} L${cx-34} ${by} L${cx-12} ${by}`,fill:'none',stroke:'#64748b','stroke-width':3},s);
+    const longX=P>0?cx+6:cx-6,shortX=P>0?cx-6:cx+6;
+    el('line',{x1:longX,y1:by-14,x2:longX,y2:by+14,stroke:'#111','stroke-width':3},s);
+    el('line',{x1:shortX,y1:by-8,x2:shortX,y2:by+8,stroke:'#111','stroke-width':7},s);
+    txt(s,cx+58,by+5,P>0?'(+)':'(−)',{fill:P>0?'#dc2626':'#2563eb','font-size':14});
+    txt(s,cx-58,by+5,P>0?'(−)':'(+)',{fill:P>0?'#2563eb':'#dc2626','font-size':14});
+    // 정류자
+    const c=cA(),ca=Math.cos(th),sa=Math.sin(th);
+    const pt=(r,a)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+    const arc=(a1,a2,col)=>{const p1=pt(15,a1),p2=pt(15,a2);el('path',{d:`M${p1[0]} ${p1[1]} A15 15 0 0 0 ${p2[0]} ${p2[1]}`,fill:'none',stroke:col,'stroke-width':8},s)};
+    const d=Math.PI/180;
+    if(comm){arc(th-85*d,th+85*d,A);arc(th+95*d,th+265*d,Bc)}
+    else{el('circle',{cx,cy,r:15,fill:'none',stroke:'#9ca3af','stroke-width':8},s);}
+    // 솔(브러시)
+    el('rect',{x:cx+19,y:cy-5,width:12,height:10,rx:2,fill:'#475569'},s);el('rect',{x:cx-31,y:cy-5,width:12,height:10,rx:2,fill:'#475569'},s);
+    // 코일
+    const PA=pt(R,th),PB=pt(R,th+Math.PI);
+    el('line',{x1:cx,y1:cy,x2:PA[0],y2:PA[1],stroke:A,'stroke-width':7,'stroke-linecap':'round'},s);
+    el('line',{x1:cx,y1:cy,x2:PB[0],y2:PB[1],stroke:Bc,'stroke-width':7,'stroke-linecap':'round'},s);
+    // 힘 화살표 (위/아래)
+    const L=16+8*I;
+    [[PA,c],[PB,-c]].forEach(([p,cc])=>{el('line',{x1:p[0],y1:p[1],x2:p[0],y2:p[1]-cc*L,stroke:'#7c3aed','stroke-width':4,'marker-end':'url(#mAf)'},s)});
+    // 전류 표시
+    [[PA,c,A],[PB,-c,Bc]].forEach(([p,cc,col])=>{
+      el('circle',{cx:p[0],cy:p[1],r:11,fill:'#fff',stroke:col,'stroke-width':4},s);
+      if(cc>0)el('circle',{cx:p[0],cy:p[1],r:3.5,fill:'#111'},s);
+      else{el('path',{d:`M${p[0]-5} ${p[1]-5} L${p[0]+5} ${p[1]+5} M${p[0]+5} ${p[1]-5} L${p[0]-5} ${p[1]+5}`,stroke:'#111','stroke-width':2.5},s)}});
+    // 코일(전자석)의 N·S 면
+    const mxs=c*sa,mys=c*ca;
+    [[1,'N','#dc2626'],[-1,'S','#2563eb']].forEach(([k,l,col])=>{const x=cx+k*30*mxs,y=cy+k*30*mys;el('circle',{cx:x,cy:y,r:10,fill:col,stroke:'#fff','stroke-width':2},s);txt(s,x,y+4.5,l,{fill:'#fff','font-size':15})});
+    // 범례
+    txt(s,92,234,'● 앞쪽으로 흐르는 전류',{'font-size':13,fill:'#475569'});txt(s,92,254,'✕ 뒤쪽으로 흐르는 전류',{'font-size':13,fill:'#475569'});
+    txt(s,436,234,'보라 화살표 = 받는 힘',{'font-size':13,fill:'#7c3aed'});
+    txt(s,436,254,'작은 N·S 원 = 코일의 극',{'font-size':13,fill:'#475569'});
+    if(flash>0)txt(s,cx,281,'🔁 정류자가 전류 방향을 바꿨어요!',{fill:'#dc2626','font-size':14});
+  }
+  function msg(){
+    const c=cA(),mx=c*Math.sin(th);
+    let t=mx>0?'코일(전자석)의 <b>N극이 자석의 S극</b> 쪽으로 끌려가는 중 → <b>끌어당기는 힘</b>':'코일의 극과 마주 보는 자석의 극이 <b>같은 극</b> → <b>밀어 내는 힘</b>이 코일을 계속 밀어 줘요';
+    if(!comm&&Math.abs(om)<0.15&&Math.abs(Math.cos(th))<0.12)t='<b>정류자가 없어서</b> 코일이 세로로 선 채 멈췄어요. 더 이상 돌 수 없어요!';
+    $('#motorMsg').innerHTML=t+`<div class="mini" style="margin-top:4px">정류자 : <b>${comm?'있음':'없음'}</b> · 전류의 세기 : <b>${I}</b></div>`;
+  }
+  function loop(t){
+    if(!run){last=0;return}
+    if(!last)last=t;const dt=Math.min(.03,(t-last)/1000);last=t;
+    const c=cA();om+=(9.5*I*c*Math.cos(th)-3*om)*dt;th+=om*dt;if(th>TAU)th-=TAU;if(th<-TAU)th+=TAU;
+    const c2=cA();if(c2!==prevC&&comm){flash=.7;prevC=c2}else if(!comm)prevC=c2;
+    flash=Math.max(0,flash-dt);
+    render();msg();requestAnimationFrame(loop);
+  }
+  function setRun(v){run=v;$('#mPlay').textContent=run?'⏸ 멈추기':'▶ 돌리기';if(run){last=0;requestAnimationFrame(loop)}else{render();msg()}}
+  $('#mPlay').onclick=()=>setRun(!run);
+  $('#mComm').onclick=()=>{comm=!comm;$('#mComm').textContent='🔁 정류자 : '+(comm?'있음':'없음');th=.35;om=0;prevC=cA();flash=0;if(!run)setRun(true);else{render();msg()}};
+  $('#mPol').onclick=()=>{dirS=-dirS;th=.35;om=0;prevC=cA();flash=0;if(!run)setRun(true);else{render();msg()}};
+  $('#mI').oninput=e=>{I=+e.target.value;$('#mIv').textContent=I;if(!run){render();msg()}};
+  render();msg();
+  new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){if(!seen){seen=true;setRun(true)}}else if(run){setRun(false)}})},{threshold:.3}).observe(s);
+});
+
 /* ---------- 에너지 ---------- */
 safe(()=>{
   const A=[['🔥 전기난로',1500,'열E','#ef4444'],['🌀 진공청소기',900,'운동E','#f59e0b'],['📺 텔레비전',200,'빛E+소리E','#3b82f6'],['💨 머리말리개',1600,'열E','#ef4444'],['🧺 세탁기',550,'운동E','#f59e0b']];
@@ -1136,7 +1330,12 @@ safe(()=>{
     ['소비 전력이 10 W인 가전제품이 1분 동안 사용하는 전기 에너지는?',['10 J','100 J','600 J','36000 J'],2,'J = W × 초 = 10 × 60 = 600 J.'],
     ['같은 성능일 때 전기 에너지를 절약하려면?',['소비 전력이 큰 기구, 효율 등급 낮은 기구','소비 전력이 작은 기구, 효율 등급 높은 기구','아무거나 선택','전등은 항상 켜 둔다'],1,'소비 전력이 작고 에너지 소비 효율 등급이 높은 기구가 좋아요.'],
     ['전기 에너지를 열에너지로 바꾸는 가전제품의 소비 전력은 일반적으로?',['작다','크다','0이다','알 수 없다'],1,'전기난로(1500 W), 머리말리개(1600 W)처럼 열·운동으로 바꾸는 기구가 커요.'],
-    ['전자석 기중기의 원리는?',['전류가 흐를 때만 자석이 되어 철을 끌어당긴다','영구 자석이라 항상 붙어 있다','전류가 안 흘러야 자석이 된다','물의 힘을 이용한다'],0,'전자석은 전류가 흐를 때만 자석이 되는 장치예요.']
+    ['전자석 기중기의 원리는?',['전류가 흐를 때만 자석이 되어 철을 끌어당긴다','영구 자석이라 항상 붙어 있다','전류가 안 흘러야 자석이 된다','물의 힘을 이용한다'],0,'전자석은 전류가 흐를 때만 자석이 되는 장치예요.'],
+    ['전류가 흐르는 코일이 자기장 속에서 받는 힘의 방향을 반대로 바꾸는 방법은?',['전류의 세기만 약하게 한다','자기장의 방향과 전류의 방향 중 하나만 바꾼다','코일을 더 많이 감는다','코일을 자석에서 멀리 둔다'],1,'자기장의 방향 또는 전류의 방향 중 <b>하나만</b> 바뀌면 힘의 방향이 반대가 돼요. (둘 다 바뀌면 처음과 같음)'],
+    ['자기장의 방향과 전류의 방향이 <b>모두</b> 바뀌면 코일이 받는 힘의 방향은?',['처음과 반대 방향','처음과 같은 방향','힘이 사라진다','계속 번갈아 바뀐다'],1,'하나만 바뀌면 반대가 되고, 둘 다 바뀌면 반대가 두 번 → 처음과 같아져서 코일이 다시 자석 쪽으로 힘을 받아요.'],
+    ['자기장 속에서 전류가 흐르는 코일이 받는 힘의 크기를 크게 하는 방법은?',['전류를 세게, 센 자석을 사용','전류를 약하게, 약한 자석을 사용','전류 방향만 바꾼다','자석의 극만 바꾼다'],0,'힘의 크기는 <b>전류의 세기</b>가 셀수록, <b>자기장의 세기</b>가 셀수록 커요. 방향을 바꾸는 것은 힘의 크기와 상관없어요.'],
+    ['전동기(모터)의 원리로 옳은 것은?',['코일에 자석을 넣어 전류를 만든다','자기장 속에서 전류가 흐르는 코일이 받는 힘으로 코일이 회전한다','전류의 열 때문에 코일이 움직인다','자석끼리 항상 밀어서 돈다'],1,'전동기는 코일과 자석으로 이루어져 있고, 전류가 흐르는 코일이 자기장 속에서 받는 힘으로 회전해요.'],
+    ['전동기에서 정류자의 역할은?',['전류의 세기를 크게 한다','코일이 반 바퀴 회전할 때마다 전류의 방향을 반대로 바꿔 준다','자석의 극을 바꾼다','코일의 저항을 없앤다'],1,'정류자가 반 바퀴마다 전류 방향을 바꿔 주기 때문에 코일이 <b>계속 같은 방향</b>으로 회전할 수 있어요.'],
   ];
   const box=$('#quizBox');let score=0,done=0,wrong=[];
   Q.forEach((q,i)=>{
