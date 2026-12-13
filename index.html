@@ -242,17 +242,63 @@ footer b{color:var(--muted);font-weight:700}
 @media (prefers-reduced-motion:reduce){.fav{transition:none}}
 
 /* ===== 닉네임 설정 창 ===== */
+
+/* ---------- 소통 공간: 로비 탭과 따로 보는 화면 ---------- */
+.talkpill{position:fixed;top:12px;left:12px;z-index:5;display:inline-flex;align-items:center;font-size:.8rem;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--foam);text-decoration:none;cursor:pointer;box-shadow:var(--card-shadow)}
+.talkpill:hover{border-color:var(--gold)}
+.talkback{display:none;align-self:flex-start;font-size:.86rem;padding:7px 16px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;margin-bottom:8px}
+.talkback:hover{border-color:var(--gold);color:var(--foam)}
+/* ---------- 관리자 공지 편집 · 고정글 · 소통 공간 ---------- */
+.lobnav{flex-wrap:wrap}
+.board-head .nnewbtn{font:inherit;font-size:.8rem;font-weight:700;padding:6px 14px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--foam);cursor:pointer}
+.board-head .nnewbtn:hover{background:var(--gold);color:var(--gold-on)}
+.nadm{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.nadm button{font:inherit;font-size:.78rem;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.nadm button:hover{border-color:var(--gold);color:var(--foam)}
+.nedit{font-size:.7rem;color:var(--muted);margin-left:4px}
+#noteDlg{background:var(--panel);color:var(--foam);border:2px solid var(--line);border-radius:8px;padding:22px;width:min(96vw,560px);max-height:90vh;overflow:auto;box-shadow:0 20px 50px -10px rgba(0,0,0,.5)}
+#noteDlg::backdrop{background:rgba(5,12,18,.6)}
+#noteDlg h3{margin:0 0 10px;font-family:var(--f-display);font-weight:800;font-size:1.2rem;letter-spacing:.06em}
+#noteDlg .nd-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#noteDlg input[type=text],#noteDlg input[type=date],#noteDlg select,#noteDlg textarea{font:inherit;font-size:.88rem;color:var(--foam);background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+#noteDlg textarea{width:100%;min-height:200px;resize:vertical;line-height:1.55}
+#noteDlg .grow{flex:1;min-width:140px}
+#noteDlg label.chk{display:flex;align-items:center;gap:6px;font-size:.84rem}
+#noteDlg .nd-help{font-size:.76rem;color:var(--muted);line-height:1.5;margin:0 0 8px}
+#noteDlg .nd-msg{min-height:1.2em;margin:6px 0 0;font-size:.82rem;color:var(--warn)}
+#noteDlg .nd-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#noteDlg .nd-btns button{font:inherit;font-size:.86rem;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+#noteDlg .nd-btns .primary{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--on-accent);font-weight:700}
+.pin-box{border:1px solid var(--gold);border-left:5px solid var(--gold);background:var(--panel);border-radius:10px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--card-shadow)}
+.pin-box .pin-h{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+.pin-box .pin-h b{color:var(--gold);font-size:.84rem}
+.pin-box .pin-t{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.6;font-size:.93rem}
+.pin-box .pin-adm{margin-left:auto;display:flex;gap:6px}
+.pin-box button{font:inherit;font-size:.76rem;padding:3px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.pin-box button:hover{border-color:var(--gold);color:var(--foam)}
+.pin-box textarea{width:100%;min-height:80px;margin-top:8px;font:inherit;font-size:.9rem;color:var(--foam);background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}
+.pin-box .pin-bt{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.pin-box .pin-bt .primary{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--on-accent);font-weight:700}
+.pin-empty{border-style:dashed;border-left-width:1px;background:transparent;box-shadow:none}
+.tk-chips{display:flex;gap:6px;flex-wrap:wrap}
+.tk-chips button{font:inherit;font-size:.8rem;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.tk-chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--gold-on);font-weight:700}
+.tk-cat{padding:2px 9px;border-radius:999px;font-weight:700;font-size:.7rem;border:1px solid var(--gold);color:var(--foam)}
+.tk-cat[data-c=review]{border-color:#e5a13a}.tk-cat[data-c=guide]{border-color:#4aa3e0}.tk-cat[data-c=tip]{border-color:#52b788}.tk-cat[data-c=etc]{border-color:var(--muted)}
+.tk-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 /* ---------- 쉬는 시간 접속 제한 ---------- */
 #restGate{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;
   background:radial-gradient(900px 420px at 50% -10%,var(--glow) 0%,transparent 70%),var(--ink);color:var(--foam)}
-#restGate.on{display:flex}
+html.rest-on.rest-game #restGate{display:flex}
+html.rest-on.rest-game #gameView{display:none!important}
+html.rest-on.rest-game body{overflow:hidden}
+html.rest-on .lobnav a[data-v="game"]{display:none}
 #restGate .rg{max-width:460px}
 #restGate .rg-ic{font-size:3.4rem;line-height:1}
 #restGate h2{font-family:var(--f-display);font-size:clamp(1.4rem,5vw,1.9rem);margin:14px 0 8px;letter-spacing:.04em}
 #restGate p{margin:6px 0;color:var(--muted);line-height:1.6}
 #restGate .rg-t{margin-top:18px;display:inline-block;padding:10px 20px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-variant-numeric:tabular-nums}
 #restGate .rg-t b{color:var(--gold);font-size:1.1rem}
-body.resting{overflow:hidden}
 #restGate .rg-nav{position:absolute;top:16px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 16px}
 #restGate .rg-nav button{font:inherit;font-size:.9rem;padding:9px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--foam);cursor:pointer;transition:border-color .15s}
 #restGate .rg-nav button:hover{border-color:var(--gold)}
@@ -300,7 +346,7 @@ body.resting{overflow:hidden}
 .lobnav a:hover{border-color:var(--gold);color:var(--foam)}
 .lobnav a{cursor:pointer}
 #gameView,#etcView,#qaView{display:contents}
-#gameView.off,#etcView.off,#qaView.off{display:none}
+#gameView.off,#etcView.off,#qaView.off,#talkView.off{display:none}
 #newtab{display:none}
 #stage.etc #newtab{display:inline-block}
 .lobnav a[aria-current="page"]{background:var(--gold);border-color:var(--gold);color:var(--gold-on);font-weight:700}
@@ -343,13 +389,23 @@ body.resting{overflow:hidden}
 footer .flinks{margin-top:6px}
 footer .flinks a{color:inherit;text-decoration:underline;margin:0 6px}
 footer .flinks a:hover{color:var(--foam)}
-#admDlg{background:var(--panel);color:var(--foam);border:2px solid var(--line);border-radius:8px;padding:22px;width:min(94vw,460px);max-height:86vh;overflow:auto;box-shadow:0 20px 50px -10px rgba(0,0,0,.5)}
+#admDlg{background:var(--panel);color:var(--foam);border:2px solid var(--line);border-radius:8px;padding:22px;width:min(96vw,560px);max-height:88vh;overflow:auto;box-shadow:0 20px 50px -10px rgba(0,0,0,.5)}
 #admDlg::backdrop{background:rgba(5,12,18,.6)}
 #admDlg h3{margin:0 0 4px;font-family:var(--f-display);font-weight:800;font-size:1.2rem;letter-spacing:.06em}
 #admDlg .ad-sub{margin:0 0 12px;color:var(--muted);font-size:.82rem;line-height:1.55}
 #admDlg .ad-list{display:flex;flex-direction:column;gap:2px}
 #admDlg label{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;font-size:.9rem;cursor:pointer}
 #admDlg label:hover{background:var(--ink)}
+#admDlg .ad-row{padding:8px;border-radius:6px;border-bottom:1px solid var(--line)}
+#admDlg .ad-row:last-child{border-bottom:0}
+#admDlg .ad-top{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+#admDlg .ad-top b{font-size:.9rem}
+#admDlg select,#admDlg input[type=datetime-local],#admDlg input[type=time]{font:inherit;font-size:.82rem;color:var(--foam);background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+#admDlg .ad-par{display:none;margin-top:8px;gap:6px 8px;flex-wrap:wrap;align-items:center;font-size:.82rem;color:var(--muted)}
+#admDlg .ad-row[data-m=range] .ad-range,#admDlg .ad-row[data-m=daily] .ad-daily{display:flex}
+#admDlg .ad-days{display:flex;gap:4px;flex-wrap:wrap}
+#admDlg .ad-days label{padding:3px 8px;border:1px solid var(--line);border-radius:999px;font-size:.78rem;gap:4px}
+#admDlg .ad-st{font-size:.74rem;color:var(--muted)}#admDlg .ad-st.on{color:var(--warn);font-weight:700}
 #admDlg .ad-msg{min-height:1.2em;margin:8px 0 0;font-size:.82rem;color:var(--muted)}
 #admDlg .ad-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 #admDlg .ad-btns button{font:inherit;font-size:.86rem;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
@@ -388,20 +444,73 @@ footer .flinks a:hover{color:var(--foam)}
 #frame{flex:1;width:100%;border:0;background:var(--ink)}
 @media (pointer:coarse){.bar{padding:4px 8px}}
 </style>
+<script>
+/* ============================================================
+   쉬는 시간 접속 제한 — 한국 시간(KST) 기준
+   아래 REST_SLOTS 에서 시간을 바꾸세요.
+   from / to : 'HH:MM' (from 이상 ~ to 미만 동안 게임 로비 접속 차단)
+   days      : (선택) 요일 제한. 0=일 1=월 2=화 3=수 4=목 5=금 6=토 — 없으면 REST_DAYS(평일)에 적용
+   ※ 시간은 접속자 기기 시계가 아니라 이 사이트 서버의 시간(HTTP Date)을 기준으로 맞춰요. 서버 시간을 못 받아오면 기기 시계를 써요.
+   ※ 이 스크립트는 페이지가 그려지기 "전에" 실행돼서, 새로고침을 연타해도 게임 화면이 잠깐 보이지 않아요.
+   ============================================================ */
+const REST_ENABLED=true;
+const REST_DAYS=[1,2,3,4,5]; /* 제한을 적용하는 요일 — 주말(토·일)에는 열려 있어요 */
+const WEEKDAYS=[1,2,3,4,5]; /* 월~금 (주말은 제한 없음) */
+const REST_SLOTS=[
+  {from:'08:50',to:'09:00',days:WEEKDAYS},
+  {from:'09:45',to:'09:55',days:WEEKDAYS},
+  {from:'10:40',to:'10:50',days:WEEKDAYS},
+  {from:'11:35',to:'11:45',days:WEEKDAYS},
+  {from:'12:30',to:'13:20',days:WEEKDAYS},
+  {from:'14:05',to:'14:15',days:WEEKDAYS},
+  {from:'15:00',to:'15:10',days:[2,3]}, /* 화, 수만 */
+];
+window.REST=(function(){
+  let off=0;
+  const now=()=>Date.now()+off;
+  const kst=()=>new Date(now()+9*36e5);
+  const mins=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t);return +m[1]*60+ +m[2];};
+  const sec=()=>{const d=kst();return d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();};
+  function slot(){
+    if(!REST_ENABLED)return null;
+    const d=kst(),day=d.getUTCDay(),s=sec();
+    return REST_SLOTS.find(x=>(x.days||REST_DAYS).includes(day)&&s>=mins(x.from)*60&&s<mins(x.to)*60)||null;
+  }
+  let busy=false;
+  function sync(){ /* 서버 시간(Date 헤더)으로 기기 시계 오차를 보정 */
+    if(busy)return;busy=true;
+    const t0=Date.now();
+    fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}).then(r=>{
+      const h=r.headers.get('Date'),sv=h?Date.parse(h):NaN;
+      if(!isNaN(sv)){off=sv+(Date.now()-t0)/2-Date.now();}
+      paint();
+    }).catch(()=>{}).then(()=>{busy=false;});
+  }
+  function paint(){
+    const on=!!slot()&&!window.__restAdmin;
+    const H=document.documentElement,h=location.hash;
+    const gv=!(h==='#etc'||h==='#qa'||h==='#talk');
+    H.classList.toggle('rest-on',on);H.classList.toggle('rest-game',on&&gv);
+    if(window.restApply)try{window.restApply();}catch(e){}
+  }
+  paint();sync();setInterval(sync,60000);
+  return {slot,now,kst,sec,mins,sync,paint,active:()=>!!slot()};
+})();
+</script>
 </head>
 <body>
 
-<div id="restGate" role="alert" aria-live="polite"><div class="rg-nav"><button type="button" data-go="etc">🧰 기타 로비</button><button type="button" data-go="qa">💬 문의소</button></div><div class="rg"><div class="rg-ic">⏰</div><h2>지금은 쉬는 시간이에요</h2><p>쉬는 시간에는 게임을 할 수 없어요.<br>수업 시간이 되면 다시 들어와 주세요.<br>기타 로비와 문의소는 위 버튼으로 계속 이용할 수 있어요.</p><div class="rg-t"><span id="restRange"></span> · <b id="restLeft"></b> 뒤에 열려요</div></div></div>
+<div id="restGate" role="alert" aria-live="polite"><div class="rg-nav"><button type="button" data-go="etc">🧰 기타 로비</button><button type="button" data-go="qa">💬 문의소</button><button type="button" data-go="talk">🗣 소통</button></div><div class="rg"><div class="rg-ic">⏰</div><h2>지금은 쉬는 시간이에요</h2><p>쉬는 시간에는 게임을 할 수 없어요.<br>수업 시간이 되면 다시 들어와 주세요.<br>기타 로비·문의소·소통 공간은 위 버튼으로 계속 이용할 수 있어요.</p><div class="rg-t"><span id="restRange"></span> · <b id="restLeft"></b> 뒤에 열려요</div></div></div>
 <button type="button" class="themebtn" id="themeBtn" aria-label="화면 모드 전환"></button>
 
 <main id="lobby">
   <div class="authbar" id="authbar" hidden></div>
-  <nav class="lobnav" aria-label="로비 선택"><a href="#" data-v="game" aria-current="page">🎮 게임 로비</a><a href="#etc" data-v="etc">🧰 기타 로비</a><a href="#qa" data-v="qa">💬 문의소</a></nav>
+  <nav class="lobnav" aria-label="로비 선택"><a href="#" data-v="game" aria-current="page">🎮 게임 로비</a><a href="#etc" data-v="etc">🧰 기타 로비</a><a href="#qa" data-v="qa">💬 문의소</a><a href="#talk" data-v="talk">🗣 소통 공간</a></nav>
   <div id="gameView">
   <h1>게임 로비</h1>
   <p class="sub">GAME LOBBY</p>
   <section class="board" id="board" aria-label="공지 및 패치노트">
-    <div class="board-head"><h2><b>NOTICE</b>공지 · 패치노트</h2><span class="board-cnt" id="boardCnt"></span></div>
+    <div class="board-head"><h2><b>NOTICE</b>공지 · 패치노트</h2><span class="board-cnt" id="boardCnt"></span><button type="button" class="nnewbtn" id="noteNew" hidden>＋ 새 글</button></div>
     <div class="notes" id="notes"></div>
     <button type="button" class="morebtn" id="noteMore" hidden></button>
   </section>
@@ -451,6 +560,7 @@ footer .flinks a:hover{color:var(--foam)}
     <p class="sub">FEEDBACK BOARD</p>
     <p class="last">게임을 골라 의견을 남기면 모두에게 공개돼요. 로그인하지 않아도 쓸 수 있고, 욕설·비하 표현이 들어간 글은 삭제 처리돼요.</p>
     <div class="qa-wrap">
+      <div class="pin-box" id="pinQa" hidden></div>
       <form class="qa-form" id="qaForm" autocomplete="off">
         <h2><b>WRITE</b>의견 남기기</h2>
         <div class="qa-row"><select id="qaGame" aria-label="게임 선택"></select></div>
@@ -462,12 +572,39 @@ footer .flinks a:hover{color:var(--foam)}
       <div class="qa-list" id="qaList"></div>
     </div>
   </div>
+  <div id="talkView" class="off">
+    <h1>소통 공간</h1>
+    <p class="sub">COMMUNITY</p>
+    <p class="last">후기·공략·꿀팁을 나누는 곳이에요. 게임을 골라 글을 남겨도 되고, 게임과 상관없이 자유롭게 써도 돼요. 욕설·비하 표현이 들어간 글은 삭제 처리돼요.</p>
+    <div class="qa-wrap">
+      <div class="pin-box" id="pinTalk" hidden></div>
+      <form class="qa-form" id="talkForm" autocomplete="off">
+        <h2><b>WRITE</b>글 쓰기</h2>
+        <div class="qa-row"><select id="talkCat" aria-label="글 종류"><option value="" disabled selected>글 종류</option><option value="review">후기</option><option value="guide">공략</option><option value="tip">꿀팁</option><option value="etc">기타</option></select><select id="talkGame" aria-label="게임 선택"></select></div>
+        <textarea id="talkText" maxlength="500" placeholder="게임 후기, 공략, 꿀팁 무엇이든 좋아요 (최대 500자)" aria-label="글 내용"></textarea>
+        <div class="qa-foot"><button type="submit" id="talkSend">올리기</button><span class="qa-cnt" id="talkCnt">0 / 500</span></div>
+        <div class="qa-msg" id="talkMsg"></div>
+      </form>
+      <div class="qa-list-head"><h2><b>BOARD</b>올라온 글</h2></div>
+      <div class="tk-filters"><div class="tk-chips" id="talkChips"></div><select id="talkFilter" aria-label="게임별 보기"></select></div>
+      <div class="qa-list" id="talkList"></div>
+    </div>
+  </div>
   <footer>게임 관련 오류 제보/자기 게임 업로드 신청은 <b>dolgodora7942@gmail.com</b>으로<div class="flinks" id="flinks" hidden></div></footer>
 </main>
 
 <dialog id="profDlg" aria-labelledby="profTitle"><h3 id="profTitle">내 프로필</h3><div id="profBody"></div><div class="pf-close"><button type="button" id="profClose">닫기</button></div></dialog>
 
-<dialog id="admDlg" aria-labelledby="admTitle"><h3 id="admTitle">🛠 관리자 · 게임 일시 차단</h3><p class="ad-sub">체크한 게임은 다른 사람이 열 수 없어요. 관리자는 차단 중에도 열어서 확인할 수 있어요. 문의소 글은 문의소에서 글마다 있는 "삭제" 버튼으로 지울 수 있어요.</p><div class="ad-list" id="admList"></div><p class="ad-msg" id="admMsg"></p><div class="ad-btns" style="justify-content:flex-start;margin-top:0"><button type="button" id="admReload">🔄 접속 중인 모두 새로고침</button></div><div class="ad-btns"><button type="button" id="admClose">닫기</button><button type="button" class="primary" id="admSave">저장</button></div></dialog>
+<dialog id="admDlg" aria-labelledby="admTitle"><h3 id="admTitle">🛠 관리자 · 게임 일시 차단</h3><p class="ad-sub">게임마다 차단 방식을 고를 수 있어요. 시간은 모두 한국 시간(KST)이에요. 관리자는 차단 중에도, 쉬는 시간에도 게임을 열 수 있어요. 문의소·소통 글은 글마다 있는 "삭제" 버튼으로 지울 수 있어요.</p><div class="ad-list" id="admList"></div><p class="ad-msg" id="admMsg"></p><div class="ad-btns" style="justify-content:flex-start;margin-top:0"><button type="button" id="admReload">🔄 접속 중인 모두 새로고침</button></div><div class="ad-btns"><button type="button" id="admClose">닫기</button><button type="button" class="primary" id="admSave">저장</button></div></dialog>
+
+<dialog id="noteDlg" aria-labelledby="noteDlgTitle"><h3 id="noteDlgTitle">공지 쓰기</h3>
+<div class="nd-row"><select id="ndTag" aria-label="분류"><option>패치</option><option>공지</option><option>이벤트</option><option>점검</option></select><input type="date" id="ndDate" aria-label="날짜"><input type="text" id="ndVer" class="grow" placeholder="버전 (선택) 예: v1.2" maxlength="20"></div>
+<div class="nd-row"><input type="text" id="ndTitle" class="grow" placeholder="제목" maxlength="100"></div>
+<p class="nd-help">본문은 한 줄에 하나씩 써요. 줄 앞에 <b>## </b> 를 붙이면 소제목이 돼요. 저장하면 15초 안에 접속 중인 모든 사람에게 바뀌어 보여요.</p>
+<textarea id="ndBody" maxlength="4000" aria-label="본문"></textarea>
+<div class="nd-row" style="margin-top:8px"><label class="chk"><input type="checkbox" id="ndPin"> 맨 위에 고정</label></div>
+<p class="nd-msg" id="ndMsg"></p>
+<div class="nd-btns"><button type="button" id="ndCancel">취소</button><button type="button" class="primary" id="ndSave">저장</button></div></dialog>
 
 <dialog id="nickDlg" aria-labelledby="nickTitle">
   <form id="nickForm" autocomplete="off">
@@ -510,14 +647,33 @@ footer .flinks a:hover{color:var(--foam)}
     body:['## 추가','대결 모드에 상대 점수 표시','## 수정','일시정지 후 블록이 한 칸 내려가던 문제']},
    ============================================================ */
 const NOTICES=[
+  {date:'2026-12-13', tag:'공지', title:'신규 게임 · 도덕 자료 추가 · 업데이트',
+   body:[
+     '## 게임 로비',
+     '강화체스 — 판마다 무작위 강화카드가 발동하는 체스 (made by 조승희)',
+     '## 기타 로비',
+     '도덕 2학기 기말고사 그림 노트 — 도덕 Ⅲ·Ⅳ단원을 그림과 퀴즈로 정리',
+     '## 업데이트',
+     '서일오쌤의 국어 차력 퀴즈, 과학 2-2 기말고사 한눈에 보기가 업데이트되었어요.',
+     '## 소통 공간',
+     '소통 공간이 로비 탭에서 분리돼, 화면 왼쪽 위의 "🗣 소통 공간" 버튼으로 따로 열려요.'
+   ]},
+  {date:'2026-12-07', tag:'패치', title:'소통 공간 오픈 · 쉬는 시간 차단 강화',
+   body:[
+     '## 추가',
+     '소통 공간 — 상단 "🗣 소통 공간" 탭에서 후기·공략·꿀팁·기타 중 종류를 골라 글을 남길 수 있어요. 게임을 고르거나 자유 게시판으로 써도 돼요.',
+     '문의소와 소통 공간 맨 위에 운영자 고정글이 표시될 수 있어요.',
+     '## 수정',
+     '쉬는 시간에는 기타 로비에서 게임 로비 탭이 사라지고, 새로고침을 반복해도 게임 화면이 보이지 않아요. 시간은 기기 시계가 아니라 서버 시간으로 확인해요.'
+   ]},
   {date:'2026-12-06', tag:'공지', title:'신규 게임 3종 · 과학 자료 추가 · 업데이트',
    body:[
      '## 게임 로비',
      'HUNTBOSS — 거대한 보스들을 차례로 사냥하는 보스전 액션 (made by 조승희)',
-     '관악 몬스터 GO (베타) — 관악구 실제 지도 위에서 몬스터를 만나 포획하는 수집 게임, GPS 또는 키보드로 즐겨요 (made by 윤준우)',
+     '관악 몬스터 GO (베타) — 관악구 실제 지도 위에서 몬스터를 만나 포획하는 수집 게임, GPS 또는 키보드로 즐겨요',
      '섀도우: 잿빛 질주 — 비 내리는 네온 옥상을 달리며 베고 패링하는 2D 액션, 새 탭에서 열려요 (made by 윤준우)',
      '## 기타 로비',
-     '과학 2-2 기말고사 한눈에 보기 — 호흡과 배설, 지권의 변화, 전기와 자기를 그림과 퀴즈로 정리한 시험 대비 자료 (made by 윤준우)',
+     '과학 2-2 기말고사 한눈에 보기 — 호흡과 배설, 지권의 변화, 전기와 자기를 그림과 퀴즈로 정리한 시험 대비 자료',
      '## 업데이트',
      '노크아웃 아레나, 철혈의 대장간이 업데이트되었어요.',
      '## 문의소',
@@ -1283,7 +1439,7 @@ const GAMES=[
     tags:['시뮬'],
     label:['new','beta'], labelDate:'2026-12-06',
     title:'관악 몬스터 GO', hanja:'',
-    desc:'관악구 실제 지도 위를 걸어 다니며 관악산·도림천에 사는 몬스터 15종을 만나 포획구로 잡는 수집 게임. GPS로 내 위치에서 하거나, 기기가 GPS를 지원하지 않으면 키보드로 움직이는 시뮬레이션으로 할 수 있어요. 진행 기록은 자동 저장돼요. made by 윤준우',
+    desc:'관악구 실제 지도 위를 걸어 다니며 관악산·도림천에 사는 몬스터 15종을 만나 포획구로 잡는 수집 게임. GPS로 내 위치에서 하거나, 기기가 GPS를 지원하지 않으면 키보드로 움직이는 시뮬레이션으로 할 수 있어요. 진행 기록은 자동 저장돼요.',
     keys:'GPS 또는 키보드(WASD/방향키)로 이동 · 화면을 눌러 조작 · 모바일 지원',
     src:'games/gwanakmonster.html',
     ready:true,
@@ -1296,6 +1452,17 @@ const GAMES=[
       <g transform="translate(236 46)"><circle r="20" fill="#9ad35a" stroke="#4f8a2e" stroke-width="3"/><circle cx="-6" cy="-2" r="3" fill="#1d2b32"/><circle cx="6" cy="-2" r="3" fill="#1d2b32"/><path d="M-4 -20q2-10 8 -10" stroke="#4f8a2e" stroke-width="3" fill="none"/></g>
       <g transform="translate(62 108)"><circle r="12" fill="#e9453d" stroke="#fff" stroke-width="3"/><path d="M-12 0H12" stroke="#fff" stroke-width="3"/><circle r="4" fill="#fff"/></g>
     </svg>`
+  },
+  {
+    id:'enhancedchess',
+    tags:['보드','전략','2인용'],
+    label:'new', labelDate:'2026-12-13',
+    title:'강화체스', hanja:'',
+    desc:'판마다 무작위로 "강화카드" 한 장이 발동하는 체스. 몽골리안 갬빗·광마·아토믹체스처럼 기물의 행마법과 규칙이 통째로 바뀌어요. 컴퓨터와 대결하며 3D 체스판을 돌려 볼 수 있어요. made by 조승희',
+    keys:'기물을 눌러 이동 · 판을 끌어 돌리기 · 강화카드는 로비에서 확인 · 한 수 25초',
+    src:'games/enhancedchess.html',
+    ready:true,
+    thumb:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ecbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2540"/><stop offset="1" stop-color="#1a1630"/></linearGradient></defs><rect width="320" height="180" fill="url(#ecbg)"/><g fill="#3a3358" opacity=".8"><rect x="0" y="0" width="40" height="40"/><rect x="80" y="0" width="40" height="40"/><rect x="160" y="0" width="40" height="40"/><rect x="240" y="0" width="40" height="40"/><rect x="40" y="40" width="40" height="40"/><rect x="120" y="40" width="40" height="40"/><rect x="200" y="40" width="40" height="40"/><rect x="280" y="40" width="40" height="40"/><rect x="0" y="80" width="40" height="40"/><rect x="80" y="80" width="40" height="40"/><rect x="160" y="80" width="40" height="40"/><rect x="240" y="80" width="40" height="40"/><rect x="40" y="120" width="40" height="40"/><rect x="120" y="120" width="40" height="40"/><rect x="200" y="120" width="40" height="40"/><rect x="280" y="120" width="40" height="40"/></g><text x="90" y="118" font-size="84" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="2">♞</text><text x="215" y="108" font-size="70" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="2">♛</text><g transform="translate(250 22) rotate(10)"><rect width="46" height="68" rx="6" fill="#1b1245" stroke="#ffd166" stroke-width="3"/><text x="23" y="42" font-size="30" text-anchor="middle" fill="#ffd166">★</text></g></svg>`
   },
   {
     id:'shadowdash',
@@ -1326,7 +1493,20 @@ const $=id=>document.getElementById(id);
 const grid=$('grid'),stage=$('stage'),frame=$('frame');
 let current=null;
 let lastId=null;
-let blocked={}; /* 관리자가 일시 차단한 게임 id → 1 */
+let blocked={}; /* 관리자가 일시 차단한 게임 id → true(무제한) | {m:'range',a,b}(기간) | {m:'daily',a,b,d}(매일 시간대) */
+const blkTm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?+m[1]*60+ +m[2]:0;};
+function blkNow(id){
+  const sp=blocked[id];if(!sp)return false;if(sp===true||sp===1)return true;
+  const n=REST.now();
+  if(sp.m==='range')return n>=sp.a&&n<sp.b;
+  if(sp.m==='daily'){
+    const k=new Date(n+9*36e5),day=k.getUTCDay(),m=k.getUTCHours()*60+k.getUTCMinutes(),a=blkTm(sp.a),b=blkTm(sp.b),dd=String(sp.d==null?'0123456':sp.d);
+    if(a<b)return dd.includes(day)&&m>=a&&m<b;
+    if(a>b)return (m>=a&&dd.includes(day))||(m<b&&dd.includes((day+6)%7)); /* 밤을 넘기는 시간대 */
+    return false;
+  }
+  return false;
+}
 const ADMIN_EMAIL='herjungjinmen@gmail.com'; /* 관리자 계정(화면 표시용) — 실제 권한은 Firebase 규칙이 같은 이메일로 검사해요 */
 const isAdmin=()=>!!me&&String(me.email||'').toLowerCase()===ADMIN_EMAIL;
 try{lastId=localStorage.getItem('lobby-last');}catch(e){}
@@ -1389,12 +1569,27 @@ $('themeBtn').addEventListener('click',()=>{
 });
 paintThemeBtn();
 
-/* ---------- 공지 · 패치노트 ---------- */
-(function renderNotices(){
-  const box=$('notes'),more=$('noteMore'),now=Date.now();
-  const list=NOTICES.map((n,i)=>({n,i}))
-    .sort((a,b)=>(!!b.n.pin-!!a.n.pin)||String(b.n.date||'').localeCompare(String(a.n.date||''))||a.i-b.i).map(x=>x.n);
-  if(!list.length){box.innerHTML='<div class="hot-empty">아직 등록된 공지가 없어요.</div>';return;}
+/* ---------- 공지 · 패치노트 ----------
+   위의 NOTICES(파일에 적은 글) + Firebase config/notices(관리자가 화면에서 쓴·고친 글)를 합쳐서 보여줘요.
+   관리자가 고친 글은 같은 글(날짜+제목이 같은 것)을 덮어쓰고, 삭제한 글은 숨겨져요. */
+let remoteNotes={},noteSig='[]';
+const h32=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36);};
+const nkey=n=>'s'+h32(String(n.date||'')+'|'+String(n.title||''));
+const remoteToN=r=>({date:r.date||'',tag:r.tag||'공지',title:r.title||'',version:r.version||'',pin:!!r.pin,body:String(r.body||'').split('\n')});
+function allNotices(){
+  const out=[],used={};
+  NOTICES.forEach((n,i)=>{const k=nkey(n),r=remoteNotes[k];used[k]=1;if(r&&r.del)return;
+    out.push(Object.assign({},r?remoteToN(r):n,{_k:k,_static:true,_edited:!!r,_i:i}));});
+  Object.keys(remoteNotes).forEach(k=>{if(used[k])return;const r=remoteNotes[k];if(!r||r.del||!r.title)return;out.push(Object.assign(remoteToN(r),{_k:k,_i:-1}));});
+  return out;
+}
+let seenN=null;
+function renderNotices(){
+  const box=$('notes'),more=$('noteMore'),now=Date.now(),adm=isAdmin();
+  $('noteNew').hidden=!adm;
+  const list=allNotices().sort((a,b)=>(!!b.pin-!!a.pin)||String(b.date||'').localeCompare(String(a.date||''))||(a._i-b._i));
+  box.innerHTML='';
+  if(!list.length){box.innerHTML='<div class="hot-empty">아직 등록된 공지가 없어요.</div>';more.hidden=true;return;}
   const isNew=n=>{const t=Date.parse(n.date);return !isNaN(t)&&now-t>=-864e5&&now-t<(NOTICE_NEW_DAYS+1)*864e5;};
   const bodyHTML=b=>{
     const lines=(Array.isArray(b)?b:String(b||'').split('\n')).map(s=>String(s).trim()).filter(Boolean);
@@ -1406,8 +1601,8 @@ paintThemeBtn();
     return out+(open?'</ul>':'');
   };
   const nid=n=>String(n.date||'')+'|'+String(n.title||'');
-  let seenN=null;try{seenN=JSON.parse(localStorage.getItem('lobby-notice-seen'));}catch(e){}
-  if(!Array.isArray(seenN)){seenN=list.map(nid);try{localStorage.setItem('lobby-notice-seen',JSON.stringify(seenN));}catch(e){}} /* 처음 방문이면 기존 공지는 읽은 걸로 */
+  if(!seenN){try{seenN=JSON.parse(localStorage.getItem('lobby-notice-seen'));}catch(e){}
+    if(!Array.isArray(seenN)){seenN=list.map(nid);try{localStorage.setItem('lobby-notice-seen',JSON.stringify(seenN));}catch(e){}}} /* 처음 방문이면 기존 공지는 읽은 걸로 */
   const unread=()=>list.filter(n=>!seenN.includes(nid(n))).length;
   const paintCnt=()=>{const u=unread();$('boardCnt').textContent='총 '+list.length+'건'+(u?' · 안 읽은 공지 '+u:'');};
   paintCnt();
@@ -1415,12 +1610,14 @@ paintThemeBtn();
     const tag=n.tag||'공지',d=document.createElement('details');
     const isUn=!seenN.includes(nid(n));
     d.className='note'+(n.pin?' pinned':'');if(k===0)d.open=true;if(k>=NOTICE_VISIBLE){d.hidden=true;d.dataset.extra='1';}
+    d.dataset.k=n._k;
     d.innerHTML=`<summary><span class="ntag" data-t="${esc(tag)}">${esc(tag)}</span>`+
       (isUn?'<span class="udot" title="안 읽은 공지"></span>':'')+(n.pin?'<span class="npin">고정</span>':'')+(isNew(n)?'<span class="nnew">NEW</span>':'')+
       `<span class="ntitle">${esc(n.title||'')}</span>`+
       (n.version?`<span class="nver">${esc(n.version)}</span>`:'')+
-      (n.date?`<span class="ndate">${esc(n.date)}</span>`:'')+`</summary>`+
-      `<div class="nbody">${bodyHTML(n.body)}</div>`;
+      (n.date?`<span class="ndate">${esc(n.date)}</span>`:'')+(adm&&n._edited?'<span class="nedit">(수정됨)</span>':'')+`</summary>`+
+      `<div class="nbody">${bodyHTML(n.body)}</div>`+
+      (adm?`<div class="nadm"><button type="button" data-ned="${esc(n._k)}">✏ 수정</button><button type="button" data-ndel="${esc(n._k)}">🗑 삭제</button>${n._edited?'<button type="button" data-nrev="'+esc(n._k)+'">↩ 원래대로</button>':''}</div>`:'');
     d.addEventListener('toggle',()=>{
       if(!d.open||seenN.includes(nid(n)))return;
       seenN.push(nid(n));try{localStorage.setItem('lobby-notice-seen',JSON.stringify(seenN.slice(-200)));}catch(e){}
@@ -1430,16 +1627,77 @@ paintThemeBtn();
   });
   const extra=box.querySelectorAll('[data-extra]');
   if(extra.length){
-    let expanded=false;
-    const paint=()=>{more.textContent=expanded?'접기':'이전 공지 '+extra.length+'개 더보기';};
+    let expanded=!!more.dataset.exp;
+    const paint=()=>{extra.forEach(e=>{e.hidden=!expanded;});more.textContent=expanded?'접기':'이전 공지 '+extra.length+'개 더보기';};
     more.hidden=false;paint();
-    more.addEventListener('click',()=>{expanded=!expanded;extra.forEach(e=>{e.hidden=!expanded;});paint();});
+    more.onclick=()=>{expanded=!expanded;more.dataset.exp=expanded?'1':'';paint();};
+  }else more.hidden=true;
+}
+window.noteRerender=renderNotices;
+async function loadNotices(){
+  if(DEMO||!FIREBASE_URL)return;
+  try{
+    const r=await fetch(FIREBASE_URL+'/config/notices.json',{cache:'no-store'});if(!r.ok)throw 0;
+    const d=await r.json()||{},sig=JSON.stringify(d);
+    if(sig!==noteSig){noteSig=sig;remoteNotes=d;if(!document.querySelector('#noteDlg[open]'))renderNotices();}
+  }catch(e){}
+}
+/* 관리자: 공지 쓰기 · 고치기 · 지우기 */
+const noteDlg=$('noteDlg');let noteEditKey=null;
+function openNoteEditor(key){
+  if(!isAdmin()||typeof noteDlg.showModal!=='function')return;
+  noteEditKey=key||null;
+  const n=key?allNotices().find(x=>x._k===key):null;
+  $('noteDlgTitle').textContent=n?'공지 고치기':'공지 쓰기';
+  $('ndTag').value=n?(['패치','공지','이벤트','점검'].includes(n.tag)?n.tag:'공지'):'패치';
+  $('ndDate').value=n?n.date:new Date(REST.now()+9*36e5).toISOString().slice(0,10);
+  $('ndVer').value=n?n.version||'':'';$('ndTitle').value=n?n.title:'';
+  $('ndBody').value=n?(Array.isArray(n.body)?n.body:[]).join('\n'):'';
+  $('ndPin').checked=!!(n&&n.pin);$('ndMsg').textContent='';noteDlg.showModal();
+}
+$('noteNew').addEventListener('click',()=>openNoteEditor(null));
+$('ndCancel').addEventListener('click',()=>noteDlg.close());
+async function noteWrite(key,rec){ /* rec===null → 지우기(원래대로) */
+  if(!DEMO){
+    const t=await me.getToken();
+    const r=await fetch(`${FIREBASE_URL}/config/notices/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(t)}`,{method:rec?'PUT':'DELETE',body:rec?JSON.stringify(rec):undefined});
+    if(!r.ok)throw r.status;
   }
-})();
+  if(rec)remoteNotes[key]=rec;else delete remoteNotes[key];
+  noteSig=JSON.stringify(remoteNotes);renderNotices();
+}
+$('ndSave').addEventListener('click',async()=>{
+  if(!isAdmin())return;
+  const title=$('ndTitle').value.trim(),date=$('ndDate').value,body=$('ndBody').value.replace(/\r/g,'').trim();
+  if(!title){$('ndMsg').textContent='제목을 적어 주세요.';return;}
+  if(!/^\d{4}-\d\d-\d\d$/.test(date)){$('ndMsg').textContent='날짜를 골라 주세요.';return;}
+  if(!body){$('ndMsg').textContent='본문을 적어 주세요.';return;}
+  const rec={date,tag:$('ndTag').value,title,body};
+  const v=$('ndVer').value.trim();if(v)rec.version=v;if($('ndPin').checked)rec.pin=true;
+  const key=noteEditKey||('x'+Date.now().toString(36));
+  $('ndMsg').textContent='저장 중…';
+  try{await noteWrite(key,rec);noteDlg.close();}
+  catch(e){$('ndMsg').textContent=(e===401||e===403)?'저장하지 못했어요. (Firebase 규칙에 config/notices 를 추가했는지 확인해 주세요)':'저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';}
+});
+$('notes').addEventListener('click',async e=>{
+  if(!isAdmin())return;
+  const ed=e.target.closest('[data-ned]'),dl=e.target.closest('[data-ndel]'),rv=e.target.closest('[data-nrev]');
+  try{
+    if(ed){openNoteEditor(ed.dataset.ned);}
+    else if(dl){
+      const k=dl.dataset.ndel,n=allNotices().find(x=>x._k===k);if(!n||!confirm('"'+n.title+'" 공지를 삭제할까요?'))return;
+      await noteWrite(k,n._static?{del:true}:null);
+    }else if(rv){
+      if(!confirm('고친 내용을 버리고 파일에 적힌 원래 공지로 되돌릴까요?'))return;
+      await noteWrite(rv.dataset.nrev,null);
+    }
+  }catch(err){alert('처리하지 못했어요. (Firebase 규칙을 확인해 주세요)');}
+});
 
 /* ---------- 게임 열기 / 닫기 ---------- */
 function openGame(g){
-  if(blocked[g.id]&&!isAdmin()){alert('운영자가 잠시 막아 둔 게임이에요. 나중에 다시 와 주세요.');return;}
+  if(REST.active()&&!isAdmin()){if(window.restApply)restApply();return;} /* 쉬는 시간에는 어떤 경로로도 게임을 못 열어요 */
+  if(blkNow(g.id)&&!isAdmin()){alert('운영자가 잠시 막아 둔 게임이에요. 나중에 다시 와 주세요.');return;}
   if(g.href){ /* 외부 사이트로 연결되는 게임: 새 탭에서 열어요(로비와 분리돼 더 안전) */
     const a=document.createElement('a');a.href=g.href;a.target='_blank';a.rel='noopener noreferrer';
     document.body.appendChild(a);a.click();a.remove();
@@ -1492,7 +1750,7 @@ const ITEMS=[
   },
   {
     id:'koreanquiz',
-    label:'new', labelDate:'2026-12-01',
+    label:'update', labelDate:'2026-12-13',
     title:'서일오쌤의 국어 차력 퀴즈',
     desc:'중2-2 기말고사 국어(미래엔) 범위를 퀴즈로 풀어 보며 대비하는 시험 대비 게임. 난이도와 시험 범위를 고르고, 틀리면 선생님 캐릭터가 해설해 줘요. 학생이 만든 게임이라 문제와 해설이 실제 선생님이 출제하거나 말한 내용은 아니에요.',
     keys:'난이도·범위 고르기 · 보기를 눌러 답 고르기',
@@ -1509,10 +1767,19 @@ const ITEMS=[
     thumb:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#cfe4ef"/><g fill="#efe8d6" stroke="#b9ad8c" stroke-width="2"><path d="M30 60q20-30 60-20t40 30-20 30-50 10-30-50z"/><path d="M150 50q30-20 70-10t40 30-30 20-50-5-30-35z"/><path d="M110 120q30-10 50 10t-10 30-40 0-10-40z"/><path d="M230 110q30-10 50 5t10 30-40 10-20-45z"/></g><g fill="#b4572b"><circle cx="70" cy="62" r="5"/></g><g fill="#3b4cca"><circle cx="196" cy="58" r="5"/></g><g fill="#b3263e"><circle cx="262" cy="124" r="5"/></g><rect x="0" y="0" width="64" height="180" fill="#20243a" opacity=".0"/><text x="160" y="164" text-anchor="middle" font-size="16" font-weight="800" fill="#20243a">세계사 한눈에 보기</text></svg>`
   },
   {
+    id:'moralnote',
+    label:'new', labelDate:'2026-12-13',
+    title:'도덕 2학기 기말고사 그림 노트',
+    desc:'정의로운 사회, 국가와 시민, 세계시민, 과학 기술, 동서양의 자연관까지 도덕 Ⅲ·Ⅳ단원을 그림과 체험으로 정리했어요. 정답을 가리는 빈칸 모드와 20문제 확인 퀴즈가 있어요.',
+    keys:'위 메뉴로 단원 이동 · 빈칸 모드로 외우기 · 체험 눌러 보기 · 퀴즈 풀기',
+    src:'etc/moralnote.html',
+    thumb:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#f6f7fb"/><rect width="320" height="70" fill="#4659d6"/><text x="160" y="42" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">⚖️ 도덕 기말 그림 노트</text><g font-size="12" font-weight="700" text-anchor="middle"><rect x="18" y="88" width="88" height="28" rx="14" fill="#eef0fb"/><text x="62" y="107" fill="#1f2a44">정의로운 사회</text><rect x="116" y="88" width="88" height="28" rx="14" fill="#eef0fb"/><text x="160" y="107" fill="#1f2a44">국가와 시민</text><rect x="214" y="88" width="88" height="28" rx="14" fill="#eef0fb"/><text x="258" y="107" fill="#1f2a44">자연과 관계</text></g><rect x="18" y="130" width="284" height="34" rx="10" fill="#fff7dc"/><text x="160" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2a44">✏️ 빈칸 모드 · 퀴즈 20문제</text></svg>`
+  },
+  {
     id:'science',
-    label:'new', labelDate:'2026-12-06',
+    label:'update', labelDate:'2026-12-13',
     title:'과학 2-2 기말고사 한눈에 보기',
-    desc:'호흡과 배설 · 지권의 변화 · 전기와 자기를 그림과 움직이는 모형으로 정리하고 퀴즈 24문제로 확인하는 과학 시험 대비 자료. 선생님 학습지에 별표 친 곳을 먼저 모아 놨어요. made by 윤준우',
+    desc:'호흡과 배설 · 지권의 변화 · 전기와 자기를 그림과 움직이는 모형으로 정리하고 퀴즈 24문제로 확인하는 과학 시험 대비 자료. 선생님 학습지에 별표 친 곳을 먼저 모아 놨어요.',
     keys:'단원 메뉴로 이동 · 그림을 눌러 보기 · 퀴즈 풀기',
     src:'etc/science.html',
     thumb:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="scg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e3a8a"/><stop offset=".6" stop-color="#7c3aed"/><stop offset="1" stop-color="#e5484d"/></linearGradient></defs><rect width="320" height="180" fill="#f3f6fb"/><rect width="320" height="62" fill="url(#scg)"/><text x="160" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">🔬 과학 2-2 기말고사</text><g font-size="13" font-weight="700"><rect x="20" y="82" width="86" height="30" rx="15" fill="#e5484d"/><text x="63" y="102" text-anchor="middle" fill="#fff">호흡·배설</text><rect x="117" y="82" width="86" height="30" rx="15" fill="#b7791f"/><text x="160" y="102" text-anchor="middle" fill="#fff">지권</text><rect x="214" y="82" width="86" height="30" rx="15" fill="#2563eb"/><text x="257" y="102" text-anchor="middle" fill="#fff">전기·자기</text></g><rect x="20" y="126" width="280" height="36" rx="10" fill="#fff" stroke="#e5e7eb"/><text x="160" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">📝 퀴즈 24문제</text></svg>`
@@ -1541,17 +1808,19 @@ function openItem(g){
   stage.classList.add('on','etc');document.body.style.overflow='hidden';
 }
 $('newtab').addEventListener('click',()=>{if(!current)return;const a=document.createElement('a');a.href=current.src;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();});
-const VIEWS={game:'gameView',etc:'etcView',qa:'qaView'},VIEW_TITLE={game:'게임 로비',etc:'기타 로비',qa:'문의소'};
-const hashView=()=>({'#etc':'etc','#qa':'qa'}[location.hash]||'game');
+const VIEWS={game:'gameView',etc:'etcView',qa:'qaView',talk:'talkView'},VIEW_TITLE={game:'게임 로비',etc:'기타 로비',qa:'문의소',talk:'소통 공간'};
+const hashView=()=>({'#etc':'etc','#qa':'qa','#talk':'talk'}[location.hash]||'game');
 function showView(v){
   if(!VIEWS[v])v='game';
   for(const k in VIEWS)$(VIEWS[k]).classList.toggle('off',k!==v);
+  document.body.classList.toggle('in-talk',v==='talk');
   document.querySelectorAll('.lobnav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title=VIEW_TITLE[v];
   if(v==='qa'&&typeof qaOpen==='function')qaOpen();
+  if(v==='talk'&&typeof talkOpen==='function')talkOpen();
   if(window.restApply)window.restApply();
 }
-document.querySelectorAll('.lobnav a').forEach(a=>a.addEventListener('click',e=>{
+document.querySelectorAll('a[data-v]').forEach(a=>a.addEventListener('click',e=>{
   e.preventDefault();const v=a.dataset.v;
   try{history.replaceState(null,'',v==='game'?location.pathname+location.search:'#'+v);}catch(x){}
   showView(v);scrollTo(0,0);
@@ -1686,7 +1955,7 @@ let me=null,mine={},authApi=null;
 const authbar=$('authbar');
 const G_ICON='<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 function renderAuth(msg){
-  setTimeout(()=>{try{qaGateUI();qaRender();applyBlocked();}catch(e){}},0);
+  window.__restAdmin=isAdmin();REST.paint();setTimeout(()=>{try{qaGateUI();qaRender();applyBlocked();if(window.talkRender)talkRender();if(window.pinRender)pinRender();if(window.noteRerender)noteRerender();}catch(e){}},0);
   if(!authApi){authbar.hidden=true;return;}
   authbar.hidden=false;
   if(me){
@@ -2128,8 +2397,8 @@ function paintContinue(){
 }
 btnContinue.addEventListener('click',()=>{const lg=GAMES.find(g=>g.id===lget('lobby-last')&&g.ready);if(lg)openGame(lg);});
 $('btnRandom').addEventListener('click',()=>{
-  let pool=GAMES.filter(g=>g.ready&&(!blocked[g.id]||isAdmin())&&!(grid.querySelector(`[data-id="${g.id}"]`)||{}).hidden);
-  if(!pool.length)pool=GAMES.filter(g=>g.ready&&(!blocked[g.id]||isAdmin()));
+  let pool=GAMES.filter(g=>g.ready&&(!blkNow(g.id)||isAdmin())&&!(grid.querySelector(`[data-id="${g.id}"]`)||{}).hidden);
+  if(!pool.length)pool=GAMES.filter(g=>g.ready&&(!blkNow(g.id)||isAdmin()));
   if(pool.length>1&&current)pool=pool.filter(g=>g!==current);
   const lg=lget('lobby-last');
   const alt=pool.filter(g=>g.id!==lg);if(alt.length)pool=alt; /* 방금 한 게임은 되도록 피해요 */
@@ -2280,6 +2549,7 @@ $('qaList').addEventListener('click',async e=>{
   }catch(err){qaSay((err===401||err===403)?'답변을 저장하지 못했어요. (Firebase 규칙에 reply 항목을 추가했는지 확인해 주세요)':'답변을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.','err');}
 });
 async function qaLoad(){
+  pinLoad();
   if(DEMO||!FIREBASE_URL){qaLoaded=true;qaRender();return;}
   try{
     const r=await fetch(`${FIREBASE_URL}/feedback.json?orderBy=%22t%22&limitToLast=${QA_LIMIT}`,{cache:'no-store'});
@@ -2325,25 +2595,163 @@ function qaOpen(){
   clearInterval(qaTimer);qaTimer=setInterval(()=>{if(!document.hidden&&!$('qaView').classList.contains('off'))qaLoad();},QA_REFRESH_MS);
 }
 
+/* ---------- 관리자 고정글 (문의소 · 소통 공간 맨 위) ----------
+   Firebase config/pins/{qa|talk} = {text,t}. 읽기는 누구나, 쓰기는 관리자 이메일만(규칙). */
+let pins={};
+const PIN_BOXES={qa:'pinQa',talk:'pinTalk'};
+function pinRender(){
+  const adm=isAdmin();
+  for(const b in PIN_BOXES){
+    const box=$(PIN_BOXES[b]);if(!box||box.dataset.editing)continue;
+    const p=pins[b];
+    if(!p&&!adm){box.hidden=true;box.innerHTML='';continue;}
+    box.hidden=false;box.classList.toggle('pin-empty',!p);
+    if(!p){box.innerHTML='<div class="pin-h"><b>📌 고정글</b><span>아직 없어요</span><span class="pin-adm"><button type="button" data-pw="'+b+'">고정글 쓰기</button></span></div>';continue;}
+    box.innerHTML='<div class="pin-h"><b>📌 운영자 고정글</b><span>'+qaAgo(+p.t||Date.now())+'</span>'+(adm?'<span class="pin-adm"><button type="button" data-pw="'+b+'">수정</button><button type="button" data-pd="'+b+'">내리기</button></span>':'')+'</div><p class="pin-t">'+esc(p.text)+'</p>';
+  }
+}
+window.pinRender=pinRender;
+async function pinLoad(){
+  if(DEMO||!FIREBASE_URL){pinRender();return;}
+  try{
+    const r=await fetch(FIREBASE_URL+'/config/pins.json',{cache:'no-store'});if(!r.ok)throw 0;
+    const d=await r.json()||{};pins={};
+    for(const b in PIN_BOXES){const v=d[b];if(v&&typeof v.text==='string'&&v.text)pins[b]=v;}
+    pinRender();
+  }catch(e){}
+}
+async function pinWrite(b,rec){
+  if(!DEMO){
+    const t=await me.getToken();
+    const r=await fetch(`${FIREBASE_URL}/config/pins/${b}.json?auth=${encodeURIComponent(t)}`,{method:rec?'PUT':'DELETE',body:rec?JSON.stringify(rec):undefined});
+    if(!r.ok)throw r.status;
+  }
+  if(rec)pins[b]=rec;else delete pins[b];
+}
+for(const b in PIN_BOXES)$(PIN_BOXES[b]).addEventListener('click',async e=>{
+  if(!isAdmin())return;
+  const box=e.currentTarget,w=e.target.closest('[data-pw]'),d=e.target.closest('[data-pd]'),sv=e.target.closest('[data-psave]'),cn=e.target.closest('[data-pcancel]');
+  try{
+    if(w){
+      box.dataset.editing='1';
+      box.innerHTML='<div class="pin-h"><b>📌 고정글 쓰기</b></div><textarea maxlength="800" placeholder="맨 위에 고정할 글 (최대 800자)"></textarea><div class="pin-bt"><button type="button" data-pcancel>취소</button><button type="button" class="primary" data-psave>저장</button></div>';
+      const ta=box.querySelector('textarea');ta.value=pins[b]?pins[b].text:'';ta.focus();
+    }else if(cn){delete box.dataset.editing;pinRender();}
+    else if(sv){
+      const text=box.querySelector('textarea').value.trim();if(!text)return;
+      await pinWrite(b,{text:text.slice(0,800),t:Date.now()});delete box.dataset.editing;pinRender();
+    }else if(d){
+      if(!confirm('고정글을 내릴까요?'))return;await pinWrite(b,null);pinRender();
+    }
+  }catch(err){alert('저장하지 못했어요. (Firebase 규칙에 config/pins 를 추가했는지 확인해 주세요)');}
+});
+
+/* ---------- 소통 공간 (후기 · 공략 · 꿀팁 · 기타) ----------
+   Firebase  talk/{푸시ID} = {uid,game,cat,name,text,t,del?}  — 게임을 고르거나(game) 자유 게시판('free')으로 써요. */
+const TALK_MAX=500,TALK_CATS=[['review','후기'],['guide','공략'],['tip','꿀팁'],['etc','기타']];
+const talkCatName=c=>(TALK_CATS.find(x=>x[0]===c)||['','기타'])[1];
+let talkPosts=[],talkTimer=null,talkLoaded=false,talkCat='';
+const talkGameTitle=id=>id==='free'?'자유 게시판':qaTitle(id);
+(function talkInit(){
+  const opts=qaGames().map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');
+  $('talkGame').innerHTML='<option value="free" selected>🗣 자유 게시판 (게임 선택 안 함)</option>'+opts;
+  $('talkFilter').innerHTML='<option value="">전체 게임</option><option value="free">자유 게시판</option>'+opts;
+  $('talkChips').innerHTML=[['','전체']].concat(TALK_CATS).map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===''}">${c[1]}</button>`).join('');
+  $('talkChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;talkCat=b.dataset.c;$('talkChips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));talkRender();});
+  $('talkFilter').addEventListener('change',talkRender);
+  $('talkText').addEventListener('input',()=>{$('talkCnt').textContent=$('talkText').value.length+' / '+TALK_MAX;});
+  $('talkForm').addEventListener('submit',talkSubmit);
+})();
+function talkSay(t,k){const m=$('talkMsg');m.textContent=t;m.className='qa-msg'+(k?' '+k:'');}
+function talkRender(){
+  const f=$('talkFilter').value,box=$('talkList');
+  const list=talkPosts.filter(p=>(!f||p.game===f)&&(!talkCat||p.cat===talkCat));
+  if(!list.length){box.innerHTML='<div class="qa-empty">'+(talkLoaded||DEMO||!FIREBASE_URL?(f||talkCat?'조건에 맞는 글이 아직 없어요.':'아직 올라온 글이 없어요. 첫 글을 남겨 보세요!'):'불러오는 중…')+'</div>';return;}
+  box.innerHTML=list.map(p=>{
+    const bad=p.del==='banned'||qaHasBanned(p.text),nm=qaHasBanned(p.name)?'익명':p.name;
+    return `<article class="qa-item${bad?' qa-removed':''}" data-id="${esc(p.id)}"><div class="qa-meta"><span class="tk-cat" data-c="${esc(p.cat)}">${esc(talkCatName(p.cat))}</span><span class="qa-tag">${esc(talkGameTitle(p.game))}</span><b>${esc(nm)}</b><span>${qaAgo(p.t)}</span>${me&&(p.uid===me.uid||isAdmin())?'<button type="button" class="qa-del" data-tdel="'+esc(p.id)+'">'+(p.uid===me.uid?'삭제':'삭제(관리자)')+'</button>':''}</div><p class="qa-text">${bad?esc(QA_DEL_TEXT):esc(p.text)}</p></article>`;}).join('');
+}
+window.talkRender=talkRender;
+$('talkList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tdel]');if(!b||!me)return;
+  if(!confirm('이 글을 삭제할까요?'))return;
+  const id=b.dataset.tdel;
+  if(DEMO){talkPosts=talkPosts.filter(p=>p.id!==id);talkRender();return;}
+  try{
+    const t=await me.getToken();
+    const r=await fetch(`${FIREBASE_URL}/talk/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(t)}`,{method:'DELETE'});
+    if(!r.ok)throw r.status;
+    talkPosts=talkPosts.filter(p=>p.id!==id);talkRender();
+  }catch(err){talkSay('삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.','err');}
+});
+async function talkLoad(){
+  pinLoad();
+  if(DEMO||!FIREBASE_URL){talkLoaded=true;talkRender();return;}
+  try{
+    const r=await fetch(`${FIREBASE_URL}/talk.json?orderBy=%22t%22&limitToLast=${QA_LIMIT}`,{cache:'no-store'});
+    if(!r.ok)throw r.status;
+    const d=await r.json()||{};
+    talkPosts=Object.keys(d).map(id=>Object.assign({id},d[id])).filter(p=>p&&typeof p.text==='string'&&p.t&&p.cat).sort((a,b)=>b.t-a.t);
+    talkLoaded=true;talkRender();
+  }catch(err){
+    console.warn('[소통 공간] 불러오기 실패 — Firebase 규칙에 talk 읽기가 허용돼 있는지 확인하세요');
+    if(!talkLoaded)$('talkList').innerHTML='<div class="qa-empty">글을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</div>';
+  }
+}
+async function talkSubmit(e){
+  e.preventDefault();
+  const cat=$('talkCat').value,game=$('talkGame').value||'free',text=$('talkText').value.trim();
+  if(!cat){talkSay('글 종류(후기·공략·꿀팁·기타)를 골라 주세요.','err');return;}
+  if(!text){talkSay('내용을 적어 주세요.','err');return;}
+  if(text.length>TALK_MAX){talkSay('글은 '+TALK_MAX+'자까지 쓸 수 있어요.','err');return;}
+  const last=+lget('lobby-talk-last')||0,wait=QA_COOLDOWN_MS-(Date.now()-last);
+  if(wait>0){talkSay(Math.ceil(wait/1000)+'초 뒤에 다시 올릴 수 있어요.','err');return;}
+  $('talkSend').disabled=true;
+  const banned=qaHasBanned(text);
+  const post={uid:me?me.uid:(DEMO?'demo':qaGuestId()),game,cat,name:me?rankName():(DEMO?'데모':qaGuestName()),text:banned?'(금지어 사용으로 삭제됨)':text,t:Date.now()};
+  if(banned)post.del='banned';
+  try{
+    if(DEMO){talkPosts.unshift(Object.assign({id:'d'+Date.now()},post));}
+    else{
+      const t=me?await me.getToken():null;
+      const r=await fetch(`${FIREBASE_URL}/talk.json${t?'?auth='+encodeURIComponent(t):''}`,{method:'POST',body:JSON.stringify(post)});
+      if(!r.ok)throw r.status;
+      const j=await r.json();talkPosts.unshift(Object.assign({id:j.name},post));
+    }
+    try{localStorage.setItem('lobby-talk-last',String(Date.now()));}catch(x){}
+    $('talkText').value='';$('talkCnt').textContent='0 / '+TALK_MAX;
+    if(banned)talkSay('금지어가 들어 있어서 글이 삭제 처리되었어요. 서로 존중하는 말을 써 주세요.','err');else talkSay('글이 올라갔어요. 고마워요!','ok');
+    talkRender();
+  }catch(err){
+    talkSay(err===401||err===403?'글을 올리지 못했어요. (Firebase 규칙에 talk 항목이 있는지 확인해 주세요)':'글을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.','err');
+  }finally{$('talkSend').disabled=false;}
+}
+function talkOpen(){
+  if(!$('talkMsg').textContent)talkSay(me||DEMO?'':'로그인하지 않아도 게스트로 쓸 수 있어요. 로그인하면 내가 쓴 글을 삭제할 수 있어요.');
+  talkLoad();
+  clearInterval(talkTimer);talkTimer=setInterval(()=>{if(!document.hidden&&!$('talkView').classList.contains('off'))talkLoad();},QA_REFRESH_MS);
+}
+
 /* ---------- 관리자: 게임 일시 차단 ----------
    Firebase config/blocked/{게임id}=true 로 저장돼요. 읽기는 누구나, 쓰기는 관리자 이메일만(규칙). */
 function applyBlocked(){
   GAMES.forEach(g=>{
     const b=grid.querySelector(`[data-id="${g.id}"]`);if(!b)return;
-    const bl=!!blocked[g.id],dis=!g.ready||(bl&&!isAdmin());
+    const bl=blkNow(g.id),dis=!g.ready||(bl&&!isAdmin());
     b.disabled=dis;
     const pl=b.querySelector('.play');if(pl)pl.textContent=!g.ready?'준비 중':(bl?(isAdmin()?'플레이 (차단 중)':'일시 차단'):'플레이');
     let bd=b.querySelector('.badge.blk');
     if(bl&&!bd){bd=document.createElement('span');bd.className='badge blk';bd.textContent='일시 차단';b.appendChild(bd);}
     else if(!bl&&bd)bd.remove();
   });
-  if(current&&GAMES.includes(current)&&blocked[current.id]&&!isAdmin()){closeGame();alert('운영자가 이 게임을 잠시 막았어요.');}
+  if(current&&GAMES.includes(current)&&blkNow(current.id)&&!isAdmin()){closeGame();alert('운영자가 이 게임을 잠시 막았어요.');}
 }
 async function loadBlocked(){
   if(DEMO||!FIREBASE_URL)return;
+  loadNotices();
   try{
     const r=await fetch(FIREBASE_URL+'/config/blocked.json',{cache:'no-store'});if(!r.ok)throw 0;
-    const d=await r.json()||{};blocked={};for(const k in d)if(d[k]===true)blocked[k]=1;
+    const d=await r.json()||{};blocked={};for(const k in d){const v=d[k];if(v===true||(v&&typeof v==='object'&&(v.m==='range'||v.m==='daily')))blocked[k]=v;}
     applyBlocked();
   }catch(e){}
   try{ /* 관리자가 '전체 새로고침'을 누르면 값이 바뀌어요 → 열려 있는 모든 화면이 새로고침돼요 */
@@ -2355,13 +2763,28 @@ async function loadBlocked(){
 }
 let reloadBase;
 loadBlocked();setInterval(()=>{if(!document.hidden)loadBlocked();},15000);
+setInterval(()=>{try{applyBlocked();}catch(e){}},5000); /* 시간대 차단은 시간이 지나면 저절로 걸리고 풀려요 */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBlocked();});
 const admDlg=$('admDlg');
+const kstLocal=ms=>new Date(ms+9*36e5).toISOString().slice(0,16);
+const kstParse=v=>v?Date.parse(v+':00+09:00'):NaN;
+function admRowHTML(g){
+  const sp=blocked[g.id],m=!sp?'off':(sp===true?'always':sp.m);
+  const dd=sp&&sp.m==='daily'?String(sp.d==null?'0123456':sp.d):'12345';
+  const days=['일','월','화','수','목','금','토'].map((n,k)=>`<label><input type="checkbox" data-d="${k}"${dd.includes(k)?' checked':''}>${n}</label>`).join('');
+  const r0=sp&&sp.m==='range'?kstLocal(sp.a):'',r1=sp&&sp.m==='range'?kstLocal(sp.b):'';
+  const d0=sp&&sp.m==='daily'?sp.a:'09:00',d1=sp&&sp.m==='daily'?sp.b:'10:00';
+  return `<div class="ad-row" data-gid="${esc(g.id)}" data-m="${m}"><div class="ad-top"><b>${esc(g.title)}</b><span><span class="ad-st${blkNow(g.id)?' on':''}">${blkNow(g.id)?'지금 차단 중':''}</span> <select data-mode aria-label="${esc(g.title)} 차단 방식">`+
+  [['off','차단 안 함'],['always','무제한 차단'],['range','기간 차단 (날짜·시간)'],['daily','매일 시간대 차단']].map(o=>`<option value="${o[0]}"${o[0]===m?' selected':''}>${o[1]}</option>`).join('')+
+  `</select></span></div><div class="ad-par ad-range"><input type="datetime-local" data-r0 value="${r0}"> ~ <input type="datetime-local" data-r1 value="${r1}"></div>`+
+  `<div class="ad-par ad-daily"><input type="time" data-d0 value="${d0}"> ~ <input type="time" data-d1 value="${d1}"><span class="ad-days">${days}</span></div></div>`;
+}
 function openAdmin(){
   if(!isAdmin()||typeof admDlg.showModal!=='function')return;
-  $('admList').innerHTML=GAMES.filter(g=>g.ready).map(g=>`<label><input type="checkbox" data-gid="${esc(g.id)}"${blocked[g.id]?' checked':''}> ${esc(g.title)}</label>`).join('');
+  $('admList').innerHTML=GAMES.filter(g=>g.ready).map(admRowHTML).join('');
   $('admMsg').textContent='';admDlg.showModal();
 }
+$('admList').addEventListener('change',e=>{const sel=e.target.closest('[data-mode]');if(sel)sel.closest('.ad-row').dataset.m=sel.value;});
 $('admReload').addEventListener('click',async()=>{
   if(!isAdmin()||!confirm('지금 접속 중인 모든 사람의 화면이 새로고침돼요. 게임 중이면 진행이 끊길 수 있어요. 계속할까요?'))return;
   const msg=$('admMsg');msg.textContent='보내는 중…';
@@ -2374,7 +2797,23 @@ $('admReload').addEventListener('click',async()=>{
 $('admClose').addEventListener('click',()=>admDlg.close());
 $('admSave').addEventListener('click',async()=>{
   if(!isAdmin())return;
-  const body={};admDlg.querySelectorAll('[data-gid]').forEach(c=>{body[c.dataset.gid]=c.checked?true:null;});
+  const body={},msg0=$('admMsg');let bad='';
+  admDlg.querySelectorAll('.ad-row').forEach(r=>{
+    const id=r.dataset.gid,m=r.querySelector('[data-mode]').value,t=(GAMES.find(g=>g.id===id)||{}).title||id;
+    if(m==='off')body[id]=null;
+    else if(m==='always')body[id]=true;
+    else if(m==='range'){
+      const a=kstParse(r.querySelector('[data-r0]').value),b=kstParse(r.querySelector('[data-r1]').value);
+      if(isNaN(a)||isNaN(b)||b<=a){bad=t+': 기간의 시작과 끝을 확인해 주세요.';return;}
+      body[id]={m:'range',a,b};
+    }else{
+      const a=r.querySelector('[data-d0]').value,b=r.querySelector('[data-d1]').value;
+      const d=[...r.querySelectorAll('[data-d]')].filter(c=>c.checked).map(c=>c.dataset.d).join('');
+      if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b)||a===b||!d){bad=t+': 시간대와 요일을 확인해 주세요.';return;}
+      body[id]={m:'daily',a,b,d};
+    }
+  });
+  if(bad){msg0.textContent=bad;return;}
   const msg=$('admMsg');msg.textContent='저장 중…';
   try{
     if(!DEMO){
@@ -2382,66 +2821,43 @@ $('admSave').addEventListener('click',async()=>{
       const r=await fetch(`${FIREBASE_URL}/config/blocked.json?auth=${encodeURIComponent(t)}`,{method:'PATCH',body:JSON.stringify(body)});
       if(!r.ok)throw r.status;
     }
-    blocked={};for(const k in body)if(body[k])blocked[k]=1;
+    blocked={};for(const k in body)if(body[k])blocked[k]=body[k];
     applyBlocked();msg.textContent='저장했어요.';setTimeout(()=>admDlg.close(),600);
   }catch(e){msg.textContent=(e===401||e===403)?'저장하지 못했어요. (Firebase 규칙에 config 항목을 추가했는지 확인해 주세요)':'저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';}
 });
+renderNotices();
 showView(hashView());
 </script>
 <script>
-/* ============================================================
-   쉬는 시간 접속 제한 — 한국 시간(KST) 기준
-   아래 REST_SLOTS 에서 시간을 바꾸세요.
-   from / to : 'HH:MM' (from 이상 ~ to 미만 동안 로비 접속 차단)
-   days      : (선택) 요일 제한. 0=일 1=월 2=화 3=수 4=목 5=금 6=토 — 없으면 REST_DAYS(평일)에 적용
-   ※ 브라우저(접속자 기기)의 시계를 기준으로 하는 간이 제한이라, 기기 시간을 바꾸면 우회할 수 있어요.
-   ============================================================ */
-const REST_ENABLED=true;
-const REST_DAYS=[1,2,3,4,5]; /* 제한을 적용하는 요일 — 주말(토·일)에는 열려 있어요 */
-const WEEKDAYS=[1,2,3,4,5]; /* 월~금 (주말은 제한 없음) */
-const REST_SLOTS=[
-  {from:'08:50',to:'09:00',days:WEEKDAYS},
-  {from:'09:45',to:'09:55',days:WEEKDAYS},
-  {from:'10:40',to:'10:50',days:WEEKDAYS},
-  {from:'11:35',to:'11:45',days:WEEKDAYS},
-  {from:'12:30',to:'13:20',days:WEEKDAYS},
-  {from:'14:05',to:'14:15',days:WEEKDAYS},
-  {from:'15:00',to:'15:10',days:[2,3]}, /* 화, 수만 */
-];
+/* 쉬는 시간 화면 갱신 — 설정과 판정은 <head> 의 window.REST 에 있어요 */
 (function(){
-  if(!REST_ENABLED)return;
-  const gate=document.getElementById('restGate');
-  const mins=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t);return +m[1]*60+ +m[2];};
-  const kst=()=>new Date(Date.now()+9*36e5); /* UTC 값을 읽으면 한국 시간 */
+  const gate=document.getElementById('restGate'),H=document.documentElement;
   const pad=n=>String(n).padStart(2,'0');
-  let hit=null;
-  /* 게임 로비 화면일 때만 차단 — 기타 로비·문의소는 항상 열려 있어요 */
   function apply(){
-    const blocked=!!hit&&(typeof hashView!=='function'||hashView()==='game');
-    if(!blocked){
-      if(gate.classList.contains('on')){gate.classList.remove('on');document.body.classList.remove('resting');}
-      return;
-    }
-    if(!gate.classList.contains('on')){
-      gate.classList.add('on');document.body.classList.add('resting');
+    const adm=typeof isAdmin==='function'&&isAdmin();
+    const on=!!REST.slot()&&!adm;
+    const gv=typeof hashView!=='function'||hashView()==='game';
+    H.classList.toggle('rest-on',on);H.classList.toggle('rest-game',on&&gv);
+    if(on&&gv){
       try{if(typeof stage!=='undefined'&&stage.classList.contains('on')&&!stage.classList.contains('etc')&&typeof closeGame==='function')closeGame();}catch(e){}
     }
   }
   window.restApply=apply;
   gate.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{
-    const a=document.querySelector('.lobnav a[data-v="'+b.dataset.go+'"]');if(a)a.click();
+    const a=document.querySelector('a[data-v="'+b.dataset.go+'"]');if(a)a.click();
   }));
-  function check(){
-    const d=kst(),day=d.getUTCDay(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();
-    hit=REST_SLOTS.find(x=>(x.days||REST_DAYS).includes(day)&&sec>=mins(x.from)*60&&sec<mins(x.to)*60)||null;
+  function tick(){
+    const hit=REST.slot();
     if(hit){
-      const left=mins(hit.to)*60-sec,m=Math.floor(left/60),r=left%60;
+      const sec=REST.sec(),left=REST.mins(hit.to)*60-sec,m=Math.floor(left/60),r=left%60;
       document.getElementById('restRange').textContent=hit.from+' ~ '+hit.to;
       document.getElementById('restLeft').textContent=m+'분 '+pad(r)+'초';
     }
     apply();
   }
-  check();setInterval(check,1000);
+  tick();setInterval(tick,1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){REST.sync();tick();}});
+  addEventListener('pageshow',()=>{REST.sync();tick();});
 })();
 </script>
 </body>
