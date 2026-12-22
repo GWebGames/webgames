@@ -405,6 +405,12 @@ footer .flinks a:hover{color:var(--foam)}
 #admDlg .ad-row[data-m=range] .ad-range,#admDlg .ad-row[data-m=daily] .ad-daily{display:flex}
 #admDlg .ad-days{display:flex;gap:4px;flex-wrap:wrap}
 #admDlg .ad-days label{padding:3px 8px;border:1px solid var(--line);border-radius:999px;font-size:.78rem;gap:4px}
+#admDlg .ad-lbl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:.82rem;color:var(--muted)}
+#admDlg .ad-lbl label{padding:3px 8px;border:1px solid var(--line);border-radius:999px;font-size:.76rem;gap:4px}
+#admDlg .ad-lbl input[type=date]{font:inherit;font-size:.8rem;color:var(--foam);background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+#admDlg .ad-lbl button{font:inherit;font-size:.76rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+#admDlg .ad-lbl.chg{outline:1px solid var(--gold);outline-offset:3px;border-radius:6px}
+#admDlg .ad-sec{margin:14px 0 4px;font-weight:700;font-size:.9rem;color:var(--foam)}
 #admDlg .ad-st{font-size:.74rem;color:var(--muted)}#admDlg .ad-st.on{color:var(--warn);font-weight:700}
 #admDlg .ad-msg{min-height:1.2em;margin:8px 0 0;font-size:.82rem;color:var(--muted)}
 #admDlg .ad-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
@@ -595,7 +601,7 @@ window.REST=(function(){
 
 <dialog id="profDlg" aria-labelledby="profTitle"><h3 id="profTitle">내 프로필</h3><div id="profBody"></div><div class="pf-close"><button type="button" id="profClose">닫기</button></div></dialog>
 
-<dialog id="admDlg" aria-labelledby="admTitle"><h3 id="admTitle">🛠 관리자 · 게임 일시 차단</h3><p class="ad-sub">게임마다 차단 방식을 고를 수 있어요. 시간은 모두 한국 시간(KST)이에요. 관리자는 차단 중에도, 쉬는 시간에도 게임을 열 수 있어요. 문의소·소통 글은 글마다 있는 "삭제" 버튼으로 지울 수 있어요.</p><div class="ad-list" id="admList"></div><p class="ad-msg" id="admMsg"></p><div class="ad-btns" style="justify-content:flex-start;margin-top:0"><button type="button" id="admReload">🔄 접속 중인 모두 새로고침</button></div><div class="ad-btns"><button type="button" id="admClose">닫기</button><button type="button" class="primary" id="admSave">저장</button></div></dialog>
+<dialog id="admDlg" aria-labelledby="admTitle"><h3 id="admTitle">🛠 관리자 · 게임 차단 · 라벨</h3><p class="ad-sub">게임마다 차단 방식을 고르고, NEW · UPDATE · BIG UPDATE · BETA 라벨을 붙이거나 뗄 수 있어요. 라벨을 새로 붙이면 오늘 날짜가 들어가고, 그날부터 3일 뒤에 저절로 사라져요(BETA는 안 사라져요). 날짜를 비우면 계속 떠요. ↩ 는 파일에 적힌 처음 상태로 돌려요. 시간은 모두 한국 시간(KST)이에요. 관리자는 차단 중에도, 쉬는 시간에도 게임을 열 수 있어요. 문의소·소통 글은 글마다 있는 "삭제" 버튼으로 지울 수 있어요.</p><div class="ad-list" id="admList"></div><div class="ad-sec">기타 로비 자료 라벨</div><div class="ad-list" id="admListEtc"></div><p class="ad-msg" id="admMsg"></p><div class="ad-btns" style="justify-content:flex-start;margin-top:0"><button type="button" id="admReload">🔄 접속 중인 모두 새로고침</button></div><div class="ad-btns"><button type="button" id="admClose">닫기</button><button type="button" class="primary" id="admSave">저장</button></div></dialog>
 
 <dialog id="noteDlg" aria-labelledby="noteDlgTitle"><h3 id="noteDlgTitle">공지 쓰기</h3>
 <div class="nd-row"><select id="ndTag" aria-label="분류"><option>패치</option><option>공지</option><option>이벤트</option><option>점검</option></select><input type="date" id="ndDate" aria-label="날짜"><input type="text" id="ndVer" class="grow" placeholder="버전 (선택) 예: v1.2" maxlength="20"></div>
@@ -647,6 +653,12 @@ window.REST=(function(){
     body:['## 추가','대결 모드에 상대 점수 표시','## 수정','일시정지 후 블록이 한 칸 내려가던 문제']},
    ============================================================ */
 const NOTICES=[
+  {date:'2026-12-22', tag:'패치', title:'게임 라벨을 운영자가 바꿀 수 있어요',
+   body:[
+     '## 추가',
+     '게임과 기타 로비 자료에 붙는 NEW · UPDATE · BIG UPDATE · BETA 라벨을 운영자가 관리 화면에서 붙이고 뗄 수 있게 되었어요.',
+     '라벨은 고른 날짜부터 3일 뒤에 저절로 사라져요. (BETA는 계속 떠요)'
+   ]},
   {date:'2026-12-13', tag:'공지', title:'신규 게임 · 도덕 자료 추가 · 업데이트',
    body:[
      '## 게임 로비',
@@ -2748,7 +2760,7 @@ function applyBlocked(){
 }
 async function loadBlocked(){
   if(DEMO||!FIREBASE_URL)return;
-  loadNotices();
+  loadNotices();loadLabels();
   try{
     const r=await fetch(FIREBASE_URL+'/config/blocked.json',{cache:'no-store'});if(!r.ok)throw 0;
     const d=await r.json()||{};blocked={};for(const k in d){const v=d[k];if(v===true||(v&&typeof v==='object'&&(v.m==='range'||v.m==='daily')))blocked[k]=v;}
@@ -2762,6 +2774,58 @@ async function loadBlocked(){
   }catch(e){}
 }
 let reloadBase;
+/* ---------- 관리자: 라벨(NEW·UPDATE·BIG UPDATE·BETA) ----------
+   Firebase config/labels/{id} = {l:'new,update', d:'YYYY-MM-DD'} 로 저장돼요. 값이 있으면 파일의 label/labelDate 대신 이걸 써요. (없으면 파일 값)
+   l 이 빈 문자열이면 "라벨 없음"으로 덮어쓰기예요. 게임(GAMES)과 기타 로비(ITEMS) 모두 id 로 찾아요. */
+const LBL_KEYS=['new','update','big_update','beta'];
+const ALLITEMS=()=>GAMES.concat(ITEMS);
+function lblNorm(v){
+  const raw=Array.isArray(v)?v:String(v||'').split(/[,|+]/),seen={};
+  return raw.map(x=>String(x).trim().toLowerCase().replace(/[\s-]+/g,'_')).map(k=>k==='beta_test'?'beta':k)
+    .filter(k=>LBL_KEYS.includes(k)&&!seen[k]&&(seen[k]=1)).sort((a,b)=>LBL_KEYS.indexOf(a)-LBL_KEYS.indexOf(b));
+}
+ALLITEMS().forEach(g=>{g._l0=lblNorm(g.label).join(',');g._d0=String(g.labelDate||'');});
+let remoteLabels={};
+function applyLabelData(g){
+  const r=remoteLabels[g.id];
+  if(r){g.label=r.l===''?'none':r.l;g.labelDate=r.d||'';}
+  else{g.label=lblNorm(g._l0).join(',')||'none';g.labelDate=g._d0;}
+}
+function paintLabels(){
+  ALLITEMS().forEach(g=>{
+    const b=document.querySelector(`#grid [data-id="${g.id}"], #etcGrid [data-id="${g.id}"]`);if(!b)return;
+    const nm=b.querySelector('.info .name');if(!nm)return;
+    nm.querySelectorAll('.glabel').forEach(e=>e.remove());
+    nm.insertAdjacentHTML('beforeend',labelHTML(g));
+  });
+}
+function applyLabels(){
+  const before=JSON.stringify(ALLITEMS().map(g=>[g.label,g.labelDate]));
+  ALLITEMS().forEach(applyLabelData);
+  if(JSON.stringify(ALLITEMS().map(g=>[g.label,g.labelDate]))!==before)paintLabels();
+}
+async function loadLabels(){
+  if(DEMO||!FIREBASE_URL)return;
+  try{
+    const r=await fetch(FIREBASE_URL+'/config/labels.json',{cache:'no-store'});if(!r.ok)throw 0;
+    const d=await r.json()||{},n={};
+    for(const k in d){const v=d[k];if(v&&typeof v.l==='string'&&ALLITEMS().some(g=>g.id===k))n[k]={l:lblNorm(v.l).join(','),d:/^\d{4}-\d{2}-\d{2}$/.test(v.d||'')?v.d:''};}
+    remoteLabels=n;applyLabels();
+  }catch(e){}
+}
+const todayKST=()=>new Date(REST.now()+9*36e5).toISOString().slice(0,10);
+function admLblHTML(g){
+  const cur=lblNorm(g.label),d=g.labelDate||'';
+  const names={new:'NEW',update:'UPDATE',big_update:'BIG UPDATE',beta:'BETA'};
+  return `<div class="ad-lbl" data-orig="${esc(g._l0)}|${esc(g._d0)}" data-lid="${esc(g.id)}"><span>라벨</span>`+
+    LBL_KEYS.map(k=>`<label><input type="checkbox" data-lk="${k}"${cur.includes(k)?' checked':''}>${names[k]}</label>`).join('')+
+    `<input type="date" data-ld value="${esc(d)}" aria-label="${esc(g.title)} 라벨 시작일"><button type="button" data-lreset title="처음 상태로">↩</button></div>`;
+}
+function lblRead(box){
+  const l=[...box.querySelectorAll('[data-lk]')].filter(c=>c.checked).map(c=>c.dataset.lk).join(','),d=box.querySelector('[data-ld]').value||'';
+  return {l,d};
+}
+function lblMark(box){const v=lblRead(box);box.classList.toggle('chg',(v.l+'|'+v.d)!==box.dataset.orig);}
 loadBlocked();setInterval(()=>{if(!document.hidden)loadBlocked();},15000);
 setInterval(()=>{try{applyBlocked();}catch(e){}},5000); /* 시간대 차단은 시간이 지나면 저절로 걸리고 풀려요 */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBlocked();});
@@ -2776,14 +2840,28 @@ function admRowHTML(g){
   const d0=sp&&sp.m==='daily'?sp.a:'09:00',d1=sp&&sp.m==='daily'?sp.b:'10:00';
   return `<div class="ad-row" data-gid="${esc(g.id)}" data-m="${m}"><div class="ad-top"><b>${esc(g.title)}</b><span><span class="ad-st${blkNow(g.id)?' on':''}">${blkNow(g.id)?'지금 차단 중':''}</span> <select data-mode aria-label="${esc(g.title)} 차단 방식">`+
   [['off','차단 안 함'],['always','무제한 차단'],['range','기간 차단 (날짜·시간)'],['daily','매일 시간대 차단']].map(o=>`<option value="${o[0]}"${o[0]===m?' selected':''}>${o[1]}</option>`).join('')+
-  `</select></span></div><div class="ad-par ad-range"><input type="datetime-local" data-r0 value="${r0}"> ~ <input type="datetime-local" data-r1 value="${r1}"></div>`+
+  `</select></span></div>${admLblHTML(g)}<div class="ad-par ad-range"><input type="datetime-local" data-r0 value="${r0}"> ~ <input type="datetime-local" data-r1 value="${r1}"></div>`+
   `<div class="ad-par ad-daily"><input type="time" data-d0 value="${d0}"> ~ <input type="time" data-d1 value="${d1}"><span class="ad-days">${days}</span></div></div>`;
 }
 function openAdmin(){
   if(!isAdmin()||typeof admDlg.showModal!=='function')return;
   $('admList').innerHTML=GAMES.filter(g=>g.ready).map(admRowHTML).join('');
+  $('admListEtc').innerHTML=ITEMS.map(g=>`<div class="ad-row" data-etc="1"><div class="ad-top"><b>${esc(g.title)}</b></div>${admLblHTML(g)}</div>`).join('');
+  admDlg.querySelectorAll('.ad-lbl').forEach(lblMark);
   $('admMsg').textContent='';admDlg.showModal();
 }
+function admLblEvents(e){
+  const t=e.target,box=t.closest&&t.closest('.ad-lbl');if(!box)return;
+  if(e.type==='click'){
+    if(!t.closest('[data-lreset]'))return;
+    const [l,d]=box.dataset.orig.split('|');
+    box.querySelectorAll('[data-lk]').forEach(c=>{c.checked=l.split(',').includes(c.dataset.lk);});
+    box.querySelector('[data-ld]').value=d;lblMark(box);return;
+  }
+  if(t.matches('[data-lk]')&&t.checked&&t.dataset.lk!=='beta'){box.querySelector('[data-ld]').value=todayKST();} /* 새로 붙이면 오늘부터 3일 */
+  lblMark(box);
+}
+['admList','admListEtc'].forEach(id=>{const el=$(id);el.addEventListener('change',admLblEvents);el.addEventListener('click',admLblEvents);});
 $('admList').addEventListener('change',e=>{const sel=e.target.closest('[data-mode]');if(sel)sel.closest('.ad-row').dataset.m=sel.value;});
 $('admReload').addEventListener('click',async()=>{
   if(!isAdmin()||!confirm('지금 접속 중인 모든 사람의 화면이 새로고침돼요. 게임 중이면 진행이 끊길 수 있어요. 계속할까요?'))return;
@@ -2798,7 +2876,7 @@ $('admClose').addEventListener('click',()=>admDlg.close());
 $('admSave').addEventListener('click',async()=>{
   if(!isAdmin())return;
   const body={},msg0=$('admMsg');let bad='';
-  admDlg.querySelectorAll('.ad-row').forEach(r=>{
+  $('admList').querySelectorAll('.ad-row').forEach(r=>{
     const id=r.dataset.gid,m=r.querySelector('[data-mode]').value,t=(GAMES.find(g=>g.id===id)||{}).title||id;
     if(m==='off')body[id]=null;
     else if(m==='always')body[id]=true;
@@ -2814,16 +2892,28 @@ $('admSave').addEventListener('click',async()=>{
     }
   });
   if(bad){msg0.textContent=bad;return;}
+  const lbody={},lnew={};
+  admDlg.querySelectorAll('.ad-lbl').forEach(box=>{
+    const id=box.dataset.lid,v=lblRead(box);
+    if((v.l+'|'+v.d)===box.dataset.orig)lbody[id]=null;
+    else{lbody[id]={l:v.l,d:v.d};lnew[id]={l:v.l,d:v.d};}
+  });
+  const lchg=Object.keys(lbody).some(id=>{const c=remoteLabels[id],n=lbody[id];return n===null?!!c:(!c||c.l!==n.l||c.d!==n.d);});
   const msg=$('admMsg');msg.textContent='저장 중…';
   try{
     if(!DEMO){
       const t=await me.getToken();
       const r=await fetch(`${FIREBASE_URL}/config/blocked.json?auth=${encodeURIComponent(t)}`,{method:'PATCH',body:JSON.stringify(body)});
       if(!r.ok)throw r.status;
+      if(lchg){
+        const r2=await fetch(`${FIREBASE_URL}/config/labels.json?auth=${encodeURIComponent(t)}`,{method:'PATCH',body:JSON.stringify(lbody)});
+        if(!r2.ok)throw ('lbl'+r2.status);
+      }
     }
     blocked={};for(const k in body)if(body[k])blocked[k]=body[k];
+    remoteLabels=lnew;applyLabels();
     applyBlocked();msg.textContent='저장했어요.';setTimeout(()=>admDlg.close(),600);
-  }catch(e){msg.textContent=(e===401||e===403)?'저장하지 못했어요. (Firebase 규칙에 config 항목을 추가했는지 확인해 주세요)':'저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';}
+  }catch(e){msg.textContent=String(e).startsWith('lbl')?'차단은 저장했지만 라벨은 저장하지 못했어요. (Firebase 규칙에 config/labels 를 추가했는지 확인해 주세요)':(e===401||e===403)?'저장하지 못했어요. (Firebase 규칙에 config 항목을 추가했는지 확인해 주세요)':'저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';}
 });
 renderNotices();
 showView(hashView());
