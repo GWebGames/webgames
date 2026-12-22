@@ -127,6 +127,13 @@ button{border-radius:12px;transition:border-color .2s,background .2s,transform .
 .slot b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slot span{font-size:12px;color:var(--sub)}
 #slot0{border-top:2px solid var(--a)}#slot1{border-top:2px solid var(--b)}.slot.ready span{color:#7fe6c4}
 @media(max-height:560px){#home{gap:12px}.eq{display:none}.mode{padding:10px 18px}.hero h1{font-size:40px}.hero h1 em{display:inline;margin-left:.25em}.hero .sub,.foot{display:none}}
+/* video is always small in a match (200x200 is the smallest YouTube allows) */
+#game.yt #ytBox,#game.yt.sec #ytBox{width:200px;height:200px;min-height:200px;align-self:center;flex:none;border-radius:10px;overflow:hidden}
+#game.yt.sec #stage{display:block}
+#game.yt.sec.wide #ytBox{width:min(100%,640px);height:min(42vh,56.25vw)}
+#vsize{display:none;align-self:center;margin-top:6px;padding:5px 12px;font-size:12px}
+#game.yt.sec #vsize{display:block}
+@media(max-height:500px){#game.yt #ytBox,#game.yt.sec #ytBox{position:absolute;right:8px;top:64px;z-index:5;width:200px}#game.yt.sec.wide #ytBox{width:356px}#game.yt.sec #vsize{position:absolute;left:8px;top:64px;z-index:5}}
 </style>
 </head>
 <body>
@@ -221,7 +228,7 @@ button{border-radius:12px;transition:border-color .2s,background .2s,transform .
 <div id="game" class="screen">
   <div id="hud"><div class="pl" id="p0"><div class="nm"></div><div class="sc">0</div><div class="cb"></div></div><button id="quit">✕</button><div class="pl" id="p1"><div class="nm"></div><div class="sc">0</div><div class="cb"></div></div></div>
   <div id="tug"><div></div></div><div id="prog"><div></div></div>
-  <div id="ytBox"></div>
+  <div id="ytBox"></div><button id="vsize">영상 크게</button>
   <div id="stage"><canvas id="cv"></canvas><div id="judge"></div></div>
   <div id="lyrics"><div id="turn"></div><div id="cur"><span></span></div><div id="nxt"></div></div>
 </div>
@@ -584,6 +591,7 @@ function songCard(s,onClick){
   c.append(g,el('span','tag'+(isReady(s)?' ok':''),s.demo?'바로 가능':isReady(s)?(s.yt?'유튜브':s.notes?'준비됨·음정':'준비됨'):'링크 필요'));
   if(isReady(s)){const b=el('button','mini','들어보기');b.onclick=e=>{e.stopPropagation();openPreview(s)};c.append(b)}
   if(SLOTS.some(x=>x.id===s.id)&&!isReady(s)){const a=el('a','mini','원곡');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(s.artist+' '+s.title);a.target='_blank';a.rel='noopener';a.onclick=e=>e.stopPropagation();c.append(a)}
+  if(s.yt&&!(s.lines&&s.lines.length)){const b=el('button','mini','가사 넣기');b.onclick=e=>{e.stopPropagation();openEditor(s);$('#eLyrics').focus();$('#eLyrics').scrollIntoView({block:'center'})};c.append(b)}
   c.onclick=()=>onClick(s);return c;
 }
 async function refresh(){
@@ -671,7 +679,7 @@ $('#eSync').onclick=async()=>{
   syncDraw();
   (function tick(){if(sy!==s)return;const t=Math.max(0,syncNow());$('#syncPos').textContent=`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')} · ${s.i}/${s.rows.length}소절`;setTimeout(tick,200)})();
 };
-const syncNow=()=>sy.yt?(sy.yt.getCurrentTime?sy.yt.getCurrentTime()||0:0):AC.currentTime-sy.t0;
+const syncNow=()=>sy.yt?(sy.yt.getCurrentTime&&!isAd(sy.yt)?sy.yt.getCurrentTime()||0:0):AC.currentTime-sy.t0;
 function syncPlay(at){if(sy.yt){if(sy.yt.seekTo){sy.yt.seekTo(at,true);sy.yt.playVideo()}return}
   if(sy.src)try{sy.src.stop()}catch(e){}const s=AC.createBufferSource();s.buffer=sy.buf;s.connect(AC.destination);s.start(0,at);sy.src=s;sy.t0=AC.currentTime-at}
 function syncDraw(){$('#syncLine').textContent=sy.rows[sy.i]||'끝! "완료"를 누르세요';$('#syncNext').textContent=sy.rows[sy.i+1]||''}
@@ -712,12 +720,13 @@ async function startSolo(){
   begin({kind:mode,P,song,names,turn:mode==='local'&&opt.lmode==='turn',full:mode==='local'&&opt.lmode==='full',level:opt.level,round:0});
 }
 $('#startBtn').onclick=startSolo;
+$('#vsize').onclick=()=>{const w=$('#game').classList.toggle('wide');$('#vsize').textContent=w?'영상 작게':'영상 크게';resize()};
 
 function begin(o){
   o.yt=!!o.P.yt;o.sec=!!o.P.sec;if(o.sec){if(o.turn&&o.kind==='local')o.full=true;o.turn=false}
   const lines=o.P.lines.map((l,i)=>({t:l.t,end:l.end,text:l.text,owner:o.turn?i%2:-1}));
   M=Object.assign(o,{lines,me:o.me||0,players:o.players||o.names.map(newPlayer),done:false,li:0,src:null,t0:null,last:0,finSent:false});
-  show('game');$('#game').classList.toggle('yt',M.yt);$('#game').classList.toggle('sec',M.sec);$('#judge').className='';
+  show('game');$('#game').classList.toggle('yt',M.yt);$('#game').classList.toggle('sec',M.sec);$('#game').classList.remove('wide');$('#vsize').textContent='영상 크게';$('#judge').className='';
   $('#p0 .nm').textContent=M.names[0];$('#p1 .nm').textContent=M.names[1];
   updateHUD();resize();
   if(o.full){cover(`${M.names[o.round]} 차례예요. 준비되면 시작!`,'시작');$('#coverBtn').onclick=()=>{uncover();play(performance.now()+3000)}}
@@ -738,8 +747,9 @@ function playYT(atPerf){
   resize();
 }
 /* the video clock is coarse, so interpolate between its updates */
+const isAd=p=>{const d=p.getDuration?p.getDuration():0;return d>0&&d<60};
 function ytTime(){
-  if(!ytp||!ytp.getPlayerState)return -9;
+  if(!ytp||!ytp.getPlayerState||isAd(ytp))return -9;
   const st=ytp.getPlayerState();if(st!==1&&st!==2&&st!==0&&!(st===3&&M.yc.v>0))return -9;
   const v=ytp.getCurrentTime(),n=performance.now();
   if(v!==M.yc.v){M.yc={v,at:n}}
@@ -784,13 +794,26 @@ function updateHUD(){
   [0,1].forEach(k=>{const p=M.players[k],e=$('#p'+k);e.querySelector('.sc').textContent=avg(p).toFixed(1);e.querySelector('.cb').textContent=p.combo>1?p.combo+' COMBO':''});
   const a=avg(M.players[0]),b=avg(M.players[1]);$('#tug div').style.width=(a+b?clamp(50+(a-b)*1.6,6,94):50)+'%';
 }
+function holdForOpponent(t){
+  const m=M,now=performance.now(),mine=Math.max(0,t);
+  if(now-(m.posSent||0)>400){m.posSent=now;net.send({k:'pos',t:+mine.toFixed(2)})}
+  const known=m.oppPos!=null&&now-m.oppPosAt<3000&&!m.oppDone,gap=known?mine-m.oppPos:0;
+  if(!m.held&&gap>1.2&&ytp&&ytp.getPlayerState()===1&&!m.gaveUp){m.held=true;m.heldAt=now;ytp.pauseVideo()}
+  else if(m.held){
+    if(now-m.heldAt>90000)m.gaveUp=true;
+    if(gap<.4||m.gaveUp){m.held=false;ytp.playVideo()}
+  }
+  if(m.held){$('#turn').textContent='상대 영상을 기다리는 중 (광고 등)';$('#turn').style.color='#ffd75e'}
+  return m.held;
+}
 function step(){
   if(!M||M.done||M.t0==null||screen!=='game')return;
   const t=songTime(),lat=cfg.lat/1000,mt=t-lat;
-  if(M.yt&&ytp&&ytp.getPlayerState&&ytp.getPlayerState()===0){endSong();return}
+  if(M.yt&&ytp&&ytp.getPlayerState&&ytp.getPlayerState()===0&&!isAd(ytp)){endSong();return}
   const solo=M.full?M.round:null;
   let li=M.li;while(li<M.lines.length&&t>M.lines[li].end+lat+.05)li++;
   const cur=M.lines[M.lines[li]&&t>=M.lines[li].t-.05?li:-1];
+  if(M.kind==='online'&&M.yt&&holdForOpponent(t))return;
   // which local player is on the mic right now
   const near=M.lines.find(l=>mt>=l.t-.2&&mt<l.end);
   let who=M.kind==='online'?M.me:M.kind==='ai'?0:M.full?M.round:near?near.owner:(M.lines[li]?M.lines[li].owner:0);
@@ -816,7 +839,7 @@ function step(){
   }
   // lyrics
   const show_=M.lines[li],nx=M.lines[li+1],curEl=$('#cur span'),turnEl=$('#turn');
-  if(M.sec){turnEl.style.color='#ffd75e';turnEl.textContent=t<0?'영상이 시작되지 않으면 영상을 눌러주세요':M.full?M.names[M.round]+' 차례':'영상 속 가사를 보고 불러요!'}
+  if(M.sec){turnEl.style.color='#ffd75e';turnEl.textContent=t<0?'영상이 시작되지 않으면 영상을 눌러주세요':M.full?M.names[M.round]+' 차례':'곡 관리에서 가사를 넣으면 여기에 크게 떠요'}
   else if(show_){
     if(curEl.textContent!==show_.text)curEl.textContent=show_.text;
     const p=clamp((t-show_.t)/(show_.end-show_.t),0,1)*100;curEl.style.setProperty('--p',p+'%');
@@ -852,7 +875,9 @@ function endSong(){
     M.ghost=M.players[0].trail;M.players[0].trail=[];
     cover(`${M.names[0]} ${avg(M.players[0]).toFixed(1)}점! 이제 ${M.names[1]} 차례`,'시작');$('#coverBtn').onclick=()=>{uncover();play(performance.now()+3000)};return}
   M.done=true;wake(false);
-  if(M.kind==='online'){net.send({k:'done'});M.meDone=true;if(M.oppDone)results();else{cover('상대의 점수를 기다리는 중…');const m=M;setTimeout(()=>{if(M===m&&screen==='game')results()},8000)}}
+  if(M.kind==='online'){net.send({k:'done'});M.meDone=true;if(M.oppDone)results();else{cover('상대의 점수를 기다리는 중…');const m=M,since=performance.now();const iv=setInterval(()=>{if(M!==m||screen!=='game'||$('#result').classList.contains('on'))return clearInterval(iv);
+      // wait as long as the opponent is still playing
+      if(performance.now()-Math.max(since,m.oppPosAt||0)>10000){clearInterval(iv);results()}},1000)}}
   else results();
 }
 function results(){
@@ -951,6 +976,7 @@ const net=(()=>{
     else if(d.k==='start')launch(d.at-offset);
     else if(d.k==='f'){if(M&&M.kind==='online')M.players[1-M.me].trail.push({t:+d.t,midi:d.m==null?null:+d.m})}
     else if(d.k==='line'){if(M&&M.kind==='online'&&M.lines[d.i])setResult(1-M.me,d.i|0,clamp(+d.s||0,0,100),false)}
+    else if(d.k==='pos'){if(M&&M.kind==='online'){M.oppPos=+d.t||0;M.oppPosAt=performance.now()}}
     else if(d.k==='done'){if(M&&M.kind==='online'){M.oppDone=true;if(M.meDone&&screen==='game')results()}}
     else if(d.k==='quit'){if(screen==='game'){stopMatch();toast('상대가 대결을 그만뒀어요');backToRoom()}}
     else if(d.k==='full'){toast('방이 가득 찼어요');close()}
