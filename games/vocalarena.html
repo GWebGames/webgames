@@ -425,7 +425,7 @@ function loadYT(){
   if(window.YT&&YT.Player)return Promise.resolve();
   return ytApi||(ytApi=new Promise((res,rej)=>{window.onYouTubeIframeAPIReady=res;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytApi=null;rej(new Error('yt'))};document.head.append(s)}));
 }
-function ytError(e){toast(e&&(e.data===101||e.data===150)?'이 영상은 외부 재생이 막혀 있어요. 다른 영상 링크를 써주세요.':location.protocol==='file:'?'파일로 직접 열면 유튜브가 재생되지 않아요. https 주소에 올려서 열어주세요.':'유튜브 영상을 재생할 수 없어요.',6000)}
+function ytError(e){toast(e&&e.message==='yt'?'유튜브에 연결할 수 없어요. 곡 관리에서 MR 파일을 넣으면 유튜브 없이 할 수 있어요.':e&&(e.data===101||e.data===150)?'이 영상은 외부 재생이 막혀 있어요. 다른 영상 링크를 써주세요.':location.protocol==='file:'?'파일로 직접 열면 유튜브가 재생되지 않아요. https 주소에 올려서 열어주세요.':'유튜브 영상을 재생할 수 없어요.',6000)}
 function makePlayer(box,id,onReady){
   const d=document.createElement('div');box.replaceChildren(d);
   return new YT.Player(d,{videoId:id,playerVars:{playsinline:1,rel:0},events:{onReady,onError:ytError}});
@@ -454,14 +454,18 @@ const plainRows=text=>text.split(/\r?\n/).map(s=>s.replace(/\[[^\]]*\]/g,'').tri
 
 /* ---------- song storage (IndexedDB, memory fallback) ---------- */
 const SLOTS=[{id:'tuki',title:'만찬가',artist:'tuki.',yt:'FMppPoOfm9E',ytPreview:'2wSqcO_i79U'},
-  {id:'gnb',title:'그랬나봐',artist:'김형중',yt:'XY1N4LZjYtY',ytPreview:'abIKcnCJ6HI'}];
+  {id:'gnb',title:'그랬나봐',artist:'김형중',yt:'zsyGoUX9GHE',ytPreview:'abIKcnCJ6HI'},
+  {id:'sail',title:'출항',artist:'안예은',yt:'BJ219eCJd8c',ytPreview:'qVaWMBO1MxE'},
+  {id:'lastxmas',title:'Last Christmas',artist:'Wham!',yt:'mRQaz-E938I',ytPreview:'QKuWaPmljmw'}];
+/* links that were replaced: a saved copy of one must not hide the new default, and lyrics timed to it are stale */
+const RETIRED=['XY1N4LZjYtY'];
 const mem=new Map();let dbP=null;
 function db(){return dbP||(dbP=new Promise(res=>{try{const r=indexedDB.open('vocal-arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))}
 async function idb(mode,fn){const d=await db();if(!d)return undefined;return new Promise((res,rej)=>{const tx=d.transaction('songs',mode),q=fn(tx.objectStore('songs'));tx.oncomplete=()=>res(q.result);tx.onerror=tx.onabort=()=>rej(tx.error)})}
 async function loadSongs(){
   let all=[];try{all=await idb('readonly',s=>s.getAll())||[...mem.values()]}catch(e){all=[...mem.values()]}
   const by=new Map(all.map(s=>[s.id,s]));
-  const out=SLOTS.map(s=>{const o=Object.assign({},s,by.get(s.id));o.yt=o.yt==null?s.yt:o.yt;return o});
+  const out=SLOTS.map(s=>{const o=Object.assign({},s,by.get(s.id));if(RETIRED.includes(o.yt)){o.yt=s.yt;if(!o.mr)o.lines=null}o.yt=o.yt==null?s.yt:o.yt;return o});
   all.filter(s=>!SLOTS.some(x=>x.id===s.id)).forEach(s=>out.push(s));
   out.push({id:'demo',title:'새벽 자전거',artist:'자작 데모곡',demo:true});
   return out;
@@ -469,12 +473,13 @@ async function loadSongs(){
 async function saveSong(s){mem.set(s.id,s);try{await idb('readwrite',o=>o.put(s))}catch(e){toast('저장 공간이 부족해 이번 접속 동안만 유지돼요')}}
 async function deleteSong(id){mem.delete(id);try{await idb('readwrite',o=>o.delete(id))}catch(e){}}
 const isReady=s=>!!(s&&(s.demo||s.yt||(s.mr&&s.lines&&s.lines.length)));
+const useYt=s=>s&&s.yt&&!(s.mr&&s.lines&&s.lines.length)?s.yt:null;
 /* decode + analyse, ready to play */
 const prepared=new Map();
 async function prepare(song,guide,onProg){
   audio();
   if(song.demo){const k='demo'+(guide?1:0);if(!prepared.has(k))prepared.set(k,{buf:await renderDemo(guide),lines:DEMO.lines,notes:DEMO.notes,chroma:null});return prepared.get(k)}
-  if(song.yt){await loadYT();const timed=!!(song.lines&&song.lines.length);return {yt:song.yt,lines:timed?song.lines:SECTIONS,sec:!timed,notes:null,chroma:null}}
+  if(useYt(song)){await loadYT();const timed=!!(song.lines&&song.lines.length);return {yt:song.yt,lines:timed?song.lines:SECTIONS,sec:!timed,notes:null,chroma:null}}
   const k=song.id+':'+(song.rev||0);
   if(!prepared.has(k)){
     const ab=await song.mr.arrayBuffer();
@@ -556,8 +561,8 @@ async function openPreview(song){
   const me=pv={src:null};
   $('#pvTitle').textContent=`${song.title} — ${song.artist||''}`;$('#pvCur span').textContent='준비하는 중…';$('#pvCur span').style.setProperty('--p','0%');$('#pvNext').textContent='';$('#pvBar').style.width='0';
   $('#preview').classList.add('on');
-  const vid=song.ytPreview||song.yt,isYt=!!vid;['#pvCur','#pvNext'].forEach(q=>$(q).style.display=isYt?'none':'');$('#pvBar').parentNode.style.display=isYt?'none':'';$('#pvYt').style.display=isYt?'':'none';
-  if(isYt){try{await loadYT()}catch(e){stopPreview();ytError();return}if(pv===me)me.yt=makePlayer($('#pvYt'),vid,e=>e.target.playVideo());return}
+  const vid=useYt(song)?song.ytPreview||song.yt:null,isYt=!!vid;['#pvCur','#pvNext'].forEach(q=>$(q).style.display=isYt?'none':'');$('#pvBar').parentNode.style.display=isYt?'none':'';$('#pvYt').style.display=isYt?'':'none';
+  if(isYt){try{await loadYT()}catch(e){stopPreview();ytError(e);return}if(pv===me)me.yt=makePlayer($('#pvYt'),vid,e=>e.target.playVideo());return}
   let buf,lines;
   try{
     if(song.demo){buf=await sungDemo();lines=DEMO.lines}
@@ -588,10 +593,10 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function songCard(s,onClick){
   const c=el('div','song'+(s.id===selId?' sel':'')),g=el('div','grow');
   g.append(el('b',null,s.title),el('span','sub',s.artist||''));
-  c.append(g,el('span','tag'+(isReady(s)?' ok':''),s.demo?'바로 가능':isReady(s)?(s.yt?'유튜브':s.notes?'준비됨·음정':'준비됨'):'링크 필요'));
+  c.append(g,el('span','tag'+(isReady(s)?' ok':''),s.demo?'바로 가능':isReady(s)?(useYt(s)?'유튜브':s.notes?'준비됨·음정':'준비됨'):'링크 필요'));
   if(isReady(s)){const b=el('button','mini','들어보기');b.onclick=e=>{e.stopPropagation();openPreview(s)};c.append(b)}
   if(SLOTS.some(x=>x.id===s.id)&&!isReady(s)){const a=el('a','mini','원곡');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(s.artist+' '+s.title);a.target='_blank';a.rel='noopener';a.onclick=e=>e.stopPropagation();c.append(a)}
-  if(s.yt&&!(s.lines&&s.lines.length)){const b=el('button','mini','가사 넣기');b.onclick=e=>{e.stopPropagation();openEditor(s);$('#eLyrics').focus();$('#eLyrics').scrollIntoView({block:'center'})};c.append(b)}
+  if(useYt(s)&&!(s.lines&&s.lines.length)){const b=el('button','mini','가사 넣기');b.onclick=e=>{e.stopPropagation();openEditor(s);$('#eLyrics').focus();$('#eLyrics').scrollIntoView({block:'center'})};c.append(b)}
   c.onclick=()=>onClick(s);return c;
 }
 async function refresh(){
@@ -668,7 +673,7 @@ $('#eImportFile').onchange=async e=>{const f=e.target.files[0];e.target.value=''
 /* ---------- tap sync ---------- */
 let sy=null;
 $('#eSync').onclick=async()=>{
-  const rows=plainRows($('#eLyrics').value),vid=ytId('https://youtu.be/'+($('#eYt').value.trim().split('/').pop()||''))||ytId($('#eYt').value);
+  const rows=plainRows($('#eLyrics').value),vid=ed.mr?null:ytId('https://youtu.be/'+($('#eYt').value.trim().split('/').pop()||''))||ytId($('#eYt').value);
   if(!vid&&!ed.mr){toast('먼저 유튜브 링크나 MR 파일을 넣어주세요');return}
   if(!rows.length){toast('먼저 가사를 넣어주세요');return}
   audio();const s={rows,ev:[],i:0,buf:null,src:null,t0:0,yt:null};
@@ -706,15 +711,19 @@ const newPlayer=name=>({name,res:[],frames:[],combo:0,maxCombo:0,trail:[],shown:
 const total=(p,lines)=>{let s=0,n=0;lines.forEach((l,i)=>{if(p.res[i]!=null){s+=p.res[i];n++}});return n?s/n:0};
 const points=p=>Math.round(total(p)*1000)/1000;
 function ownerLines(who){return M.lines.map((l,i)=>i).filter(i=>M.turn?M.lines[i].owner===who:true)}
-function avg(p){const v=p.res.filter(x=>x!=null);if(!v.length)return 0;const a=v.reduce((a,b)=>a+b,0)/v.length;
-  // video songs: silent sections may be interludes, but singing only a little must not pay off
-  return M.sec?a*Math.min(1,v.length/Math.max(1,M.lines.length===SECTIONS.length?M.li*.6:M.lines.length*.6)):a}
+function avg(p){const v=p.res.filter(x=>x!=null);if(!v.length)return 0;const sum=v.reduce((a,b)=>a+b,0);
+  if(!M.sec)return sum/v.length;
+  // video songs without lyrics: a section nobody sang is an interlude. Against a person, a section only the other sang counts as 0.
+  const other=M.kind==='ai'?null:M.players[1-M.players.indexOf(p)];
+  let n=v.length;if(other)other.res.forEach((x,i)=>{if(x!=null&&p.res[i]==null)n++});
+  // about 8 sung sections are needed for full marks, so one good phrase cannot win
+  return sum/n*Math.min(1,v.length/8)}
 
 async function startSolo(){
   const song=SONGS.find(s=>s.id===selId);if(!isReady(song)){openEditor(song);return}
   if(!await openMic())return;
   cover('반주를 준비하는 중…');
-  let P;try{P=await prepare(song,$('#guide').checked,r=>$('#coverText').textContent=`반주를 분석하는 중… ${Math.round(r*100)}%`)}catch(e){console.error(e);uncover();toast('오디오 파일을 열 수 없어요. mp3 또는 m4a로 시도해보세요.');return}
+  let P;try{P=await prepare(song,$('#guide').checked,r=>$('#coverText').textContent=`반주를 분석하는 중… ${Math.round(r*100)}%`)}catch(e){console.error(e);uncover();if(e&&e.message==='yt')ytError(e);else toast('오디오 파일을 열 수 없어요. mp3 또는 m4a로 시도해보세요.');return}
   uncover();
   const names=mode==='ai'?['나',AI[opt.level].name]:[$('#n1').value||'1번',$('#n2').value||'2번'];
   begin({kind:mode,P,song,names,turn:mode==='local'&&opt.lmode==='turn',full:mode==='local'&&opt.lmode==='full',level:opt.level,round:0});
@@ -763,7 +772,12 @@ const noteAt=(notes,t)=>{let lo=0,hi=notes.length-1,r=-1;while(lo<=hi){const m=(
 const pcDist=(a,b)=>Math.abs((((a-b+6)%12)+12)%12-6);
 /* score one line from mic frames {t,midi} */
 function scoreLine(frames,line,P){
-  const f=frames.filter(x=>x.t>=line.t&&x.t<line.end);
+  let f=frames.filter(x=>x.t>=line.t&&x.t<line.end);
+  if(P.sec){
+    // no lyric timing: judge only from the first to the last sung moment; under ~1s of voice = not sung (interlude)
+    const a=f.findIndex(x=>x.midi!=null);let b=f.length-1;while(b>=0&&f[b].midi==null)b--;
+    if(f.filter(x=>x.midi!=null).length<15)return 0;f=f.slice(a,b+1);
+  }
   if(P.notes){
     let n=0,a=0;
     for(const x of f){const nt=noteAt(P.notes,x.t);if(!nt)continue;n++;if(x.midi!=null){const d=pcDist(x.midi,nt.m);a+=d<=.6?1:d<=1.6?.6:d<=2.6?.2:0}}
@@ -771,7 +785,9 @@ function scoreLine(frames,line,P){
   }
   if(f.length<5)return 0;
   const v=f.filter(x=>x.midi!=null);if(v.length<3)return 0;
-  const cover_=clamp(v.length/f.length/.62,0,1);
+  // a lyric line may run on into an interlude: only expect as much voice as its words need
+  const len=line.end-line.t,need=P.sec?1:Math.min(1,(line.text.replace(/\s/g,'').length*.35+1)/len);
+  const cover_=clamp(v.length/f.length/(.62*need),0,1);
   let stable=0,grid=0,harm=0;
   for(let i=0;i<v.length;i++){if(i&&pcDist(v[i].midi,v[i-1].midi)<.7)stable++;grid+=1-Math.abs(v[i].midi-Math.round(v[i].midi))*2;
     if(P.chroma){const c=P.chroma[clamp(Math.round(v[i].t*2),0,P.chroma.length-1)];const pc=((Math.round(v[i].midi)%12)+12)%12;harm+=c[pc]}}
@@ -962,7 +978,7 @@ const net=(()=>{
   function sendCfg(){
     if(!host){if(conn)roomUI();return}
     const s=SONGS.find(x=>x.id===selId);if(!s)return;
-    const nr={song:s.id,mode:opt.omode,title:s.title,artist:s.artist||'',yt:s.yt||null,lines:s.yt&&s.lines?s.lines:null};
+    const nr={song:s.id,mode:opt.omode,title:s.title,artist:s.artist||'',yt:useYt(s),lines:useYt(s)&&s.lines?s.lines:null};
     if(JSON.stringify(nr)!==JSON.stringify(room)){room=nr;ready=[false,false]}
     send({k:'cfg',room,ready});if(peer)roomUI();
   }
